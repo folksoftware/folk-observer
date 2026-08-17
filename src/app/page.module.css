@@ -1,0 +1,15 @@
+.title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.lede {
+  color: var(--text-faint);
+  margin: 0.4rem 0 2rem;
+  max-width: 44ch;
+  font-size: 0.85rem;
+}

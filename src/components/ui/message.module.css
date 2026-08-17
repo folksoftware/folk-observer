@@ -1,0 +1,12 @@
+.error {
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.empty {
+  color: var(--text-faint);
+}

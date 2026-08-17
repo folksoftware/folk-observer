@@ -1,0 +1,7 @@
+.handle {
+  color: var(--text);
+}
+
+.none {
+  color: var(--text-faint);
+}

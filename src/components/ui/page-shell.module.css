@@ -1,0 +1,10 @@
+/* Above the crow, which sits at z-index 0 against the document. */
+.page {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 4rem 1.25rem 5rem;
+  flex: 1;
+}

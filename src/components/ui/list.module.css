@@ -1,0 +1,63 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.item + .item {
+  border-top: 1px solid var(--border-soft);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: var(--raised);
+  color: var(--text-dim);
+}
+
+.row:hover {
+  background: #232225;
+  color: var(--text);
+}
+
+/* The one value a row leads with, lifted out of the row's dimmed body text. */
+.label {
+  color: var(--text);
+}
+
+/* Secondary detail: counts, dates, collection lists. */
+.note {
+  color: var(--text-faint);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/*
+ * Narrow screens: the two halves of a row cannot share a line without the
+ * right-hand side collapsing into a one-word-per-line column, so stack them.
+ */
+@media (max-width: 560px) {
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .meta {
+    /* Badges keep their own line but stay side by side. */
+    width: 100%;
+  }
+}

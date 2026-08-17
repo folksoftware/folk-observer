@@ -1,0 +1,18 @@
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  margin-bottom: 2rem;
+}
+
+.crumbs a:hover {
+  color: var(--text);
+}
+
+.sep {
+  color: #3f3f46;
+}

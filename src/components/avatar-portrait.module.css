@@ -1,0 +1,24 @@
+/* --size and the background colour come from the component, which reads both
+   from props and the record's own layers. */
+.frame {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  overflow: hidden;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}

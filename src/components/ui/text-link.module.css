@@ -1,0 +1,9 @@
+.link {
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+
+.link:hover {
+  color: var(--text);
+  border-bottom-color: var(--text-faint);
+}

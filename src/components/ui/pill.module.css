@@ -1,0 +1,14 @@
+.pill {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  border: 1px solid var(--border);
+  color: var(--text-faint);
+}
+
+.ok {
+  color: var(--grass);
+  border-color: color-mix(in srgb, var(--grass) 35%, transparent);
+}

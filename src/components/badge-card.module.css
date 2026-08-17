@@ -1,0 +1,40 @@
+.card {
+  display: flex;
+  gap: 1.1rem;
+  align-items: flex-start;
+}
+
+/* Keep in sync with SIZE in badge-card.tsx, which feeds the img's width/height
+   attributes so the frame is reserved before the blob loads. */
+.art,
+.placeholder {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+}
+
+.art {
+  object-fit: contain;
+}
+
+.placeholder {
+  border: 1px dashed var(--border);
+}
+
+/* Without this the flex item refuses to shrink and long descriptions push the
+   card wider than the column. */
+.body {
+  min-width: 0;
+}
+
+.name {
+  font-size: 0.95rem;
+  margin-bottom: 0.15rem;
+}
+
+.description {
+  margin: 0 0 0.55rem;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}

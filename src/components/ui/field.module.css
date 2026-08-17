@@ -1,0 +1,27 @@
+.fields {
+  margin: 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  font-size: 0.8rem;
+  align-items: baseline;
+}
+
+.field dt {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.field dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  /* Not break-all: that split every long value mid-word regardless of whether
+     it needed to. anywhere breaks only when a token genuinely cannot fit. */
+  overflow-wrap: anywhere;
+  color: var(--text-dim);
+}

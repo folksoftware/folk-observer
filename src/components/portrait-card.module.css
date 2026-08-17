@@ -1,0 +1,16 @@
+.card {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.meta {
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: var(--text-faint);
+}
+
+/* A CID is one unbreakable token; without this it overflows the card. */
+.cid {
+  overflow-wrap: anywhere;
+}
