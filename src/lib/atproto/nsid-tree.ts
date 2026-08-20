@@ -10,12 +10,34 @@
  * "." nor "/", which makes the mapping a clean round trip in both directions.
  */
 
-function collectionToTreePath(nsid: string): string {
-  return nsid.replaceAll(".", "/");
+const SELF_LEAF = "(self)";
+
+/**
+ * The NSIDs that are also a namespace prefix of another NSID in the same list.
+ */
+function prefixCollections(collections: string[]): Set<string> {
+  const prefixes = new Set<string>();
+  for (const nsid of collections) {
+    const segments = nsid.split(".");
+    for (let i = 1; i < segments.length; i++) {
+      prefixes.add(segments.slice(0, i).join("."));
+    }
+  }
+  return new Set(collections.filter((nsid) => prefixes.has(nsid)));
+}
+
+function collectionsToTreePaths(collections: string[]): string[] {
+  const alsoDirectories = prefixCollections(collections);
+  return collections.map((nsid) => {
+    const path = nsid.replaceAll(".", "/");
+    return alsoDirectories.has(nsid) ? `${path}/${SELF_LEAF}` : path;
+  });
 }
 
 export function treePathToCollection(path: string): string {
-  return path.replaceAll("/", ".");
+  const suffix = `/${SELF_LEAF}`;
+  const nsidPath = path.endsWith(suffix) ? path.slice(0, -suffix.length) : path;
+  return nsidPath.replaceAll("/", ".");
 }
 
 /**
@@ -81,7 +103,7 @@ function countVisibleRows(paths: string[]): number {
  * the preloaded markup does not match what hydration produces.
  */
 export function collectionTreeOptions(collections: string[]) {
-  const paths = collections.map(collectionToTreePath);
+  const paths = collectionsToTreePaths(collections);
   return {
     id: "collections",
     paths,
