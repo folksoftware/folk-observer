@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getFolkLexicons, getFolkRepos } from "@/lib/folk";
 import { OG_CONTENT_TYPE, OG_SIZE, OgCard } from "@/lib/og";
-import { plural, SITE_NAME, SITE_TAGLINE } from "@/lib/seo";
+import { plural, SITE_LEDE, SITE_NAME, SITE_TAGLINE } from "@/lib/seo";
 
 export const alt = `${SITE_NAME} — ${SITE_TAGLINE}`;
 export const size = OG_SIZE;
@@ -25,7 +25,7 @@ export default async function Image() {
     <OgCard
       eyebrow="atproto"
       title="folk observer"
-      subtitle="A projection of the atmosphere. Repos host the records; this only reads them."
+      subtitle={SITE_LEDE}
       chips={chips}
     />,
     size,

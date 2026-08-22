@@ -6,10 +6,16 @@ import { EmptyState, ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
 import { Pill } from "@/components/ui/pill";
 import { SectionTitle } from "@/components/ui/section-title";
+import { Wordmark } from "@/components/wordmark";
 import { actorId, normalizeActor, parseAtUri } from "@/lib/atproto/uri";
 import { getFolkLexicons, getFolkRepos, summarize } from "@/lib/folk";
 import { hrefForAtUri, repoHref } from "@/lib/links";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/seo";
+import {
+  SITE_DESCRIPTION,
+  SITE_LEDE,
+  SITE_NAME,
+  SITE_TAGLINE,
+} from "@/lib/seo";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -45,11 +51,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <PageShell>
-      <h1 className={styles.title}>folk observer</h1>
-      <p className={styles.lede}>
-        A projection of the atmosphere. Repos host the records; this only reads
-        them.
-      </p>
+      <Wordmark />
+      <p className={styles.lede}>{SITE_LEDE}</p>
 
       <SearchForm action={observe} />
       {invalid && (

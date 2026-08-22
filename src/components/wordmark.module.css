@@ -1,0 +1,35 @@
+/* Geist Pixel itself is loaded in wordmark.tsx, because next/font generates
+   its class name at build time. */
+
+.wordmark {
+  margin: 0;
+  /*
+   * 1.2rem, not the 1.35rem the rest of the headings use: the stroke below
+   * grows the cap from 0.722 to 0.798, and 1.35 * (0.710 / 0.798) holds the
+   * mark at the same optical size as the surrounding type.
+   */
+  font-size: 1.2rem;
+  line-height: 1;
+  text-transform: uppercase;
+  /* The stroke fattens every glyph horizontally; without this they touch. */
+  letter-spacing: 0.055em;
+  /* Doubles the 0.076em stem, since the face ships no bolder cut. */
+  -webkit-text-stroke: 0.076em currentColor;
+  /* Half the stroke hangs below the baseline; nudge it back up. */
+  transform: translateY(-0.019em);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  /* The word gap, set here rather than left to the font's space glyph. */
+  column-gap: 0.5em;
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+  /* next/font ships the exact cut we asked for; block the browser from
+     synthesising anything on top of it during the swap. */
+  font-style: normal;
+  font-synthesis: none;
+}

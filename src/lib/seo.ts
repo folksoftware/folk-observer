@@ -8,6 +8,9 @@ export const SITE_NAME = "folk.observer";
 
 export const SITE_TAGLINE = "an observer for FOLK atproto records";
 
+export const SITE_LEDE =
+  "Look, don't touch. Every record here lives in someone else's repo.";
+
 export const SITE_DESCRIPTION =
   "Read FOLK records straight from the atproto repos that hold them. Resolve a handle, DID, or at:// URI and inspect every collection, record, and identity behind it.";
 
