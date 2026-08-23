@@ -1,18 +1,19 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .player {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.15rem;
-  padding: 1rem 0.6rem;
+  gap: 0.1rem;
+  padding: 0.65rem 0.4rem;
   border: 1px solid transparent;
   border-radius: 14px;
   text-align: center;
@@ -21,19 +22,46 @@
     border-color 120ms ease;
 }
 
-.player:hover {
+.player:hover,
+.player:focus-visible {
   background: var(--raised);
   border-color: var(--border-soft);
+  z-index: 1;
+}
+
+.player[data-full]:hover::after,
+.player[data-full]:focus-visible::after {
+  content: attr(data-full);
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 0.7rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.name,
+.handle {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .name {
-  margin-top: 0.6rem;
-  font-size: 0.85rem;
-  overflow-wrap: anywhere;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
 }
 
 .handle {
   font-size: 0.7rem;
   color: var(--text-faint);
-  overflow-wrap: anywhere;
 }

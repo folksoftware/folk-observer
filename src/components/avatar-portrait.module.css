@@ -3,7 +3,9 @@
 .frame {
   position: relative;
   width: var(--size);
-  height: var(--size);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   overflow: hidden;
   flex-shrink: 0;
   border-radius: var(--radius);

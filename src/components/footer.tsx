@@ -39,7 +39,16 @@ export function Footer() {
         >
           BSKY
         </TextLink>
-        <span>👉</span>
+        {/* biome-ignore lint/performance/noImgElement: pixel art, and Next's
+            optimizer would resample it on the way down to 1.25rem */}
+        <img
+          className={styles.point}
+          src="/cursor/hand@2x.png"
+          alt=""
+          aria-hidden="true"
+          width={64}
+          height={64}
+        />
         <TextLink
           className={styles.link}
           href="https://folk.software"

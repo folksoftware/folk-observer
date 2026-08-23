@@ -42,3 +42,7 @@ MIT - see [`LICENSE`](LICENSE).
 
 The bundled Commit Mono font is not covered by that: it is licensed separately
 under the SIL Open Font License 1.1, see [`src/fonts/LICENSE`](src/fonts/LICENSE).
+
+The cursor set in [`public/cursor`](public/cursor) is not covered either. It was
+copied from [tonsky](https://tonsky.me/) without any permission whatsoever, and
+i hope he doesn't mind.
