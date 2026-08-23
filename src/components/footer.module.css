@@ -57,9 +57,36 @@
   height: calc(var(--crow-w) * 0.4622);
   object-fit: cover;
   object-position: 50% 37.38%;
-  transform: translateX(-50%);
+  translate: -50% 0;
   opacity: 0.45;
-  pointer-events: none;
   user-select: none;
-  z-index: 0;
+  z-index: 1;
+}
+
+.crow:hover {
+  animation: shake-crow 0.1s infinite;
+}
+
+@keyframes shake-crow {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-1.5%);
+  }
+  50% {
+    transform: translateX(1.5%);
+  }
+  75% {
+    transform: translateX(-1.5%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crow:hover {
+    animation: none;
+  }
 }
