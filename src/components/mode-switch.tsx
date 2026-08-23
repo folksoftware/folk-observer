@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Mode } from "@/lib/mode";
+import { homeHref, type Mode } from "@/lib/mode";
 import styles from "./mode-switch.module.css";
 
 const ICON = 22;
@@ -21,7 +21,7 @@ const OPTIONS = [
 export function ModeSwitch({
   mode,
   nerdHref = "/",
-  artistHref = "/?mode=artist",
+  artistHref = homeHref("artist"),
 }: {
   mode: Mode;
   nerdHref?: string;

@@ -26,7 +26,7 @@ Open http://localhost:3000.
 ## Routes
 
 - `/` - search for a handle, DID, or `at://` URI
-- `/?mode=artist` - the same search, stripped to the player it finds
+- `/?faaah` - the same search, stripped to the player it finds
 - `/player/[actor]` - one player: avatar, name, badges, nothing technical
 - `/at/[actor]` - repo overview
 - `/at/[actor]/[collection]` - records in a collection
