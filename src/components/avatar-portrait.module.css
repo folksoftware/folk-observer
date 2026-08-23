@@ -30,7 +30,3 @@
   object-fit: cover;
   pointer-events: none;
 }
-
-.pixelated {
-  image-rendering: pixelated;
-}

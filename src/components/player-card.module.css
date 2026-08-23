@@ -9,8 +9,8 @@
 
 /* Same footprint as the portrait, so a missing profile does not reflow. */
 .faceless {
-  width: 200px;
-  height: 200px;
+  width: 156px;
+  height: 156px;
   background: var(--raised);
   -webkit-mask-image: var(--squircle);
   mask-image: var(--squircle);

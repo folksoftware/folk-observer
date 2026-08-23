@@ -26,18 +26,6 @@
   border-color: var(--border-soft);
 }
 
-.faceless {
-  width: 84px;
-  height: 84px;
-  background: var(--raised);
-  -webkit-mask-image: var(--squircle);
-  mask-image: var(--squircle);
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
-
 .name {
   margin-top: 0.6rem;
   font-size: 0.85rem;

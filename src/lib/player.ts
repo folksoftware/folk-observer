@@ -6,12 +6,7 @@ import {
 } from "./atproto/cached";
 import { blobCid } from "./atproto/repo";
 import type { Identity } from "./atproto/resolve";
-import {
-  avatarBlobUrl,
-  buildDrawPlan,
-  getAvatarCatalog,
-  type Layer,
-} from "./avatar";
+import { avatarBlobUrl, buildDrawPlan, type Layer } from "./avatar";
 import { BADGE_AWARD, type Badge, loadBadge } from "./badge";
 import { getFolkLexicons, getFolkRepos } from "./folk";
 
@@ -21,7 +16,6 @@ const MAX_BADGES = 50;
 
 export type PlayerPortrait = {
   layers: Layer[];
-  pixelated: boolean;
   /** Set only for a composited blob, the one shape Satori can put on a card. */
   blobUrl: string | null;
 };
@@ -33,7 +27,7 @@ export type PlayerSummary = {
   actor: string;
   handle: string | null;
   name: string;
-  portrait: PlayerPortrait | null;
+  portrait: PlayerPortrait;
 };
 
 export type Player = {
@@ -50,37 +44,25 @@ function str(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-/**
- * Two avatar shapes are live in the wild: a composited blob in the player's own
- * repo, and a map of trait keys resolved against art the lexicon authority
- * publishes. The record decides which, not its age.
- */
-async function buildPortrait(
+/** A blob if the profile has one, else the trait stack - which defaults to a face. */
+function buildPortrait(
   avatar: unknown,
   owner: { pds: string; did: string },
-): Promise<PlayerPortrait | null> {
+): PlayerPortrait {
   const cid = blobCid(avatar);
   if (cid) {
     const url = avatarBlobUrl(avatar, owner);
     if (url) {
       return {
         layers: [{ kind: "image", url, slot: "avatar", key: "blob" }],
-        pixelated: false,
         blobUrl: url,
       };
     }
   }
 
-  const resolved = await getAvatarCatalog();
-  if (!resolved) return null;
-
   // A blob's own keys (`ref`, `size`, `mimeType`) are not slot ids.
   const stored = cid ? {} : ((avatar ?? {}) as Record<string, unknown>);
-  const layers = buildDrawPlan(resolved.catalog, stored, {
-    pds: resolved.pds,
-    did: resolved.did,
-  });
-  return layers.length > 0 ? { layers, pixelated: true, blobUrl: null } : null;
+  return { layers: buildDrawPlan(stored), blobUrl: null };
 }
 
 async function loadBadges(identity: Identity): Promise<PlayerBadge[]> {
@@ -133,7 +115,7 @@ export async function listPlayers(): Promise<PlayerSummary[]> {
             handle: identity.handle,
             name:
               str(profile.value.displayName) ?? identity.handle ?? identity.did,
-            portrait: await buildPortrait(profile.value.avatar, {
+            portrait: buildPortrait(profile.value.avatar, {
               pds: identity.pds,
               did: identity.did,
             }),
@@ -161,15 +143,13 @@ export async function loadPlayer(actor: string): Promise<Player> {
     PROFILE_RKEY,
   ).catch(() => null);
 
-  const [portrait, badges] = await Promise.all([
-    profile
-      ? buildPortrait(profile.value.avatar, {
-          pds: identity.pds,
-          did: identity.did,
-        })
-      : null,
-    loadBadges(identity),
-  ]);
+  const badges = await loadBadges(identity);
+  const portrait = profile
+    ? buildPortrait(profile.value.avatar, {
+        pds: identity.pds,
+        did: identity.did,
+      })
+    : null;
 
   return {
     did: identity.did,

@@ -2,7 +2,7 @@ import type { Player, PlayerBadge } from "@/lib/player";
 import { AvatarPortrait } from "./avatar-portrait";
 import styles from "./player-card.module.css";
 
-const PORTRAIT_SIZE = 200;
+const PORTRAIT_SIZE = 156;
 const BADGE_SIZE = 56;
 
 /** A face and a name. Anything technical lives on the repo page instead. */
@@ -13,7 +13,6 @@ export function PlayerCard({ player }: { player: Player }) {
         <AvatarPortrait
           layers={player.portrait.layers}
           size={PORTRAIT_SIZE}
-          pixelated={player.portrait.pixelated}
           shape="squircle"
         />
       ) : (

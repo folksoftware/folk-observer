@@ -1,45 +1,80 @@
-import { cache } from "react";
-import { blobCid, blobUrl, getRecord } from "./atproto/repo";
-import { resolveActor } from "./atproto/resolve";
-import { LEXICON_AUTHORITY } from "./folk";
+import { blobCid, blobUrl } from "./atproto/repo";
 
-const CATALOG = "lol.folk.meta.avatar";
-
-type BlobRef = {
-  $type: "blob";
-  ref: { $link: string };
-  mimeType: string;
-  size: number;
-};
-
-export type CatalogTrait = {
-  key: string;
-  image?: BlobRef;
-  src?: string;
-  color?: string;
-  label?: string;
-};
-
-export type CatalogSlot = {
-  id: string;
-  render: "color" | "image" | "fixed";
-  label?: string;
-  traits: CatalogTrait[];
-};
-
-export type AvatarCatalog = { slots: CatalogSlot[]; updatedAt?: string };
+const ART_BASE = "https://folk.lol/avatar";
 
 export type Layer =
   | { kind: "color"; color: string; slot: string; key: string }
   | { kind: "image"; url: string; slot: string; key: string };
 
+/** Image slots, in the order they stack over the background. */
+type ImageSlot =
+  | "skin"
+  | "eyes"
+  | "hair"
+  | "lips"
+  | "shirt"
+  | "outerwear"
+  | "extra";
+
+const BACKGROUND_COLORS: Record<string, string> = {
+  "grass-green": "#a1e770",
+  red: "#ff6b55",
+  yellow: "#f7ce01",
+  pink: "#ffacc8",
+  "orange-dark": "#fe9347",
+  "blue-sky": "#00a8ff",
+  "blue-sky-night": "#5b87ff",
+  "orbs-light": "#a875cd",
+  "grey-arena-light": "#8eb4d6",
+  "dark-green": "#50bc65",
+  "egg-dark": "#ffd99e",
+  black: "#1b3937",
+};
+
+const keys = (prefix: string, count: number): string[] =>
+  Array.from(
+    { length: count },
+    (_, i) => `${prefix}_${String(i + 1).padStart(2, "0")}`,
+  );
+
+/** One entry per asset the game serves under `/avatar/<slot>`. */
+const TRAITS: Record<ImageSlot, string[]> = {
+  skin: keys("skin", 16),
+  eyes: keys("eyes", 22),
+  hair: keys("hair", 25),
+  lips: keys("lips", 22),
+  shirt: keys("shirt", 16),
+  outerwear: keys("jacket", 8),
+  extra: keys("items", 16),
+};
+
+export const DEFAULT_AVATAR: Record<string, string> = {
+  background: "grass-green",
+  skin: "skin_01",
+  hair: "hair_04",
+  eyes: "eyes_01",
+  lips: "lips_01",
+  shirt: "shirt_01",
+  outerwear: "jacket_01",
+  extra: "items_01",
+};
+
+/** Drawn between the skin and everything above it. */
+const BASE_BODY = `${ART_BASE}/avatar.webp`;
+
+const ABOVE: ImageSlot[] = [
+  "eyes",
+  "hair",
+  "lips",
+  "shirt",
+  "outerwear",
+  "extra",
+];
+
 /**
  * Newer profiles store the avatar as a single pre-composited blob instead of a
- * map of catalog trait keys. Both shapes are live in the wild, so the shape of
- * `avatar` — not the record's age — decides which renderer applies.
- *
- * The blob lives in the *profile owner's* repo, unlike catalog trait art, which
- * is served from the lexicon authority. Passing the wrong pair yields a 404.
+ * map of trait keys. Both shapes are live in the wild, so the shape of `avatar`
+ * - not the record's age - decides which renderer applies.
  */
 export function avatarBlobUrl(
   avatar: unknown,
@@ -49,74 +84,39 @@ export function avatarBlobUrl(
   return cid ? blobUrl(owner.pds, owner.did, cid) : null;
 }
 
-/** The catalog as published by the game. No local copy: if it is unreachable, no portrait. */
-export const getAvatarCatalog = cache(
-  async (): Promise<{
-    catalog: AvatarCatalog;
-    pds: string;
-    did: string;
-  } | null> => {
-    try {
-      const authority = await resolveActor({
-        type: "handle",
-        handle: LEXICON_AUTHORITY,
-      });
-      const record = await getRecord(
-        authority.pds,
-        authority.did,
-        CATALOG,
-        "self",
-      );
-      return {
-        catalog: record.value as unknown as AvatarCatalog,
-        pds: authority.pds,
-        did: authority.did,
-      };
-    } catch {
-      return null;
-    }
-  },
-);
-
 /**
- * Resolve a profile's chosen trait keys against the catalog into an ordered list
- * of layers, bottom first. An absent or unknown key falls back to the slot's
- * first trait, so a profile with no avatar still renders the default portrait.
+ * Resolve chosen trait keys into an ordered list of layers, bottom first.
+ * Values come from arbitrary repos, so an absent or unknown key falls back to
+ * the default rather than pointing an `img` at a 404.
  */
-export function buildDrawPlan(
-  catalog: AvatarCatalog,
-  chosen: Record<string, unknown> | undefined,
-  ctx: { pds: string; did: string },
-): Layer[] {
-  const layers: Layer[] = [];
+export function buildDrawPlan(chosen?: Record<string, unknown>): Layer[] {
+  const pick = (slot: ImageSlot): string => {
+    const want = chosen?.[slot];
+    return typeof want === "string" && TRAITS[slot].includes(want)
+      ? want
+      : (DEFAULT_AVATAR[slot] as string);
+  };
 
-  for (const slot of catalog.slots ?? []) {
-    const want =
-      typeof chosen?.[slot.id] === "string"
-        ? (chosen[slot.id] as string)
-        : undefined;
-    const trait =
-      slot.render === "fixed"
-        ? slot.traits[0]
-        : (slot.traits.find((t) => t.key === want) ?? slot.traits[0]);
-    if (!trait) continue;
+  const layer = (slot: ImageSlot): Layer => {
+    const key = pick(slot);
+    return { kind: "image", url: `${ART_BASE}/${slot}/${key}.webp`, slot, key };
+  };
 
-    if (slot.render === "color") {
-      if (trait.color)
-        layers.push({
-          kind: "color",
-          color: trait.color,
-          slot: slot.id,
-          key: trait.key,
-        });
-      continue;
-    }
+  const wantBackground = chosen?.background;
+  const background =
+    typeof wantBackground === "string" && BACKGROUND_COLORS[wantBackground]
+      ? wantBackground
+      : (DEFAULT_AVATAR.background as string);
 
-    const url = trait.image
-      ? ctx.pds && blobUrl(ctx.pds, ctx.did, trait.image.ref.$link)
-      : trait.src;
-    if (url) layers.push({ kind: "image", url, slot: slot.id, key: trait.key });
-  }
-
-  return layers;
+  return [
+    {
+      kind: "color",
+      color: BACKGROUND_COLORS[background] as string,
+      slot: "background",
+      key: background,
+    },
+    layer("skin"),
+    { kind: "image", url: BASE_BODY, slot: "base", key: "avatar" },
+    ...ABOVE.map(layer),
+  ];
 }

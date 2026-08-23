@@ -12,16 +12,11 @@ export function PlayerGrid({ players }: { players: PlayerSummary[] }) {
       {players.map((player) => (
         <li key={player.actor}>
           <Link className={styles.player} href={playerHref(player.actor)}>
-            {player.portrait ? (
-              <AvatarPortrait
-                layers={player.portrait.layers}
-                size={SIZE}
-                pixelated={player.portrait.pixelated}
-                shape="squircle"
-              />
-            ) : (
-              <div className={styles.faceless} aria-hidden="true" />
-            )}
+            <AvatarPortrait
+              layers={player.portrait.layers}
+              size={SIZE}
+              shape="squircle"
+            />
             <span className={styles.name}>{player.name}</span>
             {player.handle && (
               <span className={styles.handle}>@{player.handle}</span>

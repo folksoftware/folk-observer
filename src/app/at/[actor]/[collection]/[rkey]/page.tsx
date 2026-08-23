@@ -26,7 +26,7 @@ import {
   normalizeActor,
   tidToDate,
 } from "@/lib/atproto/uri";
-import { avatarBlobUrl, buildDrawPlan, getAvatarCatalog } from "@/lib/avatar";
+import { avatarBlobUrl, buildDrawPlan } from "@/lib/avatar";
 import { BADGE_AWARD, isBadgeCollection, loadBadge } from "@/lib/badge";
 import { registerFolkYurei } from "@/lib/diffs-theme";
 import { breadcrumbList } from "@/lib/jsonld";
@@ -155,31 +155,24 @@ function parseTryOn(
   );
 }
 
-async function renderPortrait(
+function renderPortrait(
   value: Record<string, unknown>,
   tryOn: Record<string, string>,
   owner: { pds: string; did: string },
-): Promise<Portrait | null> {
+): Portrait {
   // A composited blob has nothing to layer onto, so an explicit `?try=` falls
-  // through to the catalog and renders a speculative portrait instead.
+  // through to the trait stack and renders a speculative portrait instead.
   const cid = blobCid(value.avatar);
   if (cid && Object.keys(tryOn).length === 0) {
     const url = avatarBlobUrl(value.avatar, owner);
     if (url) return { kind: "blob", url, cid };
   }
 
-  const resolved = await getAvatarCatalog();
-  if (!resolved) return null;
   // A blob's own keys (`ref`, `size`, `mimeType`) are not slot ids. Spreading
   // them would silently resolve every slot to its default and pass that off as
   // the user's avatar, so the blob contributes nothing to the draw plan.
   const stored = cid ? {} : ((value.avatar ?? {}) as Record<string, unknown>);
-  const layers = buildDrawPlan(
-    resolved.catalog,
-    { ...stored, ...tryOn },
-    { pds: resolved.pds, did: resolved.did },
-  );
-  return layers.length > 0 ? { kind: "traits", layers, stored } : null;
+  return { kind: "traits", layers: buildDrawPlan({ ...stored, ...tryOn }) };
 }
 
 export default async function RecordPage({
@@ -211,7 +204,7 @@ export default async function RecordPage({
     const tryOn = parseTryOn((await searchParams).try);
     const portrait =
       collection === "lol.folk.profile"
-        ? await renderPortrait(record.value, tryOn, {
+        ? renderPortrait(record.value, tryOn, {
             pds: identity.pds,
             did: identity.did,
           })
@@ -289,7 +282,7 @@ export default async function RecordPage({
         {portrait && (
           <>
             <SectionTitle>portrait</SectionTitle>
-            <PortraitCard portrait={portrait} tryOn={tryOn} />
+            <PortraitCard portrait={portrait} />
           </>
         )}
 
