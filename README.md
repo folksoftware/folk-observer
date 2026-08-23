@@ -9,6 +9,11 @@ above. Artist keeps the title and the search box and answers with the player
 alone — avatar, name, badges — no collections, trees, or raw JSON. The mode
 lives in the URL, so every view stays shareable and statically rendered.
 
+Badge awards live in the player's own repo, so the artist view shows only those
+carrying a valid attestation from folk.lol's `#attestations` key over that exact
+record in that exact repo. The nerd view shows every award and labels it
+`folk signed`, `unsigned`, or `other issuer`.
+
 ## Development
 
 ```bash

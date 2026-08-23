@@ -103,7 +103,12 @@ async function loadBadges(identity: Identity): Promise<PlayerBadge[]> {
     }),
   );
 
-  return badges.filter((badge): badge is PlayerBadge => Boolean(badge));
+  // Only what FOLK signed: an award is a record in the player's own repo, so an
+  // unattested one is a claim, not an achievement.
+  return badges.filter(
+    (badge): badge is PlayerBadge =>
+      badge !== null && badge.provenance === "folk",
+  );
 }
 
 /** Everyone on the network holding a FOLK profile, face and name only. */

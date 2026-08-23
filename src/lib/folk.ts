@@ -1,12 +1,19 @@
+import { cache } from "react";
 import {
   describeRepo,
   isFolkCollection,
   listRecords,
   listReposByCollection,
 } from "./atproto/repo";
-import { resolveActor } from "./atproto/resolve";
+import { type Identity, resolveActor } from "./atproto/resolve";
 
 export const LEXICON_AUTHORITY = "folk.lol";
+
+/** The repo that publishes the lexicons, the badge definitions, and the key that signs awards. */
+export const folkAuthority = cache(
+  (): Promise<Identity> =>
+    resolveActor({ type: "handle", handle: LEXICON_AUTHORITY }),
+);
 
 /** NSIDs in use before their lexicon was published. Remove each one as it ships. */
 const UNPUBLISHED = ["lol.folk.profile"];
@@ -44,10 +51,7 @@ export async function getFolkLexicons(): Promise<{
   authorityDid: string;
   lexicons: Lexicon[];
 }> {
-  const authority = await resolveActor({
-    type: "handle",
-    handle: LEXICON_AUTHORITY,
-  });
+  const authority = await folkAuthority();
   const { records } = await listRecords(
     authority.pds,
     authority.did,

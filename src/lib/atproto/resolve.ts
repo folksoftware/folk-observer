@@ -175,9 +175,13 @@ function getDeclaredHandle(doc: DidDocument): string | null {
   return null;
 }
 
-function getSigningKey(doc: DidDocument): string | null {
+/** The Multikey published under a DID-relative fragment, e.g. `#attestations`. */
+export function getVerificationKey(
+  doc: DidDocument,
+  fragment: string,
+): string | null {
   const method = (doc.verificationMethod ?? []).find((entry) =>
-    entry.id.endsWith("#atproto"),
+    entry.id.endsWith(fragment),
   );
   return method?.publicKeyMultibase ?? null;
 }
@@ -223,7 +227,7 @@ export async function resolveActor(actor: Actor): Promise<Identity> {
     handle: declaredHandle,
     handleVerified,
     pds,
-    signingKey: getSigningKey(didDoc),
+    signingKey: getVerificationKey(didDoc, "#atproto"),
     didDoc,
   };
 }

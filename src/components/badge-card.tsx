@@ -3,8 +3,15 @@ import type { Badge } from "@/lib/badge";
 import styles from "./badge-card.module.css";
 import { Card } from "./ui/card";
 import { Field, Fields } from "./ui/field";
+import { Pill } from "./ui/pill";
 
 const SIZE = 96;
+
+const PROVENANCE_LABEL = {
+  folk: "folk signed",
+  unsigned: "unsigned",
+  external: "other issuer",
+} as const;
 
 /**
  * Badge art is a blob on an arbitrary PDS, so it goes through a plain `img`:
@@ -28,7 +35,12 @@ export function BadgeCard({ badge }: { badge: Badge }) {
       )}
 
       <div className={styles.body}>
-        {badge.name && <div className={styles.name}>{badge.name}</div>}
+        <div className={styles.name}>
+          {badge.name}{" "}
+          <Pill tone={badge.provenance === "folk" ? "ok" : "neutral"}>
+            {PROVENANCE_LABEL[badge.provenance]}
+          </Pill>
+        </div>
         {badge.description && (
           <p className={styles.description}>{badge.description}</p>
         )}

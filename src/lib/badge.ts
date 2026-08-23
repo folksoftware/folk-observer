@@ -1,6 +1,9 @@
+import { isInlineSignature, verifyAttestation } from "./atproto/attestation";
 import { loadIdentity, loadRecord } from "./atproto/cached";
 import { blobCid, blobUrl, type RecordValue } from "./atproto/repo";
+import { getVerificationKey } from "./atproto/resolve";
 import { actorId, parseAtUri } from "./atproto/uri";
+import { folkAuthority } from "./folk";
 import { hrefForAtUri } from "./links";
 
 export const BADGE_AWARD = "community.lexicon.badge.award";
@@ -22,15 +25,62 @@ export type Badge = {
   /** Repo that published the definition — the party vouching for the award. */
   issuer: string;
   issuedAt: string | null;
+  provenance: BadgeProvenance;
 };
+
+/**
+ * `folk`      - defined by FOLK and, for an award, signed by its key for this
+ *               exact record in this exact repo.
+ * `unsigned`  - a FOLK definition with no valid attestation. Anyone can write
+ *               this into their own repo; it is a claim, not an achievement.
+ * `external`  - another issuer's badge. Real, just not FOLK's to vouch for.
+ */
+export type BadgeProvenance = "folk" | "unsigned" | "external";
 
 function str(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
+/**
+ * An award is a record in the *player's* repo, so its content proves nothing on
+ * its own. What counts is an attestation over it by FOLK's `#attestations` key,
+ * bound to the repo it sits in.
+ */
+async function attestedByFolk(
+  award: RecordValue,
+  repository: string,
+): Promise<boolean> {
+  const authority = await folkAuthority().catch(() => null);
+  if (!authority) return false;
+
+  const publicKey = getVerificationKey(authority.didDoc, "#attestations");
+  if (!publicKey) return false;
+
+  const entries = Array.isArray(award.signatures) ? award.signatures : [];
+  for (const entry of entries) {
+    if (!isInlineSignature(entry)) continue;
+    if (entry.key !== `${authority.did}#attestations`) continue;
+    if (await verifyAttestation(award, entry, repository, publicKey)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+async function isFolkRepo(did: string): Promise<boolean> {
+  const authority = await folkAuthority().catch(() => null);
+  return authority?.did === did;
+}
+
 function buildBadge(
   definition: RecordValue,
-  ctx: { pds: string; did: string; uri: string; issuer: string },
+  ctx: {
+    pds: string;
+    did: string;
+    uri: string;
+    issuer: string;
+    provenance: BadgeProvenance;
+  },
   issuedAt: string | null,
 ): Badge {
   const cid = blobCid(definition.image);
@@ -43,6 +93,7 @@ function buildBadge(
     definitionHref: parsed ? hrefForAtUri(parsed) : null,
     issuer: ctx.issuer,
     issuedAt,
+    provenance: ctx.provenance,
   };
 }
 
@@ -65,7 +116,13 @@ export async function loadBadge(
   if (collection === BADGE_DEFINITION) {
     return buildBadge(
       value,
-      { pds: self.pds, did: self.did, uri: self.uri, issuer: self.display },
+      {
+        pds: self.pds,
+        did: self.did,
+        uri: self.uri,
+        issuer: self.display,
+        provenance: (await isFolkRepo(self.did)) ? "folk" : "external",
+      },
       str(value.createdAt),
     );
   }
@@ -86,6 +143,13 @@ export async function loadBadge(
       parsed.collection,
       parsed.rkey,
     );
+    let provenance: BadgeProvenance = "external";
+    if (await isFolkRepo(issuer.did)) {
+      provenance = (await attestedByFolk(value, self.did))
+        ? "folk"
+        : "unsigned";
+    }
+
     return buildBadge(
       record.value,
       {
@@ -93,6 +157,7 @@ export async function loadBadge(
         did: issuer.did,
         uri,
         issuer: issuer.handle ?? issuer.did,
+        provenance,
       },
       str(value.issued) ?? str(value.createdAt),
     );
