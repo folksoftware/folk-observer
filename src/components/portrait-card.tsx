@@ -34,6 +34,7 @@ export function PortraitCard({
               },
             ]}
             pixelated={false}
+            shape="squircle"
           />
           <div className={`${styles.meta} ${styles.cid}`}>
             <div>blob</div>
@@ -42,7 +43,7 @@ export function PortraitCard({
         </>
       ) : (
         <>
-          <AvatarPortrait layers={portrait.layers} />
+          <AvatarPortrait layers={portrait.layers} shape="squircle" />
           <div className={styles.meta}>
             {portrait.layers.map((l) => (
               <div key={`${l.slot}-${l.key}`}>

@@ -16,3 +16,9 @@
 .sep {
   color: #3f3f46;
 }
+
+/* Pushed to the far edge of the row, and out of the crumb rhythm entirely when
+   the trail wraps. */
+.actions {
+  margin-left: auto;
+}

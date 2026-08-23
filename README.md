@@ -4,6 +4,11 @@ An observer for FOLK atproto records. Resolve a handle, DID, or `at://` URI and
 inspect every collection, record, and identity behind it — read straight from
 the atproto repos that hold them.
 
+A nerd/artist switch sits next to the wordmark. Nerd is the view described
+above. Artist keeps the title and the search box and answers with the player
+alone — avatar, name, badges — no collections, trees, or raw JSON. The mode
+lives in the URL, so every view stays shareable and statically rendered.
+
 ## Development
 
 ```bash
@@ -16,6 +21,8 @@ Open http://localhost:3000.
 ## Routes
 
 - `/` - search for a handle, DID, or `at://` URI
+- `/?mode=artist` - the same search, stripped to the player it finds
+- `/player/[actor]` - one player: avatar, name, badges, nothing technical
 - `/at/[actor]` - repo overview
 - `/at/[actor]/[collection]` - records in a collection
 - `/at/[actor]/[collection]/[rkey]` - a single record

@@ -21,6 +21,8 @@
   --font-display: "Eurocine-Black", "Helvetica Neue", Helvetica, sans-serif;
 
   --radius: 8px;
+
+  --squircle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C0,0 0,0 50,0 S100,0 100,50 100,100 50,100 0,100 0,50' fill='%23000'/%3E%3C/svg%3E");
 }
 
 *,

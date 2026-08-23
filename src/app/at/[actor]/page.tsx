@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CollectionTree } from "@/components/collection-tree";
 import { IdentityCard } from "@/components/identity-card";
 import { JsonLd } from "@/components/json-ld";
+import { ModeSwitch } from "@/components/mode-switch";
 import { List, Row, RowLabel } from "@/components/ui/list";
 import { EmptyState, ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
@@ -20,7 +21,7 @@ import { partitionCollections } from "@/lib/atproto/repo";
 import { AtprotoError } from "@/lib/atproto/resolve";
 import { normalizeActor } from "@/lib/atproto/uri";
 import { breadcrumbList } from "@/lib/jsonld";
-import { collectionHref, decodeParam, repoHref } from "@/lib/links";
+import { collectionHref, decodeParam, playerHref, repoHref } from "@/lib/links";
 import { absoluteUrl, hostOf, plural, truncate } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -97,7 +98,16 @@ export default async function RepoPage({ params }: PageProps<"/at/[actor]">) {
             ],
           }}
         />
-        <Breadcrumbs actor={raw} />
+        <Breadcrumbs
+          actor={raw}
+          actions={
+            <ModeSwitch
+              mode="nerd"
+              nerdHref={repoHref(raw)}
+              artistHref={playerHref(raw)}
+            />
+          }
+        />
         <IdentityCard identity={identity} />
 
         <SectionTitle count={folk.length}>folk collections</SectionTitle>
@@ -128,7 +138,16 @@ export default async function RepoPage({ params }: PageProps<"/at/[actor]">) {
       error instanceof AtprotoError ? error.message : "Unexpected failure";
     return (
       <PageShell>
-        <Breadcrumbs actor={raw} />
+        <Breadcrumbs
+          actor={raw}
+          actions={
+            <ModeSwitch
+              mode="nerd"
+              nerdHref={repoHref(raw)}
+              artistHref={playerHref(raw)}
+            />
+          }
+        />
         <ErrorMessage>{message}</ErrorMessage>
       </PageShell>
     );

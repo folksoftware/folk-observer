@@ -6,10 +6,13 @@ export function Breadcrumbs({
   actor,
   collection,
   rkey,
+  actions,
 }: {
   actor: string;
   collection?: string;
   rkey?: string;
+  /** Right-aligned slot on the same row, e.g. the nerd/artist switch. */
+  actions?: React.ReactNode;
 }) {
   return (
     <nav className={styles.crumbs}>
@@ -28,6 +31,7 @@ export function Breadcrumbs({
           <span>{rkey}</span>
         </>
       )}
+      {actions && <span className={styles.actions}>{actions}</span>}
     </nav>
   );
 }

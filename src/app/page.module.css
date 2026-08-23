@@ -1,3 +1,12 @@
+/* Wordmark left, mode switch right, wrapping onto two lines on narrow screens
+   rather than squeezing the mark. */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
 
 .lede {
   color: var(--text-faint);

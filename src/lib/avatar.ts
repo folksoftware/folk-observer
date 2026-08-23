@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { blobCid, blobUrl, getRecord } from "./atproto/repo";
 import { resolveActor } from "./atproto/resolve";
 import { LEXICON_AUTHORITY } from "./folk";
@@ -49,31 +50,33 @@ export function avatarBlobUrl(
 }
 
 /** The catalog as published by the game. No local copy: if it is unreachable, no portrait. */
-export async function getAvatarCatalog(): Promise<{
-  catalog: AvatarCatalog;
-  pds: string;
-  did: string;
-} | null> {
-  try {
-    const authority = await resolveActor({
-      type: "handle",
-      handle: LEXICON_AUTHORITY,
-    });
-    const record = await getRecord(
-      authority.pds,
-      authority.did,
-      CATALOG,
-      "self",
-    );
-    return {
-      catalog: record.value as unknown as AvatarCatalog,
-      pds: authority.pds,
-      did: authority.did,
-    };
-  } catch {
-    return null;
-  }
-}
+export const getAvatarCatalog = cache(
+  async (): Promise<{
+    catalog: AvatarCatalog;
+    pds: string;
+    did: string;
+  } | null> => {
+    try {
+      const authority = await resolveActor({
+        type: "handle",
+        handle: LEXICON_AUTHORITY,
+      });
+      const record = await getRecord(
+        authority.pds,
+        authority.did,
+        CATALOG,
+        "self",
+      );
+      return {
+        catalog: record.value as unknown as AvatarCatalog,
+        pds: authority.pds,
+        did: authority.did,
+      };
+    } catch {
+      return null;
+    }
+  },
+);
 
 /**
  * Resolve a profile's chosen trait keys against the catalog into an ordered list

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { ModeSwitch } from "@/components/mode-switch";
+import { PlayerGrid } from "@/components/player-grid";
 import { SearchForm } from "@/components/search-form";
 import { List, Row, RowLabel, RowMeta, RowNote } from "@/components/ui/list";
 import { EmptyState, ErrorMessage } from "@/components/ui/message";
@@ -9,17 +11,21 @@ import { SectionTitle } from "@/components/ui/section-title";
 import { Wordmark } from "@/components/wordmark";
 import { actorId, normalizeActor, parseAtUri } from "@/lib/atproto/uri";
 import { getFolkLexicons, getFolkRepos, summarize } from "@/lib/folk";
-import { hrefForAtUri, repoHref } from "@/lib/links";
+import { hrefForAtUri, playerHref, repoHref } from "@/lib/links";
+import { parseMode } from "@/lib/mode";
+import { listPlayers } from "@/lib/player";
 import {
   SITE_DESCRIPTION,
   SITE_LEDE,
+  SITE_LEDE_ARTIST,
   SITE_NAME,
   SITE_TAGLINE,
 } from "@/lib/seo";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  // `?invalid=` is a rendering detail of the search form, never a distinct page.
+  // `?invalid=` is a rendering detail of the search form and `?mode=` is a
+  // choice of view, never a distinct page.
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -42,8 +48,61 @@ async function observe(formData: FormData) {
   redirect(`/?invalid=${encodeURIComponent(input)}`);
 }
 
+/**
+ * Same input, one destination. An artist who pastes a full record uri still
+ * lands on the player it belongs to - the record itself is nerd territory.
+ */
+async function findPlayer(formData: FormData) {
+  "use server";
+  const input = String(formData.get("q") ?? "").trim();
+
+  const uri = parseAtUri(input);
+  if (uri) redirect(playerHref(actorId(uri.actor)));
+
+  const actor = normalizeActor(input);
+  if (actor) redirect(playerHref(actorId(actor)));
+
+  redirect(`/?mode=artist&invalid=${encodeURIComponent(input)}`);
+}
+
 export default async function Home({ searchParams }: PageProps<"/">) {
-  const { invalid } = await searchParams;
+  const { invalid, mode: modeParam } = await searchParams;
+  const mode = parseMode(modeParam);
+
+  const header = (
+    <div className={styles.header}>
+      <Wordmark />
+      <ModeSwitch mode={mode} />
+    </div>
+  );
+
+  if (mode === "artist") {
+    const players = await listPlayers();
+    return (
+      <PageShell>
+        {header}
+        <p className={styles.lede}>{SITE_LEDE_ARTIST}</p>
+
+        <SearchForm
+          action={findPlayer}
+          placeholder="handle, e.g. gudulin.com"
+          submitLabel="look up"
+        />
+        {invalid && (
+          <ErrorMessage>Could not read that as a name: {invalid}</ErrorMessage>
+        )}
+
+        {players.length > 0 ? (
+          <>
+            <SectionTitle>folk players</SectionTitle>
+            <PlayerGrid players={players} />
+          </>
+        ) : (
+          <EmptyState>No players found yet.</EmptyState>
+        )}
+      </PageShell>
+    );
+  }
 
   const { lexicons } = await getFolkLexicons().catch(() => ({ lexicons: [] }));
   const repos = await getFolkRepos(lexicons).catch(() => []);
@@ -51,7 +110,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <PageShell>
-      <Wordmark />
+      {header}
       <p className={styles.lede}>{SITE_LEDE}</p>
 
       <SearchForm action={observe} />

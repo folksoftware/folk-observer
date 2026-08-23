@@ -5,9 +5,11 @@ export function AvatarPortrait({
   layers,
   size = 160,
   pixelated = true,
+  shape = "rounded",
 }: {
   layers: Layer[];
   size?: number;
+  shape?: "rounded" | "squircle";
   /**
    * Catalog trait art is stacked at its native size and upscaled, so it keeps
    * nearest-neighbour sampling. A composited avatar blob is downscaled into the
@@ -20,7 +22,11 @@ export function AvatarPortrait({
 
   return (
     <div
-      className={styles.frame}
+      className={
+        shape === "squircle"
+          ? `${styles.frame} ${styles.squircle}`
+          : styles.frame
+      }
       style={
         {
           "--size": `${size}px`,

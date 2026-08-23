@@ -8,10 +8,21 @@ const geistPixel = Geist_Pixel({
   fallback: ["ui-monospace", "monospace"],
 });
 
-/** The site wordmark. Screen readers get the plain string, not the two spans. */
-export function Wordmark({ className }: { className?: string }) {
+/**
+ * The site wordmark. Screen readers get the plain string, not the two spans.
+ *
+ * `as` exists because the mark is only the page's heading on the home page; on
+ * a player page the person's name is, and two `h1`s would fight over it.
+ */
+export function Wordmark({
+  className,
+  as: Tag = "h1",
+}: {
+  className?: string;
+  as?: "h1" | "div";
+}) {
   return (
-    <h1
+    <Tag
       className={`${styles.wordmark} ${geistPixel.className}${
         className ? ` ${className}` : ""
       }`}
@@ -23,6 +34,6 @@ export function Wordmark({ className }: { className?: string }) {
       <span className={styles.word} aria-hidden="true">
         OBSERVER
       </span>
-    </h1>
+    </Tag>
   );
 }

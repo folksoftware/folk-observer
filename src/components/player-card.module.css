@@ -1,0 +1,108 @@
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.15rem;
+  padding: 2.5rem 0 0.5rem;
+}
+
+/* Same footprint as the portrait, so a missing profile does not reflow. */
+.faceless {
+  width: 200px;
+  height: 200px;
+  background: var(--raised);
+  -webkit-mask-image: var(--squircle);
+  mask-image: var(--squircle);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.name {
+  margin: 1.1rem 0 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.handle {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0.8rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .badges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem 0.85rem 0.6rem 0.6rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--raised);
+}
+
+/* The mask goes on the tile so it clips the background too, keeping the shape
+   while art is missing or still loading. Size matches BADGE_SIZE. */
+.tile {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  background: var(--bg);
+  -webkit-mask-image: var(--squircle);
+  mask-image: var(--squircle);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.badgeName {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-faint);
+  overflow-wrap: anywhere;
+}

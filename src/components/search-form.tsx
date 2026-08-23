@@ -6,21 +6,26 @@ import styles from "./search-form.module.css";
  */
 export function SearchForm({
   action,
+  placeholder = "handle, did, or at:// uri",
+  submitLabel = "observe",
 }: {
   action: (formData: FormData) => void | Promise<void>;
+  /** Artists get plain language here; the parser accepts the same input. */
+  placeholder?: string;
+  submitLabel?: string;
 }) {
   return (
     <form action={action} className={styles.form}>
       <input
         className={styles.input}
         name="q"
-        placeholder="handle, did, or at:// uri"
+        placeholder={placeholder}
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
       />
       <button className={styles.button} type="submit">
-        observe
+        {submitLabel}
       </button>
     </form>
   );

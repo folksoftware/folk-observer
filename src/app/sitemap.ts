@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getFolkLexicons, getFolkRepos } from "@/lib/folk";
-import { collectionHref, repoHref } from "@/lib/links";
+import { collectionHref, playerHref, repoHref } from "@/lib/links";
+import { PROFILE_COLLECTION } from "@/lib/player";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
@@ -35,6 +36,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "daily" as const,
         priority: 0.8,
       },
+      // The artist view of the same repo, but only where there is a player to
+      // show: without a profile record the page is an empty frame.
+      ...(repo.collections.includes(PROFILE_COLLECTION)
+        ? [
+            {
+              url: absoluteUrl(playerHref(actor)),
+              lastModified: now,
+              changeFrequency: "daily" as const,
+              priority: 0.8,
+            },
+          ]
+        : []),
       ...repo.collections.map((nsid) => ({
         url: absoluteUrl(collectionHref(actor, nsid)),
         lastModified: now,

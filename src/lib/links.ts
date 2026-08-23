@@ -13,6 +13,11 @@ export function repoHref(actor: string): string {
   return `/at/${encodeURIComponent(actor)}`;
 }
 
+/** The artist-facing view of a repo: one player, no technical surface. */
+export function playerHref(actor: string): string {
+  return `/player/${encodeURIComponent(actor)}`;
+}
+
 export function collectionHref(actor: string, collection: string): string {
   return `${repoHref(actor)}/${encodeURIComponent(collection)}`;
 }

@@ -1,0 +1,9 @@
+/* Wordmark left, mode switch right, wrapping onto two lines on narrow screens
+   rather than squeezing the mark. Shared shape with the home page header. */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}

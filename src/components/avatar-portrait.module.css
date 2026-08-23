@@ -10,6 +10,18 @@
   border: 1px solid var(--border);
 }
 
+/* Overrides the frame's border and radius, so it has to follow it. */
+.squircle {
+  border: none;
+  border-radius: 0;
+  -webkit-mask-image: var(--squircle);
+  mask-image: var(--squircle);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
 .layer {
   position: absolute;
   inset: 0;
