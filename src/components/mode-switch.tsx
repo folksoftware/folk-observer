@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useSpringPress } from "@/components/ui/use-spring-press";
 import { homeHref, type Mode } from "@/lib/mode";
 import styles from "./mode-switch.module.css";
 
@@ -18,6 +21,39 @@ const OPTIONS = [
   },
 ] as const;
 
+function ModeOption({
+  href,
+  src,
+  label,
+  isCurrent,
+}: {
+  href: string;
+  src: string;
+  label: string;
+  isCurrent: boolean;
+}) {
+  const spring = useSpringPress<HTMLAnchorElement>();
+
+  return (
+    <Link
+      {...spring}
+      className={isCurrent ? `${styles.option} ${styles.on}` : styles.option}
+      href={href}
+      aria-current={isCurrent ? "page" : undefined}
+      aria-label={label}
+      title={label}
+    >
+      <Image
+        className={styles.icon}
+        src={src}
+        alt=""
+        width={ICON}
+        height={ICON}
+      />
+    </Link>
+  );
+}
+
 export function ModeSwitch({
   mode,
   nerdHref = "/",
@@ -32,26 +68,13 @@ export function ModeSwitch({
   return (
     <nav className={styles.switch} aria-label="page mode">
       {OPTIONS.map((option) => (
-        <Link
+        <ModeOption
           key={option.mode}
-          className={
-            mode === option.mode
-              ? `${styles.option} ${styles.on}`
-              : styles.option
-          }
           href={hrefs[option.mode]}
-          aria-current={mode === option.mode ? "page" : undefined}
-          aria-label={option.label}
-          title={option.label}
-        >
-          <Image
-            className={styles.icon}
-            src={option.src}
-            alt=""
-            width={ICON}
-            height={ICON}
-          />
-        </Link>
+          src={option.src}
+          label={option.label}
+          isCurrent={mode === option.mode}
+        />
       ))}
     </nav>
   );

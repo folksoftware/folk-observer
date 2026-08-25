@@ -1,15 +1,17 @@
 .form {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
 }
 
 .input {
   flex: 1;
   min-width: 0;
+  height: 2.25rem;
   background: var(--raised);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.55rem 0.8rem;
+  border-radius: 999px;
+  padding: 0 0.9rem;
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 0.8rem;
@@ -21,21 +23,5 @@
 
 .input:focus {
   outline: none;
-  border-color: #3f3f46;
-}
-
-.button {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--raised);
-  color: var(--text-dim);
-  padding: 0.55rem 0.9rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  cursor: var(--cursor-hand);
-}
-
-.button:hover {
-  color: var(--text);
   border-color: #3f3f46;
 }

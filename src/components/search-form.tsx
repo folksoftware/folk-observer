@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import styles from "./search-form.module.css";
 
 /**
@@ -24,9 +25,9 @@ export function SearchForm({
         autoCapitalize="none"
         spellCheck={false}
       />
-      <button className={styles.button} type="submit">
+      <Button variant="secondary" type="submit">
         {submitLabel}
-      </button>
+      </Button>
     </form>
   );
 }
