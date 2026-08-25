@@ -1,4 +1,5 @@
 .form {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -24,4 +25,61 @@
 .input:focus {
   outline: none;
   border-color: #3f3f46;
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 45%);
+}
+
+.suggestions li {
+  cursor: var(--cursor-hand);
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.suggestion:hover,
+.suggestion:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--grass) 14%, transparent);
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--border);
+}
+
+.handle {
+  flex-shrink: 0;
+  color: var(--text);
+}
+
+.displayName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-faint);
 }

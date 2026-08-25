@@ -88,6 +88,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           action={findPlayer}
           placeholder="handle, e.g. gudulin.com"
           submitLabel="look up"
+          destination="player"
         />
         {invalid && (
           <ErrorMessage>Could not read that as a name: {invalid}</ErrorMessage>
