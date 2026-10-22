@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { ModeSwitch } from "@/components/mode-switch";
 import { PlayerGrid } from "@/components/player-grid";
 import { SearchForm } from "@/components/search-form";
@@ -65,6 +66,19 @@ async function findPlayer(formData: FormData) {
   redirect(`/?${ARTIST_PARAM}&invalid=${encodeURIComponent(input)}`);
 }
 
+/**
+ * Streamed: the list waits on every player's PDS, and the slowest one - often
+ * a dead host running out its timeout - should not hold back the search box.
+ */
+async function Players() {
+  const players = await listPlayers();
+  return players.length > 0 ? (
+    <PlayerGrid players={players} />
+  ) : (
+    <EmptyState>No players found yet.</EmptyState>
+  );
+}
+
 export default async function Home({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
   const { invalid } = params;
@@ -78,7 +92,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   );
 
   if (mode === "artist") {
-    const players = await listPlayers();
     return (
       <PageShell>
         {header}
@@ -94,14 +107,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <ErrorMessage>Could not read that as a name: {invalid}</ErrorMessage>
         )}
 
-        {players.length > 0 ? (
-          <>
-            <SectionTitle>folk players</SectionTitle>
-            <PlayerGrid players={players} />
-          </>
-        ) : (
-          <EmptyState>No players found yet.</EmptyState>
-        )}
+        <SectionTitle>folk players</SectionTitle>
+        <Suspense fallback={<EmptyState>Looking for players...</EmptyState>}>
+          <Players />
+        </Suspense>
       </PageShell>
     );
   }

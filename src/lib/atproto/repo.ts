@@ -1,4 +1,4 @@
-import { AtprotoError } from "./resolve";
+import { AtprotoError, UPSTREAM_TIMEOUT_MS } from "./resolve";
 
 const RECORD_REVALIDATE = 30;
 
@@ -39,6 +39,7 @@ async function xrpcGet<T>(
   try {
     response = await fetch(`${pds}/xrpc/${nsid}?${query}`, {
       headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       next: { revalidate: RECORD_REVALIDATE },
     });
   } catch {

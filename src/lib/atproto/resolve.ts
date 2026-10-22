@@ -4,6 +4,14 @@ const PLC_DIRECTORY = "https://plc.directory";
 const DOH_ENDPOINT = "https://cloudflare-dns.com/dns-query";
 const IDENTITY_REVALIDATE = 300;
 
+/**
+ * Hosts here are arbitrary third parties. A dead one can hold a request open
+ * for 30s before its proxy gives up, and pages fan out over every repo, so one
+ * stalled host would otherwise stall the whole page. Live hosts answer in
+ * under a second, but a cold self-hosted PDS has been seen at 2.4s.
+ */
+export const UPSTREAM_TIMEOUT_MS = 3_000;
+
 export type AtprotoErrorCode =
   | "invalid-actor"
   | "handle-not-found"
@@ -52,6 +60,7 @@ async function resolveHandleByDns(handle: string): Promise<string | null> {
   try {
     response = await fetch(url, {
       headers: { accept: "application/dns-json" },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       next: { revalidate: IDENTITY_REVALIDATE },
     });
   } catch {
@@ -79,6 +88,7 @@ async function resolveHandleByHttps(handle: string): Promise<string | null> {
     response = await fetch(`https://${handle}/.well-known/atproto-did`, {
       // Following redirects would let one domain claim another's result.
       redirect: "manual",
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       next: { revalidate: IDENTITY_REVALIDATE },
     });
   } catch {
@@ -121,7 +131,10 @@ async function resolveDidDocument(did: string): Promise<DidDocument> {
 
   let response: Response;
   try {
-    response = await fetch(url, { next: { revalidate: IDENTITY_REVALIDATE } });
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      next: { revalidate: IDENTITY_REVALIDATE },
+    });
   } catch {
     throw new AtprotoError(
       `Could not reach the DID directory for ${did}`,
