@@ -60,6 +60,7 @@ export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range
       >
         <SegmentedNav
           label="time range"
+          neutral
           links={RANGES.map((r) => ({
             href: appsHref(r),
             label: rangeLabel(r),
@@ -122,6 +123,7 @@ export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range
         {pages > 1 && (
           <SegmentedNav
             label="pages"
+            neutral
             links={Array.from({ length: pages }, (_, i) => ({
               href: appsHref(range, i + 1),
               label: String(i + 1),

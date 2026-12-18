@@ -29,10 +29,24 @@ function Option({ href, label, current, icon }: SegmentedLink) {
   );
 }
 
-/** A pill of links, the current one tinted green. Each option is its own URL. */
-export function SegmentedNav({ label, links }: { label: string; links: SegmentedLink[] }) {
+/**
+ * A pill of links, the current one tinted green, or with `neutral` a lighter
+ * pill on a recessed track. Each option is its own URL.
+ */
+export function SegmentedNav({
+  label,
+  links,
+  neutral = false,
+}: {
+  label: string;
+  links: SegmentedLink[];
+  neutral?: boolean;
+}) {
   return (
-    <nav className={styles.switch} aria-label={label}>
+    <nav
+      className={neutral ? `${styles.switch} ${styles.neutral}` : styles.switch}
+      aria-label={label}
+    >
       {links.map((link) => (
         <Option key={link.href} {...link} />
       ))}
