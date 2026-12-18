@@ -31,6 +31,7 @@ const External = ({ href }: { href: string }) => (
 export function AppHeader({ app, detail }: { app: UsageApp; detail: AppDetail }) {
   const links = [...(app.url ? [app.url] : []), ...detail.links];
   const category = categories(app, detail);
+
   return (
     <>
       <header className={styles.title}>

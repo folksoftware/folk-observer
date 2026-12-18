@@ -20,7 +20,10 @@ export default async function Image({
   const collection = decodeParam(resolved.collection);
 
   try {
-    if (!isNsid(collection)) throw new Error("not an NSID");
+    if (!isNsid(collection)) {
+      throw new Error("not an NSID");
+    }
+
     const identity = await loadIdentity(raw);
     const { records } = await loadRecords(identity.pds, identity.did, collection, 100);
     const folk = isFolkCollection(collection);

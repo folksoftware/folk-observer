@@ -24,7 +24,10 @@ export default async function Image({
   const rkey = decodeParam(resolved.rkey);
 
   try {
-    if (!isNsid(collection) || !isRkey(rkey)) throw new Error("bad path");
+    if (!isNsid(collection) || !isRkey(rkey)) {
+      throw new Error("bad path");
+    }
+
     const identity = await loadIdentity(raw);
     const record = await loadRecord(identity.pds, identity.did, collection, rkey);
 

@@ -18,5 +18,6 @@ export async function fetchProfiles(dids: string[]): Promise<Profile[]> {
       actors,
     }),
   );
+
   return pages.flatMap((page) => page.profiles);
 }

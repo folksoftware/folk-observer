@@ -13,6 +13,7 @@ export default async function Image() {
   const leaders = ranked(usage, DEFAULT_RANGE)
     .slice(0, 3)
     .map((app) => app.name);
+
   return new ImageResponse(
     <OgCard
       eyebrow="atmosphere"

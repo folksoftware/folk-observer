@@ -27,6 +27,7 @@ const root = (nsid: string) => nsid.split(".").slice(0, 2).join(".");
 // "a.b.c.d" -> ["a.b", "a.b.c"]: candidate namespaces, shortest first.
 const prefixesOf = (nsid: string) => {
   const parts = nsid.split(".");
+
   return parts.slice(2).map((_, i) => parts.slice(0, i + 2).join("."));
 };
 
@@ -35,11 +36,20 @@ const prefixesOf = (nsid: string) => {
 export function scopeNsids(scope: string): string[] {
   const nsids = scope.split(/\s+/).flatMap((token) => {
     const match = /^(repo|include)([:?])(.*)$/.exec(token);
-    if (!match) return [];
+
+    if (!match) {
+      return [];
+    }
+
     const [, resource, separator, rest = ""] = match;
-    if (separator === ":") return [rest.split("?")[0] ?? ""];
+
+    if (separator === ":") {
+      return [rest.split("?")[0] ?? ""];
+    }
+
     return new URLSearchParams(rest).getAll(resource === "repo" ? "collection" : "nsid");
   });
+
   return [...new Set(nsids)].filter(
     (n) => /^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+){2,}$/.test(n) && !PLATFORM_ROOTS.has(root(n)),
   );
@@ -48,22 +58,38 @@ export function scopeNsids(scope: string): string[] {
 // The listing's own site. A URL deeper than one path segment (`tangled.org/owner/repo`,
 // `cavu.games/g/drift`) is a page on someone else's site and claims no domain.
 const siteHost = (url: string | null) => {
-  if (!url) return null;
+  if (!url) {
+    return null;
+  }
+
   const { hostname, pathname } = new URL(url);
-  if (pathname.split("/").filter(Boolean).length >= 2) return null;
+
+  if (pathname.split("/").filter(Boolean).length >= 2) {
+    return null;
+  }
+
   return hostname.replace(/^www\./, "");
 };
 
 // Namespace -> the one listing whose web domain it is (full host, or registrable domain if unique).
 function domainOwners(listings: Listing[]): Map<string, string> {
   const claims = new Map<string, Set<string>>();
+
   for (const l of listings) {
     const host = siteHost(l.url);
-    if (!host?.includes(".")) continue;
+
+    if (!host?.includes(".")) {
+      continue;
+    }
+
     addTo(claims, reverse(host), l.uri);
     const registrable = host.split(".").slice(-2).join(".");
-    if (!SHARED_HOSTS.has(registrable)) addTo(claims, reverse(registrable), l.uri);
+
+    if (!SHARED_HOSTS.has(registrable)) {
+      addTo(claims, reverse(registrable), l.uri);
+    }
   }
+
   return new Map(
     [...claims]
       .filter(([, uris]) => uris.size === 1)
@@ -84,30 +110,50 @@ export function assignNamespaces(
 ): Map<string, string[]> {
   const nsids = new Map(listings.map((l) => [l.uri, scopeNsids(l.scope)]));
   const declaredBy = new Map<string, Set<string>>();
+
   for (const [uri, list] of nsids) {
-    for (const r of list.map(root)) addTo(declaredBy, r, uri);
+    for (const r of list.map(root)) {
+      addTo(declaredBy, r, uri);
+    }
   }
+
   const domainOwner = domainOwners(listings);
   const owned = new Map<string, Set<string>>();
 
   for (const [uri, list] of nsids) {
     const onOwnDomain = new Set<string>();
     const exclusive = new Set<string>();
+
     for (const nsid of list) {
       const prefixes = prefixesOf(nsid);
       const ownDomain = prefixes.find((p) => domainOwner.get(p) === uri);
       const otherDomain = prefixes.findLast((p) => domainOwner.has(p));
-      if (ownDomain) onOwnDomain.add(ownDomain);
-      else if (otherDomain) addTo(owned, domainOwner.get(otherDomain) as string, otherDomain);
-      else if (declaredBy.get(root(nsid))?.size === 1) exclusive.add(root(nsid));
+
+      if (ownDomain) {
+        onOwnDomain.add(ownDomain);
+      } else if (otherDomain) {
+        addTo(owned, domainOwner.get(otherDomain) as string, otherDomain);
+      } else if (declaredBy.get(root(nsid))?.size === 1) {
+        exclusive.add(root(nsid));
+      }
     }
-    for (const ns of onOwnDomain.size > 0 ? onOwnDomain : exclusive) addTo(owned, uri, ns);
+
+    for (const ns of onOwnDomain.size > 0 ? onOwnDomain : exclusive) {
+      addTo(owned, uri, ns);
+    }
   }
 
   for (const [uri, { add = [], remove = [] }] of Object.entries(overrides)) {
     const set = owned.get(uri) ?? new Set();
-    for (const ns of add) set.add(ns);
-    for (const ns of remove) set.delete(ns);
+
+    for (const ns of add) {
+      set.add(ns);
+    }
+
+    for (const ns of remove) {
+      set.delete(ns);
+    }
+
     owned.set(uri, set);
   }
 
@@ -116,6 +162,7 @@ export function assignNamespaces(
     [...owned]
       .map(([uri, set]) => {
         const list = [...set].toSorted();
+
         return [
           uri,
           list.filter((ns) => !list.some((other) => ns.startsWith(`${other}.`))),

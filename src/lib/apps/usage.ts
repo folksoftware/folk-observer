@@ -35,7 +35,10 @@ export const getUsage = unstable_cache(
         group by namespace
       ) per_namespace
     `;
-    if (!through) throw new Error("no apps data: run the collector");
+
+    if (!through) {
+      throw new Error("no apps data: run the collector");
+    }
 
     // UFOs cannot merge accounts across prefixes, so an app with several
     // namespaces counts its busiest one each day.
@@ -55,7 +58,11 @@ export const getUsage = unstable_cache(
       order by app.name
     `;
     const gap = apps.find((app) => app.daily?.length !== WINDOW_DAYS);
-    if (gap) throw new Error(`missing days for ${gap.namespaces.join()}`);
+
+    if (gap) {
+      throw new Error(`missing days for ${gap.namespaces.join()}`);
+    }
+
     return { days: daysEnding(unixDay(through), WINDOW_DAYS), apps };
   },
   [USAGE_TAG],
@@ -74,6 +81,7 @@ export const rangeAverage = (app: UsageApp, range: Range) => average(app.daily.s
 /** That average against the `range` days before; null when those had none. */
 export function rangeChange(app: UsageApp, range: Range): number | null {
   const previous = average(app.daily.slice(-2 * range, -range));
+
   return previous > 0 ? rangeAverage(app, range) / previous - 1 : null;
 }
 

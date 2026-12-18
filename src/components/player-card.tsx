@@ -24,7 +24,9 @@ export function PlayerCard({ player }: { player: Player }) {
 }
 
 export function PlayerBadges({ badges }: { badges: PlayerBadge[] }) {
-  if (badges.length === 0) return null;
+  if (badges.length === 0) {
+    return null;
+  }
 
   return (
     <ul className={styles.badges} aria-label="badges">

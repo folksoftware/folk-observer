@@ -17,12 +17,24 @@ export async function generateStaticParams() {
 async function parse(params: PageProps<"/apps/[[...slug]]">["params"]) {
   const [{ slug }, usage] = await Promise.all([params, getUsage()]);
   const ranking = parseAppsSlug(slug, pageCount(usage));
-  if (ranking) return { kind: "ranking" as const, ...ranking, usage };
+
+  if (ranking) {
+    return { kind: "ranking" as const, ...ranking, usage };
+  }
+
   const app = parseAppSlug(slug, usage.apps);
-  if (!app) return undefined;
+
+  if (!app) {
+    return undefined;
+  }
+
   const href = appHref(app.app, app.tab);
+
   // Another of the app's namespaces: send it to the one the page lives at.
-  if (href !== ["/apps", ...(slug ?? [])].join("/")) permanentRedirect(href);
+  if (href !== ["/apps", ...(slug ?? [])].join("/")) {
+    permanentRedirect(href);
+  }
+
   return { kind: "app" as const, ...app, usage };
 }
 
@@ -30,7 +42,11 @@ export async function generateMetadata({
   params,
 }: PageProps<"/apps/[[...slug]]">): Promise<Metadata> {
   const parsed = await parse(params);
-  if (!parsed) return {};
+
+  if (!parsed) {
+    return {};
+  }
+
   return parsed.kind === "app"
     ? appMetadata(parsed.app, parsed.tab)
     : rankingMetadata(parsed.range, parsed.page);
@@ -38,7 +54,14 @@ export async function generateMetadata({
 
 export default async function AppsPage({ params }: PageProps<"/apps/[[...slug]]">) {
   const parsed = await parse(params);
-  if (!parsed) notFound();
-  if (parsed.kind === "app") return <AppPage {...parsed} />;
+
+  if (!parsed) {
+    notFound();
+  }
+
+  if (parsed.kind === "app") {
+    return <AppPage {...parsed} />;
+  }
+
   return <AppsRanking {...parsed} />;
 }

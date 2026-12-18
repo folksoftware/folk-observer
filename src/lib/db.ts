@@ -1,7 +1,10 @@
 import postgres from "postgres";
 
 const url = process.env.SUPABASE_CONNECTION_STRING;
-if (!url) throw new Error("SUPABASE_CONNECTION_STRING is not set");
+
+if (!url) {
+  throw new Error("SUPABASE_CONNECTION_STRING is not set");
+}
 
 /**
  * Supabase Postgres, server-side only. The URL must be the session pooler:

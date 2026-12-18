@@ -26,10 +26,23 @@ const ART_SIZE = 300;
  */
 function titleSize(title: string, withArt: boolean): number {
   const length = withArt ? title.length * 1.5 : title.length;
-  if (length <= 18) return 92;
-  if (length <= 28) return 72;
-  if (length <= 40) return 56;
-  if (length <= 56) return 44;
+
+  if (length <= 18) {
+    return 92;
+  }
+
+  if (length <= 28) {
+    return 72;
+  }
+
+  if (length <= 40) {
+    return 56;
+  }
+
+  if (length <= 56) {
+    return 44;
+  }
+
   return 36;
 }
 
@@ -157,6 +170,7 @@ export function OgCard({
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
         {chips?.map((chip, index) => {
           const accent = accentFirstChip && index === 0;
+
           return (
             <div
               key={chip}

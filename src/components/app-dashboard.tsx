@@ -12,6 +12,7 @@ import styles from "./app-dashboard.module.css";
 function Followers({ handle, followers }: { handle: string | null; followers: Series }) {
   const latest = followers.values.at(-1) as number;
   const before = followers.values.at(-1 - DEFAULT_RANGE);
+
   return (
     <section className={styles.chart}>
       <SectionTitle>followers of {handle ? `@${handle}` : "its account"}</SectionTitle>

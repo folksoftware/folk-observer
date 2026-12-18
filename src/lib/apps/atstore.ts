@@ -59,6 +59,7 @@ const xrpc = <T>(method: string, params: Params) => getJson<T>(`${XRPC}${method}
 export async function fetchListings(): Promise<Listing[]> {
   const found: SearchPage["listings"] = [];
   let cursor: string | undefined;
+
   do {
     // oxlint-disable-next-line no-await-in-loop -- pages follow each other
     const page = await xrpc<SearchPage>("fyi.atstore.directory.searchListings", {
@@ -66,11 +67,13 @@ export async function fetchListings(): Promise<Listing[]> {
       sort: "alphabetical",
       cursor,
     });
+
     found.push(...page.listings);
     cursor = page.listings.length > 0 ? page.cursor : undefined;
   } while (cursor);
 
   const apps = found.filter((l) => !l.categorySlug.startsWith("protocol"));
+
   return mapPool(apps, 3, async (l) => {
     const [detail, auth] = await Promise.all([
       xrpc<Detail>("fyi.atstore.directory.getListing", { uri: l.uri }),
@@ -78,6 +81,7 @@ export async function fetchListings(): Promise<Listing[]> {
         uri: l.uri,
       }),
     ]);
+
     return {
       uri: l.uri,
       name: l.name,

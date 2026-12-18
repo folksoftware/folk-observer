@@ -28,7 +28,14 @@ export function recordHref(actor: string, collection: string, rkey: string): str
 
 export function hrefForAtUri(uri: AtUri): string {
   const actor = actorId(uri.actor);
-  if (uri.collection && uri.rkey) return recordHref(actor, uri.collection, uri.rkey);
-  if (uri.collection) return collectionHref(actor, uri.collection);
+
+  if (uri.collection && uri.rkey) {
+    return recordHref(actor, uri.collection, uri.rkey);
+  }
+
+  if (uri.collection) {
+    return collectionHref(actor, uri.collection);
+  }
+
   return repoHref(actor);
 }

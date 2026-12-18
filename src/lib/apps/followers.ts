@@ -16,6 +16,7 @@ type Backlinks = { records: { rkey: string }[]; cursor: string | null };
 async function fetchFollowTimes(did: string, since: number) {
   const times: number[] = [];
   let cursor: string | undefined;
+
   do {
     // oxlint-disable-next-line no-await-in-loop -- pages follow each other
     const page = await getJson<Backlinks>(`${CONSTELLATION}blue.microcosm.links.getBacklinks`, {
@@ -27,9 +28,11 @@ async function fetchFollowTimes(did: string, since: number) {
     const recent = page.records
       .map((r) => (tidToDate(r.rkey)?.getTime() ?? 0) / 1000)
       .filter((t) => t >= since);
+
     times.push(...recent);
     cursor = recent.length > 0 ? (page.cursor ?? undefined) : undefined;
   } while (cursor);
+
   return times;
 }
 
@@ -40,6 +43,7 @@ async function fetchFollowTimes(did: string, since: number) {
  */
 async function reconstruct(did: string, count: number, days: number[]) {
   const times = await fetchFollowTimes(did, (days[0] as number) + DAY);
+
   return days.map((day) => ({
     did,
     day: isoDay(day),
@@ -61,15 +65,18 @@ export async function collectFollowers(dids: string[], days: number[]) {
   const seen = new Set(known.map((r) => r.did));
   const last = isoDay(days.at(-1) as number);
   const fresh = profiles.filter((p) => !seen.has(p.did));
+
   console.log(`followers: ${profiles.length} accounts, ${fresh.length} to reconstruct`);
   await mapPool(profiles, 3, async ({ did, followersCount = 0 }) => {
     const rows = seen.has(did)
       ? [{ did, day: last, followers: followersCount }]
       : await reconstruct(did, followersCount, days);
+
     await sql`
       insert into observer.account_followers ${sql(rows)}
       on conflict do nothing
     `;
   });
+
   return { accounts: profiles.length, reconstructed: fresh.length };
 }

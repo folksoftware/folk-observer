@@ -7,6 +7,7 @@ import { TextLink } from "./ui/text-link";
 
 export function IdentityCard({ identity }: { identity: Identity }) {
   const { handle, handleVerified, did, pds } = identity;
+
   return (
     <Card>
       <Fields>

@@ -14,5 +14,6 @@ export function registerFolkYurei(): string {
     registerCustomTheme(FOLK_YUREI, async () => folkYurei);
     registered = true;
   }
+
   return FOLK_YUREI;
 }

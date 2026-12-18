@@ -35,9 +35,13 @@ export async function generateMetadata({
     title: rkey,
     robots: { index: false, follow: false },
   };
-  if (!isNsid(collection) || !isRkey(rkey)) return hidden;
+
+  if (!isNsid(collection) || !isRkey(rkey)) {
+    return hidden;
+  }
 
   let identity: Awaited<ReturnType<typeof loadIdentity>>;
+
   try {
     identity = await loadIdentity(raw);
   } catch {
@@ -51,8 +55,10 @@ export async function generateMetadata({
   let summary: string | null = null;
   let badgeName: string | null = null;
   let badgeDescription: string | null = null;
+
   try {
     const record = await loadRecord(identity.pds, identity.did, collection, rkey);
+
     summary = summarizeRecord(record.value);
 
     // The same second hop the page body makes. `loadIdentity` and `loadRecord`
@@ -69,6 +75,7 @@ export async function generateMetadata({
         }),
         display,
       });
+
       badgeName = badge?.name ?? null;
       badgeDescription = badge?.description ?? null;
     }
@@ -81,6 +88,7 @@ export async function generateMetadata({
       collection === BADGE_AWARD
         ? `A ${badgeName} badge awarded to ${display}.`
         : `The ${badgeName} badge, defined by ${display}.`;
+
     return {
       title: `${badgeName} — ${collection}`,
       description: truncate(badgeDescription ? `${awarded} ${badgeDescription}` : awarded),
@@ -124,7 +132,10 @@ export async function generateMetadata({
 
 /** `?try=hair:hair_09,background:red` overlays traits without touching the record. */
 function parseTryOn(value: string | string[] | undefined): Record<string, string> {
-  if (typeof value !== "string") return {};
+  if (typeof value !== "string") {
+    return {};
+  }
+
   return Object.fromEntries(
     value
       .split(",")
@@ -141,15 +152,20 @@ function renderPortrait(
   // A composited blob has nothing to layer onto, so an explicit `?try=` falls
   // through to the trait stack and renders a speculative portrait instead.
   const cid = blobCid(value.avatar);
+
   if (cid && Object.keys(tryOn).length === 0) {
     const url = avatarBlobUrl(value.avatar, owner);
-    if (url) return { kind: "blob", url, cid };
+
+    if (url) {
+      return { kind: "blob", url, cid };
+    }
   }
 
   // A blob's own keys (`ref`, `size`, `mimeType`) are not slot ids. Spreading
   // them would silently resolve every slot to its default and pass that off as
   // the user's avatar, so the blob contributes nothing to the draw plan.
   const stored = cid ? {} : ((value.avatar ?? {}) as Record<string, unknown>);
+
   return { kind: "traits", layers: buildDrawPlan({ ...stored, ...tryOn }) };
 }
 
@@ -162,7 +178,10 @@ export default async function RecordPage({
   const collection = decodeParam(resolved.collection);
   const rkey = decodeParam(resolved.rkey);
   const actor = normalizeActor(raw);
-  if (!actor || !isNsid(collection) || !isRkey(rkey)) notFound();
+
+  if (!actor || !isNsid(collection) || !isRkey(rkey)) {
+    notFound();
+  }
 
   try {
     const identity = await loadIdentity(raw);

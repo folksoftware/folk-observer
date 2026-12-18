@@ -9,6 +9,7 @@ export type Crumb = { name: string; path: string };
  */
 export function breadcrumbList(trail: Crumb[]): Record<string, unknown> {
   const items = [{ name: SITE_NAME, path: "/" }, ...trail];
+
   return {
     "@type": "BreadcrumbList",
     itemListElement: items.map((crumb, index) => ({

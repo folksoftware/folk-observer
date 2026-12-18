@@ -22,13 +22,25 @@ async function fetchJson<T>(url: string, attempt: number): Promise<T> {
     headers: HEADERS,
     signal: AbortSignal.timeout(30_000),
   }).catch((error: unknown) => {
-    if (attempt >= ATTEMPTS) throw error;
+    if (attempt >= ATTEMPTS) {
+      throw error;
+    }
+
     return null;
   });
-  if (res?.ok) return (await res.json()) as T;
+
+  if (res?.ok) {
+    return (await res.json()) as T;
+  }
+
   const retryable = !res || res.status === 429 || res.status >= 500;
-  if (!retryable || attempt >= ATTEMPTS) throw new Error(`GET ${url} failed: ${res?.status}`);
+
+  if (!retryable || attempt >= ATTEMPTS) {
+    throw new Error(`GET ${url} failed: ${res?.status}`);
+  }
+
   await sleep(2000 * attempt);
+
   return fetchJson(url, attempt + 1);
 }
 
@@ -45,10 +57,13 @@ export async function mapPool<T, R>(
   const worker = async () => {
     while (next < items.length) {
       const i = next++;
+
       // oxlint-disable-next-line no-await-in-loop -- a worker takes the next item when done
       results[i] = await fn(items[i] as T);
     }
   };
+
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+
   return results;
 }

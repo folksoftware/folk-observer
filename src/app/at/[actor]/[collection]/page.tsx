@@ -26,6 +26,7 @@ export async function generateMetadata({
   }
 
   let identity: Awaited<ReturnType<typeof loadIdentity>>;
+
   try {
     identity = await loadIdentity(raw);
   } catch {
@@ -36,8 +37,10 @@ export async function generateMetadata({
   const canonical = collectionHref(canonicalActor(identity), collection);
 
   let count: number | null = null;
+
   try {
     const { records } = await loadRecords(identity.pds, identity.did, collection, 100);
+
     count = records.length;
   } catch {
     // A listRecords failure still leaves a describable, linkable collection.
@@ -68,7 +71,10 @@ export default async function CollectionPage({ params }: PageProps<"/at/[actor]/
   const raw = decodeParam(resolved.actor);
   const collection = decodeParam(resolved.collection);
   const actor = normalizeActor(raw);
-  if (!actor || !isNsid(collection)) notFound();
+
+  if (!actor || !isNsid(collection)) {
+    notFound();
+  }
 
   try {
     const identity = await loadIdentity(raw);
@@ -96,6 +102,7 @@ export default async function CollectionPage({ params }: PageProps<"/at/[actor]/
                 itemListOrder: "https://schema.org/ItemListUnordered",
                 itemListElement: records.map((record, index) => {
                   const key = record.uri.split("/").pop() ?? "";
+
                   return {
                     "@type": "ListItem",
                     position: index + 1,
@@ -116,6 +123,7 @@ export default async function CollectionPage({ params }: PageProps<"/at/[actor]/
             {records.map((record) => {
               const rkey = record.uri.split("/").pop() ?? "";
               const created = tidToDate(rkey);
+
               return (
                 <Row key={record.uri} href={recordHref(raw, collection, rkey)}>
                   <span>{rkey}</span>

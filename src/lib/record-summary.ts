@@ -22,10 +22,12 @@ const PREFERRED_FIELDS = [
 export function summarizeRecord(value: RecordValue): string | null {
   for (const field of PREFERRED_FIELDS) {
     const candidate = value[field];
+
     if (typeof candidate === "string" && candidate.trim()) {
       return truncate(candidate, 140);
     }
   }
+
   return null;
 }
 

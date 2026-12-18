@@ -21,6 +21,7 @@ export type RecentRecord = {
 
 const excerpt = (record: Record<string, unknown>) => {
   const text = record.text ?? record.title ?? record.name;
+
   return typeof text === "string" && text.trim() ? text : null;
 };
 
@@ -32,7 +33,10 @@ export const getRecentRecords = unstable_cache(
   async (namespaces: string[]): Promise<RecentRecord[]> => {
     const since = new Date(Date.now() - RECENT_DAYS * DAY * 1000).toISOString();
     const collections = await fetchCollections(namespaces, since);
-    if (collections.length === 0) return [];
+
+    if (collections.length === 0) {
+      return [];
+    }
 
     const recent = (await fetchRecords(collections))
       .toSorted((a, b) => b.time_us - a.time_us)
@@ -41,6 +45,7 @@ export const getRecentRecords = unstable_cache(
     const handles = new Map(
       profiles.filter((p) => p.handle !== "handle.invalid").map((p) => [p.did, p.handle]),
     );
+
     return recent.map((r) => ({
       did: r.did,
       handle: handles.get(r.did) ?? null,

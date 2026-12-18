@@ -9,12 +9,15 @@ const stamp = (unix: number) => new Date(unix * 1000).toISOString().slice(5, 16)
 
 /** Latest writes under an app's namespaces, each linking to its record page. */
 export function RecentRecords({ records }: { records: RecentRecord[] }) {
-  if (records.length === 0)
+  if (records.length === 0) {
     return <EmptyState>No records in the last {RECENT_DAYS} days.</EmptyState>;
+  }
+
   return (
     <ol className={styles.list}>
       {records.map((r) => {
         const actor = r.handle ?? r.did;
+
         return (
           <li key={`${r.did}/${r.collection}/${r.rkey}`}>
             <Link className={styles.row} href={recordHref(actor, r.collection, r.rkey)}>

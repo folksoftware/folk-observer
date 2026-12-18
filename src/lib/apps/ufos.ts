@@ -33,6 +33,7 @@ export async function fetchActive(namespace: string, day: number): Promise<numbe
     since: `${isoDay(day)}T00:00:00Z`,
     until: `${isoDay(day + DAY)}T00:00:00Z`,
   });
+
   return page.total.dids_estimate;
 }
 
@@ -40,12 +41,15 @@ export async function fetchActive(namespace: string, day: number): Promise<numbe
 async function fetchChildren(prefix: string, since: string) {
   const children: Child[] = [];
   let cursor: string | undefined;
+
   do {
     // oxlint-disable-next-line no-await-in-loop -- pages follow each other
     const page = await prefixPage({ prefix, since, limit: "200", cursor });
+
     children.push(...page.children);
     cursor = page.cursor ?? undefined;
   } while (cursor);
+
   return children;
 }
 
@@ -53,16 +57,23 @@ async function fetchChildren(prefix: string, since: string) {
 export async function fetchCollections(prefixes: string[], since: string) {
   const found: string[] = [];
   let level = prefixes;
+
   while (level.length > 0) {
     const children =
       // oxlint-disable-next-line no-await-in-loop -- each level comes from the one before
       (await mapPool(level, 4, (prefix) => fetchChildren(prefix, since))).flat();
+
     level = [];
+
     for (const child of children) {
-      if (child.type === "collection") found.push(child.nsid);
-      else level.push(child.prefix);
+      if (child.type === "collection") {
+        found.push(child.nsid);
+      } else {
+        level.push(child.prefix);
+      }
     }
   }
+
   return found;
 }
 

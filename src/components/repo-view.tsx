@@ -21,6 +21,7 @@ export function RepoView({
   collections: string[];
 }) {
   const { folk, other } = partitionCollections(collections);
+
   return (
     <>
       <IdentityCard identity={identity} />

@@ -28,6 +28,7 @@ type Theme = {
 function readTheme(el: HTMLElement): Theme {
   const css = getComputedStyle(el);
   const v = (name: string) => css.getPropertyValue(name).trim();
+
   return {
     text: v("--text"),
     faint: v("--text-faint"),
@@ -41,14 +42,23 @@ function alpha(hex: string, a: number) {
   const h = hex.replace("#", "");
   const full = h.length === 3 ? [...h].map((c) => c + c).join("") : h;
   const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16));
-  if ([r, g, b].some(Number.isNaN)) throw new Error(`not a hex color: ${hex}`);
+
+  if ([r, g, b].some(Number.isNaN)) {
+    throw new Error(`not a hex color: ${hex}`);
+  }
+
   return `rgba(${r}, ${g}, ${b}, ${a})`;
 }
 
 function element(className: string, text?: string) {
   const el = document.createElement("div");
+
   el.className = className;
-  if (text !== undefined) el.textContent = text;
+
+  if (text !== undefined) {
+    el.textContent = text;
+  }
+
   return el;
 }
 
@@ -58,6 +68,7 @@ function tooltip(label: string): uPlot.Plugin {
   const hide = () => {
     tip.style.display = "none";
   };
+
   return {
     hooks: {
       init: (u) => {
@@ -68,9 +79,14 @@ function tooltip(label: string): uPlot.Plugin {
       },
       setCursor: (u) => {
         const { left = -1, top = -1, idx } = u.cursor;
-        if (idx == null || left < 0) return hide();
+
+        if (idx == null || left < 0) {
+          return hide();
+        }
+
         const value = u.data[1][idx];
         const row = element(styles.tipRow);
+
         row.append(
           element(styles.tipValue, value == null ? "-" : format(value)),
           element(styles.tipLabel, label),
@@ -82,6 +98,7 @@ function tooltip(label: string): uPlot.Plugin {
         const { offsetWidth: w, offsetHeight: h } = tip;
         const x = left + gap + w > u.over.clientWidth ? left - gap - w : left + gap;
         const y = top + gap + h > u.over.clientHeight ? top - gap - h : top + gap;
+
         tip.style.transform = `translate(${x}px, ${Math.max(0, y)}px)`;
       },
     },
@@ -97,6 +114,7 @@ function options(width: number, theme: Theme, label: string, zero: boolean): uPl
     grid: { show: false },
     border: { show: false },
   };
+
   return {
     width,
     height: HEIGHT,
@@ -130,8 +148,10 @@ function options(width: number, theme: Theme, label: string, zero: boolean): uPl
         fill: (u) => {
           const { top, height } = u.bbox;
           const g = u.ctx.createLinearGradient(0, top, 0, top + height);
+
           g.addColorStop(0, alpha(theme.text, 0.14));
           g.addColorStop(1, alpha(theme.text, 0));
+
           return g;
         },
       },
@@ -182,7 +202,11 @@ export function TimeChart({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+
+    if (!el) {
+      return;
+    }
+
     const chart = new uPlot(
       options(el.clientWidth, readTheme(el), label, zero),
       [days, values],
@@ -191,7 +215,9 @@ export function TimeChart({
     const resize = new ResizeObserver(() =>
       chart.setSize({ width: el.clientWidth, height: HEIGHT }),
     );
+
     resize.observe(el);
+
     return () => {
       resize.disconnect();
       chart.destroy();
@@ -200,6 +226,7 @@ export function TimeChart({
 
   const max = Math.max(...values);
   const min = Math.min(...values);
+
   return (
     <div
       ref={ref}

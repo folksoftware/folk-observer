@@ -21,6 +21,7 @@ export async function collectApps() {
   const owned = assignNamespaces(listings, overrides);
   const apps = listings.flatMap(({ scope: _, listedAt, ...listing }) => {
     const namespaces = owned.get(listing.uri);
+
     return namespaces ? [{ ...listing, listed_at: listedAt, namespaces }] : [];
   });
   const namespaces = [...new Set(apps.flatMap((a) => a.namespaces))];
@@ -37,11 +38,13 @@ export async function collectApps() {
       .filter((day) => !have.has(`${namespace}@${isoDay(day)}`))
       .map((day) => ({ namespace, day })),
   );
+
   console.log(
     `apps: ${apps.length} of ${listings.length} listings, ${namespaces.length} namespaces, ${missing.length} namespace-days to fetch`,
   );
   await mapPool(missing, 4, async ({ namespace, day }) => {
     const accounts = await fetchActive(namespace, day);
+
     await sql`
       insert into observer.namespace_activity (namespace, day, accounts)
       values (${namespace}, ${isoDay(day)}, ${accounts})
@@ -56,6 +59,7 @@ export async function collectApps() {
 
   const dids = [...new Set(apps.flatMap((a) => (a.did ? [a.did] : [])))];
   const followers = await collectFollowers(dids, days);
+
   return {
     apps: apps.length,
     fetched: missing.length,

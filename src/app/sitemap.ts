@@ -51,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries = repos.flatMap((repo) => {
     // Prefer the handle: it is what the canonical tag on the page points at.
     const actor = repo.handleVerified && repo.handle ? repo.handle : repo.did;
+
     return [
       {
         url: absoluteUrl(repoHref(actor)),

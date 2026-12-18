@@ -58,6 +58,7 @@ export async function getFolkLexicons(): Promise<{
     .filter(isFolkCollection);
 
   const all = [...new Set([...published, ...UNPUBLISHED])].toSorted();
+
   return {
     authorityDid: authority.did,
     lexicons: all.map((nsid) => ({
@@ -70,6 +71,7 @@ export async function getFolkLexicons(): Promise<{
 export function summarize(lexicons: Lexicon[], repos: FolkRepo[]): FolkCollection[] {
   return lexicons.map((lexicon) => {
     const holding = repos.filter((repo) => repo.collections.includes(lexicon.nsid));
+
     return {
       ...lexicon,
       holders: holding.length,
@@ -93,6 +95,7 @@ export async function getFolkRepos(lexicons: Lexicon[]): Promise<FolkRepo[]> {
       try {
         const identity = await resolveActor({ type: "did", did });
         const repo = await describeRepo(identity.pds, identity.did);
+
         return {
           did,
           handle: identity.handle,

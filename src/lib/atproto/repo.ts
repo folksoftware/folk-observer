@@ -31,11 +31,15 @@ async function xrpcGet<T>(
   params: Record<string, string | number | boolean | undefined>,
 ): Promise<T> {
   const query = new URLSearchParams();
+
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined) query.set(key, String(value));
+    if (value !== undefined) {
+      query.set(key, String(value));
+    }
   }
 
   let response: Response;
+
   try {
     response = await fetch(`${pds}/xrpc/${nsid}?${query}`, {
       headers: { accept: "application/json" },
@@ -48,13 +52,18 @@ async function xrpcGet<T>(
 
   if (!response.ok) {
     let detail = `HTTP ${response.status}`;
+
     try {
       const body = (await response.json()) as {
         error?: string;
         message?: string;
       };
-      if (body.error) detail = body.message ? `${body.error}: ${body.message}` : body.error;
+
+      if (body.error) {
+        detail = body.message ? `${body.error}: ${body.message}` : body.error;
+      }
     } catch {}
+
     throw new AtprotoError(`${nsid} failed - ${detail}`, "network");
   }
 
@@ -106,11 +115,13 @@ export async function listReposByCollection(collection: string, limit = 200): Pr
     "com.atproto.sync.listReposByCollection",
     { collection, limit },
   );
+
   return result.repos.map((repo) => repo.did);
 }
 
 export function blobUrl(pds: string, did: string, cid: string): string {
   const query = new URLSearchParams({ did, cid });
+
   return `${pds}/xrpc/com.atproto.sync.getBlob?${query}`;
 }
 
@@ -121,12 +132,20 @@ export function blobUrl(pds: string, did: string, cid: string): string {
  * values come from arbitrary repos.
  */
 export function blobCid(value: unknown): string | null {
-  if (!value || typeof value !== "object") return null;
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+
   const blob = value as { ref?: { $link?: unknown }; cid?: unknown };
+
   if (blob.ref && typeof blob.ref === "object") {
     const link = blob.ref.$link;
-    if (typeof link === "string" && link) return link;
+
+    if (typeof link === "string" && link) {
+      return link;
+    }
   }
+
   return typeof blob.cid === "string" && blob.cid ? blob.cid : null;
 }
 
@@ -140,8 +159,10 @@ export function partitionCollections(collections: string[]): {
 } {
   const folk: string[] = [];
   const other: string[] = [];
+
   for (const nsid of collections.toSorted()) {
     (isFolkCollection(nsid) ? folk : other).push(nsid);
   }
+
   return { folk, other };
 }

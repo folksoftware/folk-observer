@@ -39,10 +39,16 @@ async function observe(formData: FormData) {
   const input = String(formData.get("q") ?? "").trim();
 
   const uri = parseAtUri(input);
-  if (uri) redirect(hrefForAtUri(uri));
+
+  if (uri) {
+    redirect(hrefForAtUri(uri));
+  }
 
   const actor = normalizeActor(input);
-  if (actor) redirect(repoHref(actorId(actor)));
+
+  if (actor) {
+    redirect(repoHref(actorId(actor)));
+  }
 
   redirect(`${PATH}?invalid=${encodeURIComponent(input)}`);
 }
@@ -56,10 +62,16 @@ async function findPlayer(formData: FormData) {
   const input = String(formData.get("q") ?? "").trim();
 
   const uri = parseAtUri(input);
-  if (uri) redirect(playerHref(actorId(uri.actor)));
+
+  if (uri) {
+    redirect(playerHref(actorId(uri.actor)));
+  }
 
   const actor = normalizeActor(input);
-  if (actor) redirect(playerHref(actorId(actor)));
+
+  if (actor) {
+    redirect(playerHref(actorId(actor)));
+  }
 
   redirect(`${folkHref("artist")}&invalid=${encodeURIComponent(input)}`);
 }
@@ -70,6 +82,7 @@ async function findPlayer(formData: FormData) {
  */
 async function Players() {
   const players = await listPlayers();
+
   return players.length > 0 ? (
     <PlayerGrid players={players} />
   ) : (

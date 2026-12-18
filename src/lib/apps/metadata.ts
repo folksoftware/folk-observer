@@ -31,6 +31,7 @@ export function rankingMetadata(range: Range, page: number): Metadata {
   ]
     .filter(Boolean)
     .join(", ");
+
   return pageMetadata(title, APPS_DESCRIPTION, appsHref(range, page));
 }
 
@@ -45,5 +46,6 @@ export async function appMetadata(app: UsageApp, tab: AppTab): Promise<Metadata>
   const url = handle
     ? repoHref(await loadIdentity(handle).then(canonicalActor, () => handle))
     : appHref(app);
+
   return pageMetadata(title, description, url);
 }

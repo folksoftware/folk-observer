@@ -13,8 +13,12 @@ export type AppsPage = { range: Range; page: number };
  * /apps: /apps/page/2, /apps/7d, /apps/7d/page/2.
  */
 export function appsHref(range: Range, page = 1): string {
-  if (range === DEFAULT_RANGE && page === 1) return "/";
+  if (range === DEFAULT_RANGE && page === 1) {
+    return "/";
+  }
+
   const base = range === DEFAULT_RANGE ? "/apps" : `/apps/${rangeLabel(range)}`;
+
   return page === 1 ? base : `${base}/page/${page}`;
 }
 
@@ -38,6 +42,7 @@ export type AppTab = (typeof APP_TABS)[number];
  */
 export function appHref(app: { namespaces: string[] }, tab: AppTab = "dashboard"): string {
   const base = `/apps/${app.namespaces[0]}`;
+
   return tab === "dashboard" ? base : `${base}/${tab}`;
 }
 
@@ -51,14 +56,25 @@ export function parseAppSlug<T extends { namespaces: string[]; handle: string | 
 ): { app: T; tab: AppTab } | undefined {
   const [namespace, tab = "dashboard", ...rest] = slug;
   const app = apps.find((a) => namespace && a.namespaces.includes(namespace));
-  if (!app || rest.length > 0) return undefined;
-  if (tab === "dashboard" && slug.length === 1) return { app, tab };
-  if (tab === "repo" && app.handle) return { app, tab };
+
+  if (!app || rest.length > 0) {
+    return undefined;
+  }
+
+  if (tab === "dashboard" && slug.length === 1) {
+    return { app, tab };
+  }
+
+  if (tab === "repo" && app.handle) {
+    return { app, tab };
+  }
+
   return undefined;
 }
 
 /** The page a slug names, if `appsHref` produces it. */
 export function parseAppsSlug(slug: string[] = [], pageCount: number): AppsPage | undefined {
   const path = ["/apps", ...slug].join("/");
+
   return appsPages(pageCount).find(({ range, page }) => appsHref(range, page) === path);
 }

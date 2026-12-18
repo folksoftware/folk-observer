@@ -42,8 +42,10 @@ function str(value: unknown): string | null {
 /** A blob if the profile has one, else the trait stack - which defaults to a face. */
 function buildPortrait(avatar: unknown, owner: { pds: string; did: string }): PlayerPortrait {
   const cid = blobCid(avatar);
+
   if (cid) {
     const url = avatarBlobUrl(avatar, owner);
+
     if (url) {
       return {
         layers: [{ kind: "image", url, slot: "avatar", key: "blob" }],
@@ -54,6 +56,7 @@ function buildPortrait(avatar: unknown, owner: { pds: string; did: string }): Pl
 
   // A blob's own keys (`ref`, `size`, `mimeType`) are not slot ids.
   const stored = cid ? {} : ((avatar ?? {}) as Record<string, unknown>);
+
   return { layers: buildDrawPlan(stored), blobUrl: null };
 }
 
@@ -70,6 +73,7 @@ async function loadBadges(identity: Identity): Promise<PlayerBadge[]> {
         uri: record.uri,
         display: displayActor(identity),
       });
+
       return badge && { ...badge, awardUri: record.uri };
     }),
   );
@@ -98,6 +102,7 @@ export async function listPlayers(): Promise<PlayerSummary[]> {
             PROFILE_COLLECTION,
             PROFILE_RKEY,
           );
+
           return {
             actor: repo.handleVerified && repo.handle ? repo.handle : repo.did,
             handle: identity.handle,

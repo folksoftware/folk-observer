@@ -21,9 +21,11 @@ import { normalizeActor } from "./uri";
 
 export const loadIdentity = cache(async (actor: string): Promise<Identity> => {
   const parsed = normalizeActor(actor);
+
   if (!parsed) {
     throw new AtprotoError(`Not a handle or DID: ${actor}`, "invalid-actor");
   }
+
   return resolveActor(parsed);
 });
 

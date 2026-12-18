@@ -16,6 +16,7 @@ async function AppRepo({ handle }: { handle: string }) {
   try {
     const identity = await loadIdentity(handle);
     const repo = await loadRepo(identity.pds, identity.did);
+
     return <RepoView actor={handle} identity={identity} collections={repo.collections} />;
   } catch (error) {
     return <ErrorMessage>{failureMessage(error)}</ErrorMessage>;
@@ -25,6 +26,7 @@ async function AppRepo({ handle }: { handle: string }) {
 /** One app: its listing, then the dashboard or, with an account, its repo. */
 export async function AppPage({ usage, app, tab }: { usage: Usage; app: UsageApp; tab: AppTab }) {
   const detail = await getAppDetail(app.uri);
+
   return (
     <PageShell wide>
       <SiteHeader homeHref="/">

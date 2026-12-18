@@ -18,22 +18,33 @@ const TIMEOUT_MS = 5_000;
 const REVALIDATE = 3600;
 
 export async function loadOgArt(url: string | null): Promise<string | null> {
-  if (!url) return null;
+  if (!url) {
+    return null;
+  }
 
   try {
     const response = await fetch(url, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
       next: { revalidate: REVALIDATE },
     });
-    if (!response.ok) return null;
+
+    if (!response.ok) {
+      return null;
+    }
 
     // Checked before reading and again after: the header is a claim, the
     // buffer is the fact, and a card is not worth an unbounded allocation.
     const declared = Number(response.headers.get("content-length"));
-    if (Number.isFinite(declared) && declared > MAX_BYTES) return null;
+
+    if (Number.isFinite(declared) && declared > MAX_BYTES) {
+      return null;
+    }
 
     const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) return null;
+
+    if (bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) {
+      return null;
+    }
 
     const png = await sharp(bytes)
       .resize(ART_PX, ART_PX, { fit: "inside", withoutEnlargement: true })

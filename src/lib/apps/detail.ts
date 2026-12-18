@@ -30,7 +30,11 @@ export const getAppDetail = unstable_cache(
         listed_at::date::text as "listedAt"
       from observer.app where uri = ${uri}
     `;
-    if (!app) throw new Error(`no app ${uri}`);
+
+    if (!app) {
+      throw new Error(`no app ${uri}`);
+    }
+
     const rows = app.did
       ? await sql<{ day: string; followers: number }[]>`
           select day::text, followers from observer.account_followers
@@ -40,6 +44,7 @@ export const getAppDetail = unstable_cache(
           order by day
         `
       : [];
+
     return { ...app, followers: rows.length > 0 ? fillDays(rows) : null };
   },
   ["app-detail"],
@@ -52,9 +57,11 @@ function fillDays(rows: { day: string; followers: number }[]): Series {
   const last = unixDay(rows.at(-1)?.day as string);
   const days: number[] = [];
   const values: number[] = [];
+
   for (let day = first; day <= last; day += DAY) {
     days.push(day);
     values.push(byDay.get(day) ?? (values.at(-1) as number));
   }
+
   return { days, values };
 }

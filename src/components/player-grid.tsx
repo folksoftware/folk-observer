@@ -10,8 +10,15 @@ const CLAMPS_AT = 18;
 
 function fullLabel({ name, handle }: PlayerSummary) {
   const at = handle ? `@${handle}` : "";
-  if (at.length > CLAMPS_AT) return at;
-  if (name.length > CLAMPS_AT) return name;
+
+  if (at.length > CLAMPS_AT) {
+    return at;
+  }
+
+  if (name.length > CLAMPS_AT) {
+    return name;
+  }
+
   return undefined;
 }
 

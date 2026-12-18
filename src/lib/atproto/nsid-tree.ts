@@ -17,19 +17,24 @@ const SELF_LEAF = "(self)";
  */
 function prefixCollections(collections: string[]): Set<string> {
   const prefixes = new Set<string>();
+
   for (const nsid of collections) {
     const segments = nsid.split(".");
+
     for (let i = 1; i < segments.length; i++) {
       prefixes.add(segments.slice(0, i).join("."));
     }
   }
+
   return new Set(collections.filter((nsid) => prefixes.has(nsid)));
 }
 
 function collectionsToTreePaths(collections: string[]): string[] {
   const alsoDirectories = prefixCollections(collections);
+
   return collections.map((nsid) => {
     const path = nsid.replaceAll(".", "/");
+
     return alsoDirectories.has(nsid) ? `${path}/${SELF_LEAF}` : path;
   });
 }
@@ -37,6 +42,7 @@ function collectionsToTreePaths(collections: string[]): string[] {
 export function treePathToCollection(path: string): string {
   const suffix = `/${SELF_LEAF}`;
   const nsidPath = path.endsWith(suffix) ? path.slice(0, -suffix.length) : path;
+
   return nsidPath.replaceAll("/", ".");
 }
 
@@ -67,6 +73,7 @@ const collapsedRowCount = (paths: string[]) =>
  */
 export function collectionTreeOptions(collections: string[]) {
   const paths = collectionsToTreePaths(collections);
+
   return {
     id: "collections",
     paths,

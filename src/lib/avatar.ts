@@ -61,6 +61,7 @@ const ABOVE: ImageSlot[] = ["eyes", "hair", "lips", "shirt", "outerwear", "extra
  */
 export function avatarBlobUrl(avatar: unknown, owner: { pds: string; did: string }): string | null {
   const cid = blobCid(avatar);
+
   return cid ? blobUrl(owner.pds, owner.did, cid) : null;
 }
 
@@ -72,6 +73,7 @@ export function avatarBlobUrl(avatar: unknown, owner: { pds: string; did: string
 export function buildDrawPlan(chosen?: Record<string, unknown>): Layer[] {
   const pick = (slot: ImageSlot): string => {
     const want = chosen?.[slot];
+
     return typeof want === "string" && TRAITS[slot].includes(want)
       ? want
       : (DEFAULT_AVATAR[slot] as string);
@@ -79,6 +81,7 @@ export function buildDrawPlan(chosen?: Record<string, unknown>): Layer[] {
 
   const layer = (slot: ImageSlot): Layer => {
     const key = pick(slot);
+
     return { kind: "image", url: `${ART_BASE}/${slot}/${key}.webp`, slot, key };
   };
 

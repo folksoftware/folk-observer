@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/at/[actor]">): Pr
   const raw = decodeParam((await params).actor);
 
   let identity: Awaited<ReturnType<typeof loadIdentity>>;
+
   try {
     identity = await loadIdentity(raw);
   } catch {
@@ -29,9 +30,11 @@ export async function generateMetadata({ params }: PageProps<"/at/[actor]">): Pr
   const canonical = repoHref(canonicalActor(identity));
 
   let description = `Every collection in the atproto repo of ${display} (${identity.did}), served from ${hostOf(identity.pds)}.`;
+
   try {
     const repo = await loadRepo(identity.pds, identity.did);
     const { folk, other } = partitionCollections(repo.collections);
+
     description = `${display} holds ${plural(folk.length, "FOLK collection")} and ${plural(other.length, "other collection")} in its atproto repo on ${hostOf(identity.pds)}.`;
   } catch {
     // describeRepo failing does not invalidate the identity-based description.
@@ -53,7 +56,10 @@ export async function generateMetadata({ params }: PageProps<"/at/[actor]">): Pr
 export default async function RepoPage({ params }: PageProps<"/at/[actor]">) {
   const raw = decodeParam((await params).actor);
   const actor = normalizeActor(raw);
-  if (!actor) notFound();
+
+  if (!actor) {
+    notFound();
+  }
 
   const breadcrumbs = (
     <Breadcrumbs
