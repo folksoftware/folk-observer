@@ -6,6 +6,14 @@
   color: var(--danger);
 }
 
+/* Tinted like the current option of a SegmentedNav. */
+.new {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--grass) 14%, transparent);
+  color: var(--grass);
+}
+
 .faint {
   color: var(--text-faint);
 }

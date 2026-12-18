@@ -98,7 +98,12 @@ export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range
                   <AppIcon url={app.icon} size={20} rank={offset + i + 1} />
                   <span className={styles.name}>{app.name}</span>
                 </span>
-                <span className={styles.ns}>{app.namespaces.join(" · ")}</span>
+                <span className={styles.ns}>
+                  {app.namespaces[0]}
+                  {app.namespaces.length > 1 && (
+                    <span className={styles.nsMore}> · {app.namespaces.slice(1).join(" · ")}</span>
+                  )}
+                </span>
                 <span className={styles.value}>{formatAverage(rangeAverage(app, range))}</span>
                 <span className={styles.change}>
                   <UsageChange app={app} range={range} />
