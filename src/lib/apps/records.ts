@@ -6,7 +6,7 @@ import { getJson, mapPool } from "./http";
 const UFOS = "https://ufos-api.microcosm.blue";
 // Collections unseen for this long have nothing recent to show.
 const ACTIVE_DAYS = 30;
-const SHOWN = 25;
+const SHOWN = 10;
 
 type Child =
   | { type: "collection"; nsid: string }

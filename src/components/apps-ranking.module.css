@@ -31,10 +31,13 @@
   background: rgb(0 0 0 / 55%);
 }
 
+/* Uppercase like the table's column labels. */
 .popTitle {
   margin: 0;
   font-size: 0.7rem;
   font-weight: 400;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
   color: var(--text-faint);
 }
 
@@ -54,11 +57,7 @@
   color: var(--text-faint);
 }
 
-.popover code {
-  color: var(--text);
-}
-
-/* Keeps hyphenated words and "sprk.so -> so.sprk" from breaking mid-way. */
+/* Keeps hyphenated words and link names from breaking mid-way. */
 .nowrap,
 .popover a {
   white-space: nowrap;

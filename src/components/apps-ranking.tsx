@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { AppIcon } from "@/components/app-icon";
-import { HeaderLink } from "@/components/header-link";
 import { SiteHeader } from "@/components/site-header";
 import { Sparkline } from "@/components/sparkline";
 import { PageShell } from "@/components/ui/page-shell";
@@ -22,31 +21,21 @@ import {
   ranked,
   type Usage,
 } from "@/lib/apps/usage";
-import { folkHref } from "@/lib/mode";
 import { APPS_TITLE } from "@/lib/seo";
 import styles from "./apps-ranking.module.css";
 
 const INFO_ID = "apps-info";
 
 /** The method, in a native popover: no client JS, closes on Esc or an outside click. */
-function Info({ range, last }: { range: Range; last: string }) {
+function Info({ range }: { range: Range }) {
   return (
     <div id={INFO_ID} popover="auto" className={styles.popover}>
       <h2 className={styles.popTitle}>how it's counted</h2>
       <ul>
-        <li>active = wrote a record under the app's namespace that day.</li>
+        <li>active = wrote records under its namespace that day.</li>
         <li>
-          namespace = the app's domain backwards,{" "}
-          <span className={styles.nowrap}>
-            <code>sprk.so</code> {"->"} <code>so.sprk</code>
-          </span>
-          . from its oauth scopes on{" "}
-          <span className={styles.nowrap}>at-store</span>.
-        </li>
-        <li>
-          daily = avg over the last {range} days. {rangeLabel(range)} % = that
-          avg vs the {range} days before. {rangeLabel(range)} trend = each of
-          the last {range} days.
+          daily = {rangeLabel(range)} avg. % = vs the {rangeLabel(range)}{" "}
+          before.
         </li>
         <li>
           not counted: bluesky clients,{" "}
@@ -54,8 +43,8 @@ function Info({ range, last }: { range: Range; last: string }) {
         </li>
         <li>
           data: <TextLink href="https://atstore.fyi">at-store</TextLink>,{" "}
-          <TextLink href="https://ufos.microcosm.blue">ufos</TextLink>. days
-          utc, last {last}.
+          <TextLink href="https://ufos.microcosm.blue">ufos</TextLink>, utc
+          days.
         </li>
       </ul>
     </div>
@@ -96,7 +85,6 @@ export function AppsRanking({
           </>
         }
       >
-        <HeaderLink href={folkHref("nerd")}>folk</HeaderLink>
         <SegmentedNav
           label="time range"
           links={RANGES.map((r) => ({
@@ -106,7 +94,7 @@ export function AppsRanking({
           }))}
         />
       </SiteHeader>
-      <Info range={range} last={last} />
+      <Info range={range} />
 
       <h1 className={styles.srOnly}>{APPS_TITLE}</h1>
       <div className={styles.doc}>

@@ -1,3 +1,15 @@
+/* Side by side where both fit at 340px; one alone, or a narrow screen, takes
+   the full width. */
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  column-gap: 2.5rem;
+}
+
+.chart {
+  min-width: 0;
+}
+
 .stats {
   margin: 0 0 1rem;
   font-family: var(--font-mono);

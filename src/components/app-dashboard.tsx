@@ -1,5 +1,5 @@
-import { HistoryChart } from "@/components/history-chart";
 import { RecentRecords } from "@/components/recent-records";
+import { TimeChart } from "@/components/time-chart";
 import { SectionTitle } from "@/components/ui/section-title";
 import { formatAverage, UsageChange } from "@/components/usage-change";
 import type { AppDetail } from "@/lib/apps/detail";
@@ -34,37 +34,41 @@ export async function AppDashboard({
 
   return (
     <>
-      <SectionTitle>daily active accounts</SectionTitle>
-      <p className={styles.stats}>
-        <strong>{formatAverage(rangeAverage(app, DEFAULT_RANGE))}</strong> a day
-        over {DEFAULT_RANGE}d · <UsageChange app={app} range={DEFAULT_RANGE} />{" "}
-        · #{rank} of {usage.apps.length}
-      </p>
-      <HistoryChart
-        days={usage.days}
-        values={app.daily}
-        label="active accounts"
-        average={7}
-      />
-
-      {followers && (
-        <>
-          <SectionTitle>
-            followers of {app.handle ? `@${app.handle}` : "its account"}
-          </SectionTitle>
+      <div className={styles.charts}>
+        <section className={styles.chart}>
+          <SectionTitle>daily active accounts</SectionTitle>
           <p className={styles.stats}>
-            <strong>{whole.format(latest)}</strong>
-            {monthAgo !== undefined &&
-              ` · ${signed.format(latest - monthAgo)} in ${DEFAULT_RANGE}d`}
+            <strong>{formatAverage(rangeAverage(app, DEFAULT_RANGE))}</strong> a
+            day over {DEFAULT_RANGE}d ·{" "}
+            <UsageChange app={app} range={DEFAULT_RANGE} /> · #{rank} of{" "}
+            {usage.apps.length}
           </p>
-          <HistoryChart
-            days={followers.days}
-            values={followers.values}
-            label="followers"
-            zero={false}
+          <TimeChart
+            days={usage.days}
+            values={app.daily}
+            label="active accounts"
           />
-        </>
-      )}
+        </section>
+
+        {followers && (
+          <section className={styles.chart}>
+            <SectionTitle>
+              followers of {app.handle ? `@${app.handle}` : "its account"}
+            </SectionTitle>
+            <p className={styles.stats}>
+              <strong>{whole.format(latest)}</strong>
+              {monthAgo !== undefined &&
+                ` · ${signed.format(latest - monthAgo)} in ${DEFAULT_RANGE}d`}
+            </p>
+            <TimeChart
+              days={followers.days}
+              values={followers.values}
+              label="followers"
+              zero={false}
+            />
+          </section>
+        )}
+      </div>
 
       <SectionTitle count={records.length}>recent records</SectionTitle>
       <RecentRecords records={records} />

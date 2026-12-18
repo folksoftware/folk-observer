@@ -1,0 +1,52 @@
+/* Holds the canvas's height before uPlot mounts, so nothing jumps. */
+.chart {
+  position: relative;
+  height: 200px;
+  font-family: var(--font-mono);
+}
+
+.chart :global(.uplot) {
+  width: 100%;
+  font-family: inherit;
+}
+
+.chart :global(.u-hz .u-cursor-x) {
+  border-right: 1px solid rgb(255 255 255 / 22%);
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--raised);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 45%);
+  font-size: 11px;
+  line-height: 17px;
+  white-space: nowrap;
+  pointer-events: none;
+  color: var(--text-dim);
+}
+
+.tipDate {
+  color: var(--text-faint);
+}
+
+.tipRow {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.tipLabel {
+  color: var(--text-dim);
+}
+
+.tipValue {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}

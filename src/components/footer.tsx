@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { folkHref } from "@/lib/mode";
 import styles from "./footer.module.css";
 import { TextLink } from "./ui/text-link";
 
@@ -30,6 +31,9 @@ export function Footer() {
           rel="noopener"
         >
           GAME
+        </TextLink>
+        <TextLink className={styles.link} href={folkHref("nerd")}>
+          REPOS
         </TextLink>
         <TextLink
           className={styles.link}
