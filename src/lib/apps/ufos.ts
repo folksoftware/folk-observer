@@ -47,6 +47,7 @@ async function fetchChildren(prefix: string, since: string) {
   const children: Child[] = [];
   let cursor: string | undefined;
   do {
+    // oxlint-disable-next-line no-await-in-loop -- pages follow each other
     const page = await prefixPage({ prefix, since, limit: "200", cursor });
     children.push(...page.children);
     cursor = page.cursor ?? undefined;
@@ -60,6 +61,7 @@ export async function fetchCollections(prefixes: string[], since: string) {
   let level = prefixes;
   while (level.length > 0) {
     const children = (
+      // oxlint-disable-next-line no-await-in-loop -- each level comes from the one before
       await mapPool(level, 4, (prefix) => fetchChildren(prefix, since))
     ).flat();
     level = [];

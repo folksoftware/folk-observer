@@ -61,6 +61,7 @@ export async function fetchListings(): Promise<Listing[]> {
   const found: SearchPage["listings"] = [];
   let cursor: string | undefined;
   do {
+    // oxlint-disable-next-line no-await-in-loop -- pages follow each other
     const page = await xrpc<SearchPage>(
       "fyi.atstore.directory.searchListings",
       { limit: "100", sort: "alphabetical", cursor },

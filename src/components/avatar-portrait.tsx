@@ -29,7 +29,7 @@ export function AvatarPortrait({
       }
     >
       {images.map((layer) => (
-        // biome-ignore lint/performance/noImgElement: layers come from arbitrary PDS hosts
+        // oxlint-disable-next-line nextjs/no-img-element -- layers come from arbitrary PDS hosts
         <img
           key={`${layer.slot}-${layer.key}`}
           className={styles.layer}

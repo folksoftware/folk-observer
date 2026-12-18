@@ -54,7 +54,7 @@ export function OgCard({
   eyebrow,
   title,
   subtitle,
-  chips = [],
+  chips,
   accentFirstChip = false,
   art,
 }: OgCardProps): ReactElement {
@@ -143,7 +143,7 @@ export function OgCard({
           ) : null}
         </div>
         {art ? (
-          // biome-ignore lint/performance/noImgElement: Satori renders raw img only
+          // oxlint-disable-next-line nextjs/no-img-element -- Satori renders raw img only
           <img
             src={art}
             width={ART_SIZE}
@@ -155,7 +155,7 @@ export function OgCard({
       </div>
 
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-        {chips.map((chip, index) => {
+        {chips?.map((chip, index) => {
           const accent = accentFirstChip && index === 0;
           return (
             <div

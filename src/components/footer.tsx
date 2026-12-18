@@ -43,8 +43,7 @@ export function Footer() {
         >
           BSKY
         </TextLink>
-        {/* biome-ignore lint/performance/noImgElement: pixel art, and Next's
-            optimizer would resample it on the way down to 1.25rem */}
+        {/* oxlint-disable-next-line nextjs/no-img-element -- pixel art: Next would resample it */}
         <img
           className={styles.point}
           src="/cursor/hand@2x.png"

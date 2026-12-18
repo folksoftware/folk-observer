@@ -41,7 +41,7 @@ Open http://localhost:3000.
 
 ## Stack
 
-Next.js · React · TS · Biome · `@pierre/diffs` · `@pierre/trees`
+Next.js · React · TS · oxlint · oxfmt · `@pierre/diffs` · `@pierre/trees`
 
 ## License
 

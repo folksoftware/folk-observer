@@ -26,7 +26,7 @@ const SHARED_HOSTS = new Set([
 const addTo = <K, V>(map: Map<K, Set<V>>, key: K, value: V) =>
   map.set(key, (map.get(key) ?? new Set()).add(value));
 
-const reverse = (domain: string) => domain.split(".").reverse().join(".");
+const reverse = (domain: string) => domain.split(".").toReversed().join(".");
 const root = (nsid: string) => nsid.split(".").slice(0, 2).join(".");
 
 // "a.b.c.d" -> ["a.b", "a.b.c"]: candidate namespaces, shortest first.
@@ -128,7 +128,7 @@ export function assignNamespaces(
   return new Map(
     [...owned]
       .map(([uri, set]) => {
-        const list = [...set].sort();
+        const list = [...set].toSorted();
         return [
           uri,
           list.filter(

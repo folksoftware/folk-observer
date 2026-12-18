@@ -147,7 +147,7 @@ export function partitionCollections(collections: string[]): {
 } {
   const folk: string[] = [];
   const other: string[] = [];
-  for (const nsid of [...collections].sort()) {
+  for (const nsid of collections.toSorted()) {
     (isFolkCollection(nsid) ? folk : other).push(nsid);
   }
   return { folk, other };

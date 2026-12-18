@@ -17,37 +17,36 @@ const query = (params: Params) =>
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Retries network errors, 429 and 5xx with backoff; anything else fails the run.
-export async function getJson<T>(
-  base: string,
-  params: Params = {},
-): Promise<T> {
-  const url = `${base}?${query(params)}`;
-  for (let attempt = 1; ; attempt++) {
-    const res = await fetch(url, {
-      headers: HEADERS,
-      signal: AbortSignal.timeout(30_000),
-    }).catch((error: unknown) => {
-      if (attempt >= ATTEMPTS) throw error;
-      return null;
-    });
-    if (res?.ok) return (await res.json()) as T;
-    const retryable = !res || res.status === 429 || res.status >= 500;
-    if (!retryable || attempt >= ATTEMPTS)
-      throw new Error(`GET ${url} failed: ${res?.status}`);
-    await sleep(2000 * attempt);
-  }
+async function fetchJson<T>(url: string, attempt: number): Promise<T> {
+  const res = await fetch(url, {
+    headers: HEADERS,
+    signal: AbortSignal.timeout(30_000),
+  }).catch((error: unknown) => {
+    if (attempt >= ATTEMPTS) throw error;
+    return null;
+  });
+  if (res?.ok) return (await res.json()) as T;
+  const retryable = !res || res.status === 429 || res.status >= 500;
+  if (!retryable || attempt >= ATTEMPTS)
+    throw new Error(`GET ${url} failed: ${res?.status}`);
+  await sleep(2000 * attempt);
+  return fetchJson(url, attempt + 1);
 }
+
+export const getJson = <T>(base: string, params: Params = {}) =>
+  fetchJson<T>(`${base}?${query(params)}`, 1);
 
 export async function mapPool<T, R>(
   items: T[],
   limit: number,
   fn: (item: T) => Promise<R>,
 ): Promise<R[]> {
-  const results = new Array<R>(items.length);
+  const results: R[] = [];
   let next = 0;
   const worker = async () => {
     while (next < items.length) {
       const i = next++;
+      // oxlint-disable-next-line no-await-in-loop -- a worker takes the next item when done
       results[i] = await fn(items[i] as T);
     }
   };

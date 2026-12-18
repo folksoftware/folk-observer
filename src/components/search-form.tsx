@@ -58,6 +58,7 @@ export function SearchForm({
   useEffect(() => {
     const prefix = handlePrefix(query);
     if (dismissed || !prefix || prefix.length < MIN_QUERY) {
+      // oxlint-disable-next-line react/set-state-in-effect -- stale suggestions go with the query
       setActors([]);
       return;
     }
@@ -90,6 +91,7 @@ export function SearchForm({
   const prefetch = (handle: string) => router.prefetch(hrefFor(handle));
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- focus and Escape anywhere in the form
     <form
       action={action}
       className={styles.form}
@@ -134,7 +136,7 @@ export function SearchForm({
                 onFocus={() => prefetch(actor.handle)}
               >
                 {actor.avatar ? (
-                  // biome-ignore lint/performance/noImgElement: see above
+                  // oxlint-disable-next-line nextjs/no-img-element -- see above
                   <img
                     className={styles.avatar}
                     src={actor.avatar}

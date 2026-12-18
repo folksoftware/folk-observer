@@ -17,6 +17,7 @@ async function fetchFollowTimes(did: string, since: number) {
   const times: number[] = [];
   let cursor: string | undefined;
   do {
+    // oxlint-disable-next-line no-await-in-loop -- pages follow each other
     const page = await getJson<Backlinks>(
       `${CONSTELLATION}blue.microcosm.links.getBacklinks`,
       {

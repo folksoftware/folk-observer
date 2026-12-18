@@ -220,6 +220,7 @@ export function TimeChart({
     <div
       ref={ref}
       className={styles.chart}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- uPlot draws its canvas inside
       role="img"
       aria-label={`${label} per day, ${isoDay(days[0] as number)} to ${isoDay(days.at(-1) as number)}: ${format(min)} to ${format(max)}`}
     />

@@ -63,7 +63,7 @@ export async function getFolkLexicons(): Promise<{
     .map((record) => record.uri.split("/").pop() ?? "")
     .filter(isFolkCollection);
 
-  const all = [...new Set([...published, ...UNPUBLISHED])].sort();
+  const all = [...new Set([...published, ...UNPUBLISHED])].toSorted();
   return {
     authorityDid: authority.did,
     lexicons: all.map((nsid) => ({
@@ -108,7 +108,7 @@ export async function getFolkRepos(lexicons: Lexicon[]): Promise<FolkRepo[]> {
           did,
           handle: identity.handle,
           handleVerified: identity.handleVerified,
-          collections: repo.collections.filter(isFolkCollection).sort(),
+          collections: repo.collections.filter(isFolkCollection).toSorted(),
         };
       } catch {
         return null;
@@ -120,5 +120,5 @@ export async function getFolkRepos(lexicons: Lexicon[]): Promise<FolkRepo[]> {
     .filter(
       (repo): repo is FolkRepo => repo !== null && repo.collections.length > 0,
     )
-    .sort((a, b) => b.collections.length - a.collections.length);
+    .toSorted((a, b) => b.collections.length - a.collections.length);
 }

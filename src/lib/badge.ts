@@ -60,6 +60,7 @@ async function attestedByFolk(
   for (const entry of entries) {
     if (!isInlineSignature(entry)) continue;
     if (entry.key !== `${authority.did}#attestations`) continue;
+    // oxlint-disable-next-line no-await-in-loop -- the first valid signature settles it
     if (await verifyAttestation(award, entry, repository, publicKey)) {
       return true;
     }

@@ -39,7 +39,7 @@ export function PlayerBadges({ badges }: { badges: PlayerBadge[] }) {
         <li key={badge.awardUri} className={styles.badge}>
           <div className={styles.tile}>
             {badge.imageUrl && (
-              // biome-ignore lint/performance/noImgElement: blobs come from arbitrary PDS hosts
+              // oxlint-disable-next-line nextjs/no-img-element -- blobs come from arbitrary PDS hosts
               <img
                 className={styles.art}
                 src={badge.imageUrl}

@@ -205,6 +205,7 @@ export function useSpringPress<T extends HTMLElement>(
     if (typeof forwardedRef === "function") {
       forwardedRef(node);
     } else if (forwardedRef) {
+      // oxlint-disable-next-line react/immutability -- a ref object is the caller's to fill
       forwardedRef.current = node;
     }
   };

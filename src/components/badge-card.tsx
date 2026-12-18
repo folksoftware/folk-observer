@@ -22,7 +22,7 @@ export function BadgeCard({ badge }: { badge: Badge }) {
   return (
     <Card className={styles.card}>
       {badge.imageUrl ? (
-        // biome-ignore lint/performance/noImgElement: blobs come from arbitrary PDS hosts
+        // oxlint-disable-next-line nextjs/no-img-element -- blobs come from arbitrary PDS hosts
         <img
           className={styles.art}
           src={badge.imageUrl}

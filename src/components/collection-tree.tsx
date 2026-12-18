@@ -61,6 +61,7 @@ export function CollectionTree({
   // live count does not shift the layout.
   const visibleRows = useFileTreeSelector(model, (m) => m.getVisibleCount());
   const [mounted, setMounted] = useState(false);
+  // oxlint-disable-next-line react/set-state-in-effect -- flips once, after hydration
   useEffect(() => setMounted(true), []);
   const rows = mounted ? visibleRows : options.initialVisibleRowCount;
 
