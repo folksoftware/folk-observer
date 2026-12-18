@@ -1,0 +1,40 @@
+.switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* As tall as the mode switch's 22px icons, and never narrower than tall,
+     so a single digit is a circle rather than an upright oval. */
+  min-height: calc(22px + 0.6rem);
+  min-width: calc(22px + 0.6rem);
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--text-faint);
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.option:hover,
+.on {
+  color: var(--text);
+}
+
+.on {
+  background: color-mix(in srgb, var(--grass) 16%, transparent);
+}

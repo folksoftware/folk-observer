@@ -8,3 +8,7 @@
   padding: 4rem 1.25rem 5rem;
   flex: 1;
 }
+
+.wide {
+  max-width: 960px;
+}

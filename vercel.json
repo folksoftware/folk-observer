@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "collect-apps": {
+      "schedule": "0 4 * * *",
+      "path": "/api/cron/apps"
+    }
+  }
+}

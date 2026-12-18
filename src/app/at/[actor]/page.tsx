@@ -1,27 +1,22 @@
-import { preloadFileTree } from "@pierre/trees/ssr";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { CollectionTree } from "@/components/collection-tree";
-import { IdentityCard } from "@/components/identity-card";
 import { JsonLd } from "@/components/json-ld";
 import { ModeSwitch } from "@/components/mode-switch";
-import { List, Row, RowLabel } from "@/components/ui/list";
-import { EmptyState, ErrorMessage } from "@/components/ui/message";
+import { RepoView } from "@/components/repo-view";
+import { ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
-import { SectionTitle } from "@/components/ui/section-title";
 import {
   canonicalActor,
   displayActor,
   loadIdentity,
   loadRepo,
 } from "@/lib/atproto/cached";
-import { collectionTreeOptions } from "@/lib/atproto/nsid-tree";
 import { partitionCollections } from "@/lib/atproto/repo";
 import { AtprotoError } from "@/lib/atproto/resolve";
 import { normalizeActor } from "@/lib/atproto/uri";
 import { breadcrumbList } from "@/lib/jsonld";
-import { collectionHref, decodeParam, playerHref, repoHref } from "@/lib/links";
+import { decodeParam, playerHref, repoHref } from "@/lib/links";
 import { absoluteUrl, hostOf, plural, truncate } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -70,7 +65,6 @@ export default async function RepoPage({ params }: PageProps<"/at/[actor]">) {
   try {
     const identity = await loadIdentity(raw);
     const repo = await loadRepo(identity.pds, identity.did);
-    const { folk, other } = partitionCollections(repo.collections);
     const canonical = repoHref(canonicalActor(identity));
     const display = displayActor(identity);
 
@@ -108,28 +102,10 @@ export default async function RepoPage({ params }: PageProps<"/at/[actor]">) {
             />
           }
         />
-        <IdentityCard identity={identity} />
-
-        <SectionTitle count={folk.length}>folk collections</SectionTitle>
-        {folk.length > 0 ? (
-          <List>
-            {folk.map((nsid) => (
-              <Row key={nsid} href={collectionHref(raw, nsid)}>
-                <RowLabel>{nsid}</RowLabel>
-              </Row>
-            ))}
-          </List>
-        ) : (
-          <EmptyState>
-            Nothing from the FOLK lexicons in this repo yet.
-          </EmptyState>
-        )}
-
-        <SectionTitle count={other.length}>everything else</SectionTitle>
-        <CollectionTree
+        <RepoView
           actor={raw}
-          collections={other}
-          preloadedData={preloadFileTree(collectionTreeOptions(other))}
+          identity={identity}
+          collections={repo.collections}
         />
       </PageShell>
     );

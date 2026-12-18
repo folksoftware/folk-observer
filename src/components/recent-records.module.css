@@ -1,0 +1,57 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* Like the ranking rows: text lines up, the hover highlight reaches past it. */
+.row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 14rem) minmax(0, 14rem) minmax(0, 1fr);
+  column-gap: 1rem;
+  margin-inline: -0.5rem;
+  padding: 5px 0.5rem;
+  border-radius: 3px;
+  color: var(--text-dim);
+}
+
+.row:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-faint);
+}
+
+.actor,
+.collection,
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collection {
+  color: var(--text-faint);
+}
+
+/* Narrow screens: time and account on one line, the rest below. */
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+
+  .collection,
+  .text {
+    grid-column: 2;
+  }
+
+  .text:empty {
+    display: none;
+  }
+}

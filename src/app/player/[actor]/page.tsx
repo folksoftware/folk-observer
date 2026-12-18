@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ModeSwitch } from "@/components/mode-switch";
 import { PlayerBadges, PlayerCard } from "@/components/player-card";
+import { SiteHeader } from "@/components/site-header";
 import { ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
-import { Wordmark } from "@/components/wordmark";
 import { canonicalActor, loadIdentity } from "@/lib/atproto/cached";
 import { AtprotoError } from "@/lib/atproto/resolve";
 import { normalizeActor } from "@/lib/atproto/uri";
@@ -13,7 +12,6 @@ import { decodeParam, playerHref, repoHref } from "@/lib/links";
 import { homeHref } from "@/lib/mode";
 import { loadPlayer } from "@/lib/player";
 import { plural, truncate } from "@/lib/seo";
-import styles from "./page.module.css";
 
 /** One line about a player that never mentions a repo, a DID, or a host. */
 function describe(name: string, badges: number, registered: boolean): string {
@@ -62,16 +60,13 @@ export default async function PlayerPage({
   if (!normalizeActor(raw)) notFound();
 
   const header = (
-    <div className={styles.header}>
-      <Link href={homeHref("artist")} aria-label="folk observer home">
-        <Wordmark as="div" />
-      </Link>
+    <SiteHeader homeHref={homeHref("artist")}>
       <ModeSwitch
         mode="artist"
         nerdHref={repoHref(raw)}
         artistHref={playerHref(raw)}
       />
-    </div>
+    </SiteHeader>
   );
 
   try {

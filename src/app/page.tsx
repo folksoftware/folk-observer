@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AppsLink } from "@/components/apps-link";
 import { ModeSwitch } from "@/components/mode-switch";
 import { PlayerGrid } from "@/components/player-grid";
 import { SearchForm } from "@/components/search-form";
+import { SiteHeader } from "@/components/site-header";
 import { List, Row, RowLabel, RowMeta, RowNote } from "@/components/ui/list";
 import { EmptyState, ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
 import { Pill } from "@/components/ui/pill";
 import { SectionTitle } from "@/components/ui/section-title";
-import { Wordmark } from "@/components/wordmark";
 import { actorId, normalizeActor, parseAtUri } from "@/lib/atproto/uri";
 import { getFolkLexicons, getFolkRepos, summarize } from "@/lib/folk";
 import { hrefForAtUri, playerHref, repoHref } from "@/lib/links";
@@ -22,7 +23,6 @@ import {
   SITE_NAME,
   SITE_TAGLINE,
 } from "@/lib/seo";
-import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   // `?invalid=` is a rendering detail of the search form and `?faaah` is a
@@ -84,18 +84,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const { invalid } = params;
   const mode = parseMode(params);
 
-  const header = (
-    <div className={styles.header}>
-      <Wordmark />
+  const actions = (
+    <>
+      <AppsLink />
       <ModeSwitch mode={mode} />
-    </div>
+    </>
   );
 
   if (mode === "artist") {
     return (
       <PageShell>
-        {header}
-        <p className={styles.lede}>{SITE_LEDE_ARTIST}</p>
+        <SiteHeader lede={SITE_LEDE_ARTIST}>{actions}</SiteHeader>
 
         <SearchForm
           action={findPlayer}
@@ -121,8 +120,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <PageShell>
-      {header}
-      <p className={styles.lede}>{SITE_LEDE}</p>
+      <SiteHeader lede={SITE_LEDE}>{actions}</SiteHeader>
 
       <SearchForm action={observe} />
       {invalid && (

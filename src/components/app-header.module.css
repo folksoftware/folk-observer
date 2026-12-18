@@ -1,0 +1,36 @@
+.title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.text {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.tagline {
+  margin: 0.25rem 0 0;
+  max-width: 60ch;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+/* Room before the repo tab's identity card; section titles have more of their own. */
+.card {
+  margin-bottom: 1rem;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}

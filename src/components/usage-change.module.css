@@ -1,0 +1,11 @@
+.up {
+  color: var(--grass);
+}
+
+.down {
+  color: var(--danger);
+}
+
+.faint {
+  color: var(--text-faint);
+}

@@ -31,6 +31,25 @@ Open http://localhost:3000.
 - `/at/[actor]` - repo overview
 - `/at/[actor]/[collection]` - records in a collection
 - `/at/[actor]/[collection]/[rkey]` - a single record
+- `/apps[/7d|/90d][/page/n]` - Atmosphere apps ranked by daily active accounts over 30 days (default), 7 or 90
+- `/api/apps` - the ranking data as JSON
+
+## Apps ranking
+
+A daily Vercel schedule (`vercel.json`) POSTs `/api/cron/apps`, which reads the
+at-store directory and stores raw data in Postgres (Supabase): UFOs counts for
+namespace-days not yet stored, and the app registry. Pages and `/api/apps`
+aggregate on read through the Next data cache, revalidated after each run. Code
+in `src/lib/apps/`, schema in `db/schema.sql`.
+
+Env:
+
+- `SUPABASE_CONNECTION_STRING` - session pooler URI
+  (`postgres.<ref>@aws-0-<region>.pooler.supabase.com:5432`), needed at build
+- `CRON_SECRET` - Production only, so preview deployments never collect
+
+Run the collector by hand with
+`curl -X POST -H "Authorization: Bearer $CRON_SECRET" <origin>/api/cron/apps`.
 
 ## Stack
 

@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { appHref, appsHref, appsPages, DEFAULT_RANGE } from "@/lib/apps/range";
+import { getUsage, pageCount } from "@/lib/apps/usage";
 import { getFolkLexicons, getFolkRepos } from "@/lib/folk";
 import { collectionHref, playerHref, repoHref } from "@/lib/links";
 import { PROFILE_COLLECTION } from "@/lib/player";
@@ -21,6 +23,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "hourly",
       priority: 1,
     },
+  ];
+
+  const usage = await getUsage();
+  const lastDay = new Date((usage.days.at(-1) as number) * 1000);
+  const apps: MetadataRoute.Sitemap = [
+    ...appsPages(pageCount(usage)).map(({ range, page }) => ({
+      url: absoluteUrl(appsHref(range, page)),
+      lastModified: lastDay,
+      changeFrequency: "daily" as const,
+      priority: range === DEFAULT_RANGE && page === 1 ? 0.9 : 0.5,
+    })),
+    // Dashboards only: each repo tab points its canonical at /at/<handle>.
+    ...usage.apps.map((app) => ({
+      url: absoluteUrl(appHref(app)),
+      lastModified: lastDay,
+      changeFrequency: "daily" as const,
+      priority: 0.6,
+    })),
   ];
 
   const { lexicons } = await getFolkLexicons().catch(() => ({ lexicons: [] }));
@@ -57,5 +77,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
   });
 
-  return [...home, ...entries];
+  return [...home, ...apps, ...entries];
 }

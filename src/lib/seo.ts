@@ -18,6 +18,11 @@ export const SITE_LEDE_ARTIST =
 export const SITE_DESCRIPTION =
   "Read FOLK records straight from the atproto repos that hold them. Resolve a handle, DID, or at:// URI and inspect every collection, record, and identity behind it.";
 
+export const APPS_TITLE = "atmosphere apps";
+
+export const APPS_DESCRIPTION =
+  "Daily active accounts of every Atmosphere app that writes its own records, counted from public atproto repos.";
+
 /**
  * Absolute origin, no trailing slash. Vercel exposes the production domain to
  * preview deployments too, so previews advertise canonical URLs that point at

@@ -1,0 +1,23 @@
+/* Same pill as the mode switch; its height comes from the header row stretching it. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--raised);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  transform-origin: 50% 50%;
+  will-change: transform;
+  backface-visibility: hidden;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.link:hover {
+  color: var(--text);
+  border-color: var(--text-faint);
+}

@@ -57,8 +57,8 @@ export function CollectionTree({
   //
   // The selector reports 1 until the model has been built, which on the server
   // is every render, so the server-computed estimate drives the height until
-  // mount. Both numbers agree for the initial fully-expanded tree, so adopting
-  // the live count does not shift the layout.
+  // mount. Both numbers agree for the initial collapsed tree, so adopting the
+  // live count does not shift the layout.
   const visibleRows = useFileTreeSelector(model, (m) => m.getVisibleCount());
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -71,6 +71,10 @@ export function CollectionTree({
       style={
         {
           height: rows * FILE_TREE_DEFAULT_ITEM_HEIGHT,
+          // Content-box, so the padding adds to the rows' height rather than
+          // eating into it; the host paints the background behind both.
+          boxSizing: "content-box",
+          paddingBlock: "0.5rem",
           // Match the site palette instead of pulling in a resolved Shiki theme.
           "--trees-bg-override": "var(--raised)",
           "--trees-fg-override": "var(--text-dim)",
