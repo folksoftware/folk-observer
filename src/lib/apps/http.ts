@@ -44,7 +44,7 @@ async function fetchJson<T>(url: string, attempt: number): Promise<T> {
   return fetchJson(url, attempt + 1);
 }
 
-export const getJson = <T>(base: string, params: Params = {}) =>
+export const getJson = <T>(base: string, params: Params) =>
   fetchJson<T>(`${base}?${query(params)}`, 1);
 
 export async function mapPool<T, R>(
