@@ -17,8 +17,7 @@ export const completeDays = (count: number, now = Date.now() / 1000) =>
   daysEnding(Math.floor((now - DAY_LAG) / DAY) * DAY - DAY, count);
 
 /** `YYYY-MM-DD` of a unix-seconds day. */
-export const isoDay = (unix: number) =>
-  new Date(unix * 1000).toISOString().slice(0, 10);
+export const isoDay = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 10);
 
 /** Unix seconds of a `YYYY-MM-DD` day. */
 export const unixDay = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 1000;

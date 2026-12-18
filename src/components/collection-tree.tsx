@@ -2,11 +2,7 @@
 
 import { FILE_TREE_DEFAULT_ITEM_HEIGHT } from "@pierre/trees";
 import type { FileTreePreloadedData } from "@pierre/trees/react";
-import {
-  FileTree,
-  useFileTree,
-  useFileTreeSelector,
-} from "@pierre/trees/react";
+import { FileTree, useFileTree, useFileTreeSelector } from "@pierre/trees/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -33,10 +29,7 @@ export function CollectionTree({
 }) {
   const router = useRouter();
 
-  const options = useMemo(
-    () => collectionTreeOptions(collections),
-    [collections],
-  );
+  const options = useMemo(() => collectionTreeOptions(collections), [collections]);
 
   const onSelectionChange = useCallback(
     (selected: readonly string[]) => {

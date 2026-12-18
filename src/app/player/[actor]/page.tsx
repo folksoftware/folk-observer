@@ -16,9 +16,7 @@ import { plural, truncate } from "@/lib/seo";
 /** One line about a player that never mentions a repo, a DID, or a host. */
 function describe(name: string, badges: number, registered: boolean): string {
   if (!registered) return `${name} has not made a FOLK profile yet.`;
-  return badges > 0
-    ? `${name} on FOLK, with ${plural(badges, "badge")}.`
-    : `${name} on FOLK.`;
+  return badges > 0 ? `${name} on FOLK, with ${plural(badges, "badge")}.` : `${name} on FOLK.`;
 }
 
 export async function generateMetadata({
@@ -30,11 +28,7 @@ export async function generateMetadata({
     const identity = await loadIdentity(raw);
     const player = await loadPlayer(raw);
     const canonical = playerHref(canonicalActor(identity));
-    const description = describe(
-      player.name,
-      player.badges.length,
-      player.registered,
-    );
+    const description = describe(player.name, player.badges.length, player.registered);
 
     return {
       title: player.name,
@@ -53,19 +47,13 @@ export async function generateMetadata({
   }
 }
 
-export default async function PlayerPage({
-  params,
-}: PageProps<"/player/[actor]">) {
+export default async function PlayerPage({ params }: PageProps<"/player/[actor]">) {
   const raw = decodeParam((await params).actor);
   if (!normalizeActor(raw)) notFound();
 
   const header = (
     <SiteHeader homeHref={folkHref("artist")}>
-      <ModeSwitch
-        mode="artist"
-        nerdHref={repoHref(raw)}
-        artistHref={playerHref(raw)}
-      />
+      <ModeSwitch mode="artist" nerdHref={repoHref(raw)} artistHref={playerHref(raw)} />
     </SiteHeader>
   );
 

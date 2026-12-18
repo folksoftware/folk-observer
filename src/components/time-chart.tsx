@@ -40,9 +40,7 @@ function readTheme(el: HTMLElement): Theme {
 function alpha(hex: string, a: number) {
   const h = hex.replace("#", "");
   const full = h.length === 3 ? [...h].map((c) => c + c).join("") : h;
-  const [r, g, b] = [0, 2, 4].map((i) =>
-    Number.parseInt(full.slice(i, i + 2), 16),
-  );
+  const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16));
   if ([r, g, b].some(Number.isNaN)) throw new Error(`not a hex color: ${hex}`);
   return `rgba(${r}, ${g}, ${b}, ${a})`;
 }
@@ -77,30 +75,20 @@ function tooltip(label: string): uPlot.Plugin {
           element(styles.tipValue, value == null ? "-" : format(value)),
           element(styles.tipLabel, label),
         );
-        tip.replaceChildren(
-          element(styles.tipDate, isoDay(u.data[0][idx] as number)),
-          row,
-        );
+        tip.replaceChildren(element(styles.tipDate, isoDay(u.data[0][idx] as number)), row);
         tip.style.display = "";
         // Right of and below the pointer, flipped where it would leave the plot.
         const gap = 12;
         const { offsetWidth: w, offsetHeight: h } = tip;
-        const x =
-          left + gap + w > u.over.clientWidth ? left - gap - w : left + gap;
-        const y =
-          top + gap + h > u.over.clientHeight ? top - gap - h : top + gap;
+        const x = left + gap + w > u.over.clientWidth ? left - gap - w : left + gap;
+        const y = top + gap + h > u.over.clientHeight ? top - gap - h : top + gap;
         tip.style.transform = `translate(${x}px, ${Math.max(0, y)}px)`;
       },
     },
   };
 }
 
-function options(
-  width: number,
-  theme: Theme,
-  label: string,
-  zero: boolean,
-): uPlot.Options {
+function options(width: number, theme: Theme, label: string, zero: boolean): uPlot.Options {
   const axis: uPlot.Axis = {
     stroke: theme.faint,
     font: theme.font,
@@ -121,9 +109,7 @@ function options(
       // Snap the line to the hovered day; uPlot parks the cursor at -10 when
       // the pointer is away, which must stay off the plot.
       move: (u, left, top) =>
-        left < 0
-          ? [left, top]
-          : [u.valToPos(u.data[0][u.posToIdx(left)] as number, "x"), top],
+        left < 0 ? [left, top] : [u.valToPos(u.data[0][u.posToIdx(left)] as number, "x"), top],
       points: {
         size: 7,
         width: 2,
@@ -155,8 +141,7 @@ function options(
         ...axis,
         space: 70,
         size: 24,
-        values: (_, splits) =>
-          splits.map((s) => tickDate(utc(s)).toLowerCase()),
+        values: (_, splits) => splits.map((s) => tickDate(utc(s)).toLowerCase()),
       },
       {
         ...axis,
@@ -168,8 +153,7 @@ function options(
           dash: [2, 4],
         },
         values: (_, splits) => splits.map(format),
-        size: (_, values) =>
-          values ? Math.max(...values.map((v) => v.length)) * 7 + 10 : 40,
+        size: (_, values) => (values ? Math.max(...values.map((v) => v.length)) * 7 + 10 : 40),
       },
     ],
     plugins: [tooltip(label)],

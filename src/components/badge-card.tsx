@@ -41,9 +41,7 @@ export function BadgeCard({ badge }: { badge: Badge }) {
             {PROVENANCE_LABEL[badge.provenance]}
           </Pill>
         </div>
-        {badge.description && (
-          <p className={styles.description}>{badge.description}</p>
-        )}
+        {badge.description && <p className={styles.description}>{badge.description}</p>}
         <Fields>
           <Field label="issuer">{badge.issuer}</Field>
           {badge.issuedAt && <Field label="issued">{badge.issuedAt}</Field>}

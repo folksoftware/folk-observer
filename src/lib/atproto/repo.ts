@@ -53,8 +53,7 @@ async function xrpcGet<T>(
         error?: string;
         message?: string;
       };
-      if (body.error)
-        detail = body.message ? `${body.error}: ${body.message}` : body.error;
+      if (body.error) detail = body.message ? `${body.error}: ${body.message}` : body.error;
     } catch {}
     throw new AtprotoError(`${nsid} failed - ${detail}`, "network");
   }
@@ -62,10 +61,7 @@ async function xrpcGet<T>(
   return (await response.json()) as T;
 }
 
-export function describeRepo(
-  pds: string,
-  repo: string,
-): Promise<RepoDescription> {
+export function describeRepo(pds: string, repo: string): Promise<RepoDescription> {
   return xrpcGet<RepoDescription>(pds, "com.atproto.repo.describeRepo", {
     repo,
   });
@@ -104,10 +100,7 @@ export function getRecord(
  * pruned on delete, so a DID here may no longer hold the collection - treat it
  * as a candidate and confirm against the repo itself.
  */
-export async function listReposByCollection(
-  collection: string,
-  limit = 200,
-): Promise<string[]> {
+export async function listReposByCollection(collection: string, limit = 200): Promise<string[]> {
   const result = await xrpcGet<{ repos: Array<{ did: string }> }>(
     RELAY,
     "com.atproto.sync.listReposByCollection",

@@ -12,9 +12,7 @@ function elasticOut(period: number): Ease {
   const tau = Math.PI * 2;
   const shift = period / 4;
   return (t) =>
-    t === 0 || t === 1
-      ? t
-      : 2 ** (-10 * t) * Math.sin(((t - shift) * tau) / period) + 1;
+    t === 0 || t === 1 ? t : 2 ** (-10 * t) * Math.sin(((t - shift) * tau) / period) + 1;
 }
 
 /** gsap's back.out: a single overshoot with no ringing. */

@@ -7,9 +7,7 @@ import {
   isValidTid,
 } from "@atproto/syntax";
 
-export type Actor =
-  | { type: "did"; did: string }
-  | { type: "handle"; handle: string };
+export type Actor = { type: "did"; did: string } | { type: "handle"; handle: string };
 
 export type AtUri = {
   actor: Actor;

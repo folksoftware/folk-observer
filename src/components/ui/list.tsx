@@ -11,13 +11,7 @@ export function List({ children }: { children: React.ReactNode }) {
  * module. With `href` the whole row is the anchor; without, it is inert - the
  * home page's lexicon list has nowhere to navigate to.
  */
-export function Row({
-  href,
-  children,
-}: {
-  href?: string;
-  children: React.ReactNode;
-}) {
+export function Row({ href, children }: { href?: string; children: React.ReactNode }) {
   return (
     <li className={styles.item}>
       {href ? (

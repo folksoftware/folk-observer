@@ -1,12 +1,7 @@
 import type { Listing } from "./atstore";
 
 // Bluesky and protocol records carry no marker of the app that wrote them.
-const PLATFORM_ROOTS = new Set([
-  "app.bsky",
-  "chat.bsky",
-  "com.atproto",
-  "tools.ozone",
-]);
+const PLATFORM_ROOTS = new Set(["app.bsky", "chat.bsky", "com.atproto", "tools.ozone"]);
 
 // Hosting domains shared by unrelated apps: their registrable domain says nothing about ownership.
 const SHARED_HOSTS = new Set([
@@ -43,14 +38,10 @@ export function scopeNsids(scope: string): string[] {
     if (!match) return [];
     const [, resource, separator, rest = ""] = match;
     if (separator === ":") return [rest.split("?")[0] ?? ""];
-    return new URLSearchParams(rest).getAll(
-      resource === "repo" ? "collection" : "nsid",
-    );
+    return new URLSearchParams(rest).getAll(resource === "repo" ? "collection" : "nsid");
   });
   return [...new Set(nsids)].filter(
-    (n) =>
-      /^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+){2,}$/.test(n) &&
-      !PLATFORM_ROOTS.has(root(n)),
+    (n) => /^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+){2,}$/.test(n) && !PLATFORM_ROOTS.has(root(n)),
   );
 }
 
@@ -71,8 +62,7 @@ function domainOwners(listings: Listing[]): Map<string, string> {
     if (!host?.includes(".")) continue;
     addTo(claims, reverse(host), l.uri);
     const registrable = host.split(".").slice(-2).join(".");
-    if (!SHARED_HOSTS.has(registrable))
-      addTo(claims, reverse(registrable), l.uri);
+    if (!SHARED_HOSTS.has(registrable)) addTo(claims, reverse(registrable), l.uri);
   }
   return new Map(
     [...claims]
@@ -108,13 +98,10 @@ export function assignNamespaces(
       const ownDomain = prefixes.find((p) => domainOwner.get(p) === uri);
       const otherDomain = prefixes.findLast((p) => domainOwner.has(p));
       if (ownDomain) onOwnDomain.add(ownDomain);
-      else if (otherDomain)
-        addTo(owned, domainOwner.get(otherDomain) as string, otherDomain);
-      else if (declaredBy.get(root(nsid))?.size === 1)
-        exclusive.add(root(nsid));
+      else if (otherDomain) addTo(owned, domainOwner.get(otherDomain) as string, otherDomain);
+      else if (declaredBy.get(root(nsid))?.size === 1) exclusive.add(root(nsid));
     }
-    for (const ns of onOwnDomain.size > 0 ? onOwnDomain : exclusive)
-      addTo(owned, uri, ns);
+    for (const ns of onOwnDomain.size > 0 ? onOwnDomain : exclusive) addTo(owned, uri, ns);
   }
 
   for (const [uri, { add = [], remove = [] }] of Object.entries(overrides)) {
@@ -131,9 +118,7 @@ export function assignNamespaces(
         const list = [...set].toSorted();
         return [
           uri,
-          list.filter(
-            (ns) => !list.some((other) => ns.startsWith(`${other}.`)),
-          ),
+          list.filter((ns) => !list.some((other) => ns.startsWith(`${other}.`))),
         ] as const;
       })
       .filter(([, list]) => list.length > 0),

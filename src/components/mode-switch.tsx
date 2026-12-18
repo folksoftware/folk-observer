@@ -36,15 +36,7 @@ export function ModeSwitch({
         href: hrefs[option.mode],
         label: option.label,
         current: mode === option.mode,
-        icon: (
-          <Image
-            className={styles.icon}
-            src={option.src}
-            alt=""
-            width={ICON}
-            height={ICON}
-          />
-        ),
+        icon: <Image className={styles.icon} src={option.src} alt="" width={ICON} height={ICON} />,
       }))}
     />
   );

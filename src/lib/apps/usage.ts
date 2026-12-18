@@ -9,10 +9,7 @@ import type { Listing } from "./atstore";
 import { daysEnding, unixDay, WINDOW_DAYS } from "./days";
 import { LONGEST_RANGE, type Range } from "./range";
 
-export type UsageApp = Pick<
-  Listing,
-  "uri" | "name" | "type" | "url" | "handle" | "icon"
-> & {
+export type UsageApp = Pick<Listing, "uri" | "name" | "type" | "url" | "handle" | "icon"> & {
   namespaces: string[];
   /** Daily active accounts, aligned with `Usage.days`. */
   daily: number[];
@@ -31,9 +28,7 @@ export const getUsage = unstable_cache(
   async (): Promise<Usage> => {
     // The latest day every registered namespace has: a run that dies midway
     // leaves some namespaces a day ahead of others.
-    const [{ through } = { through: null }] = await sql<
-      { through: string | null }[]
-    >`
+    const [{ through } = { through: null }] = await sql<{ through: string | null }[]>`
       select min(last)::text as through from (
         select max(day) as last from observer.namespace_activity
         where namespace in (select unnest(namespaces) from observer.app)
@@ -69,15 +64,12 @@ export const getUsage = unstable_cache(
 
 export const APPS_PAGE_SIZE = 20;
 
-export const pageCount = (usage: Usage) =>
-  Math.ceil(usage.apps.length / APPS_PAGE_SIZE);
+export const pageCount = (usage: Usage) => Math.ceil(usage.apps.length / APPS_PAGE_SIZE);
 
-const average = (values: number[]) =>
-  values.reduce((sum, v) => sum + v, 0) / values.length;
+const average = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
 
 /** Average daily active accounts over the last `range` days. */
-export const rangeAverage = (app: UsageApp, range: Range) =>
-  average(app.daily.slice(-range));
+export const rangeAverage = (app: UsageApp, range: Range) => average(app.daily.slice(-range));
 
 /** That average against the `range` days before; null when those had none. */
 export function rangeChange(app: UsageApp, range: Range): number | null {

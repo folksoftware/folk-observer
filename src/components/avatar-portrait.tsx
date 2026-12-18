@@ -15,27 +15,17 @@ export function AvatarPortrait({
 
   return (
     <div
-      className={
-        shape === "squircle"
-          ? `${styles.frame} ${styles.squircle}`
-          : styles.frame
-      }
+      className={shape === "squircle" ? `${styles.frame} ${styles.squircle}` : styles.frame}
       style={
         {
           "--size": `${size}px`,
-          backgroundColor:
-            background?.kind === "color" ? background.color : undefined,
+          backgroundColor: background?.kind === "color" ? background.color : undefined,
         } as React.CSSProperties
       }
     >
       {images.map((layer) => (
         // oxlint-disable-next-line nextjs/no-img-element -- layers come from arbitrary PDS hosts
-        <img
-          key={`${layer.slot}-${layer.key}`}
-          className={styles.layer}
-          src={layer.url}
-          alt=""
-        />
+        <img key={`${layer.slot}-${layer.key}`} className={styles.layer} src={layer.url} alt="" />
       ))}
     </div>
   );

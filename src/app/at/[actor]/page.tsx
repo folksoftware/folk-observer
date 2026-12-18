@@ -6,12 +6,7 @@ import { ModeSwitch } from "@/components/mode-switch";
 import { RepoView } from "@/components/repo-view";
 import { ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
-import {
-  canonicalActor,
-  displayActor,
-  loadIdentity,
-  loadRepo,
-} from "@/lib/atproto/cached";
+import { canonicalActor, displayActor, loadIdentity, loadRepo } from "@/lib/atproto/cached";
 import { partitionCollections } from "@/lib/atproto/repo";
 import { failureMessage } from "@/lib/atproto/resolve";
 import { normalizeActor } from "@/lib/atproto/uri";
@@ -19,9 +14,7 @@ import { breadcrumbList } from "@/lib/jsonld";
 import { decodeParam, playerHref, repoHref } from "@/lib/links";
 import { absoluteUrl, hostOf, plural, truncate } from "@/lib/seo";
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/at/[actor]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/at/[actor]">): Promise<Metadata> {
   const raw = decodeParam((await params).actor);
 
   let identity: Awaited<ReturnType<typeof loadIdentity>>;
@@ -65,13 +58,7 @@ export default async function RepoPage({ params }: PageProps<"/at/[actor]">) {
   const breadcrumbs = (
     <Breadcrumbs
       actor={raw}
-      actions={
-        <ModeSwitch
-          mode="nerd"
-          nerdHref={repoHref(raw)}
-          artistHref={playerHref(raw)}
-        />
-      }
+      actions={<ModeSwitch mode="nerd" nerdHref={repoHref(raw)} artistHref={playerHref(raw)} />}
     />
   );
 
@@ -96,9 +83,7 @@ export default async function RepoPage({ params }: PageProps<"/at/[actor]">) {
                   "@type": "Person",
                   name: display,
                   identifier: identity.did,
-                  ...(identity.handle
-                    ? { alternateName: `@${identity.handle}` }
-                    : {}),
+                  ...(identity.handle ? { alternateName: `@${identity.handle}` } : {}),
                 },
               },
               breadcrumbList([{ name: display, path: canonical }]),
@@ -106,11 +91,7 @@ export default async function RepoPage({ params }: PageProps<"/at/[actor]">) {
           }}
         />
         {breadcrumbs}
-        <RepoView
-          actor={raw}
-          identity={identity}
-          collections={repo.collections}
-        />
+        <RepoView actor={raw} identity={identity} collections={repo.collections} />
       </PageShell>
     );
   } catch (error) {

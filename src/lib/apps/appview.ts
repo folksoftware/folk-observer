@@ -10,9 +10,8 @@ export type Profile = { did: string; handle: string; followersCount?: number };
  * unknown accounts are left out.
  */
 export async function fetchProfiles(dids: string[]): Promise<Profile[]> {
-  const batches = Array.from(
-    { length: Math.ceil(dids.length / BATCH) },
-    (_, i) => dids.slice(i * BATCH, (i + 1) * BATCH),
+  const batches = Array.from({ length: Math.ceil(dids.length / BATCH) }, (_, i) =>
+    dids.slice(i * BATCH, (i + 1) * BATCH),
   );
   const pages = await mapPool(batches, 2, (actors) =>
     getJson<{ profiles: Profile[] }>(`${APPVIEW}app.bsky.actor.getProfiles`, {

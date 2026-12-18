@@ -6,24 +6,14 @@ import styles from "./app-icon.module.css";
  * leaves the same blank square as a missing icon, not a broken-image glyph.
  * `rank` sits on its bottom-right corner.
  */
-export function AppIcon({
-  url,
-  size,
-  rank,
-}: {
-  url: string | null;
-  size: number;
-  rank?: number;
-}) {
+export function AppIcon({ url, size, rank }: { url: string | null; size: number; rank?: number }) {
   return (
     <span
       className={styles.icon}
       style={
         {
           "--size": `${size}px`,
-          backgroundImage: url
-            ? `url(${JSON.stringify(iconThumbnail(url))})`
-            : undefined,
+          backgroundImage: url ? `url(${JSON.stringify(iconThumbnail(url))})` : undefined,
         } as React.CSSProperties
       }
     >

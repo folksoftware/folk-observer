@@ -26,12 +26,7 @@ export default async function Image({
   try {
     if (!isNsid(collection) || !isRkey(rkey)) throw new Error("bad path");
     const identity = await loadIdentity(raw);
-    const record = await loadRecord(
-      identity.pds,
-      identity.did,
-      collection,
-      rkey,
-    );
+    const record = await loadRecord(identity.pds, identity.did, collection, rkey);
 
     const created = tidToDate(rkey);
     const summary = summarizeRecord(record.value);
@@ -91,9 +86,6 @@ export default async function Image({
       size,
     );
   } catch {
-    return new ImageResponse(
-      OgFallback("record", `Could not read ${rkey}`),
-      size,
-    );
+    return new ImageResponse(OgFallback("record", `Could not read ${rkey}`), size);
   }
 }

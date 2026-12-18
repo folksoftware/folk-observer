@@ -110,12 +110,7 @@ export const folkYurei: ThemeRegistration = {
       settings: { foreground: palette.fn },
     },
     {
-      scope: [
-        "entity.name.type",
-        "entity.name.class",
-        "support.type",
-        "support.class",
-      ],
+      scope: ["entity.name.type", "entity.name.class", "support.type", "support.class"],
       settings: { foreground: palette.type },
     },
     {

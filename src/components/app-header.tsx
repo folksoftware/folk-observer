@@ -8,8 +8,7 @@ import { plural } from "@/lib/seo";
 import styles from "./app-header.module.css";
 
 /** `github.com/owner/repo`: the host and path, without scheme or `www.`. */
-const shortUrl = (url: string) =>
-  url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const shortUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 const bare = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -29,13 +28,7 @@ const External = ({ href }: { href: string }) => (
 );
 
 /** The app's at-store listing: icon, name, tagline, then its facts. */
-export function AppHeader({
-  app,
-  detail,
-}: {
-  app: UsageApp;
-  detail: AppDetail;
-}) {
+export function AppHeader({ app, detail }: { app: UsageApp; detail: AppDetail }) {
   const links = [...(app.url ? [app.url] : []), ...detail.links];
   const category = categories(app, detail);
   return (
@@ -49,9 +42,7 @@ export function AppHeader({
       </header>
       <Card className={styles.card}>
         <Fields>
-          {category.length > 0 && (
-            <Field label="category">{category.join(" · ")}</Field>
-          )}
+          {category.length > 0 && <Field label="category">{category.join(" · ")}</Field>}
           <Field label="rating">
             {detail.reviews > 0 && detail.rating !== null
               ? `${detail.rating.toFixed(1)} / 5 · ${plural(detail.reviews, "review")}`
@@ -67,9 +58,7 @@ export function AppHeader({
             </Field>
           )}
           <Field label="namespaces">{app.namespaces.join(" · ")}</Field>
-          {detail.listedAt && (
-            <Field label="listed since">{detail.listedAt}</Field>
-          )}
+          {detail.listedAt && <Field label="listed since">{detail.listedAt}</Field>}
         </Fields>
       </Card>
     </>

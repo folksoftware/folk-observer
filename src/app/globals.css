@@ -23,14 +23,11 @@
   --radius: 8px;
 
   --cursor: -webkit-image-set(url(/cursor/cursor@2x.png) 2x) 5 5, default;
-  --cursor-pressed:
-    -webkit-image-set(url(/cursor/cursor_pressed@2x.png) 2x) 5 5, default;
+  --cursor-pressed: -webkit-image-set(url(/cursor/cursor_pressed@2x.png) 2x) 5 5, default;
   --cursor-hand: -webkit-image-set(url(/cursor/hand@2x.png) 2x) 16 4, pointer;
-  --cursor-hand-pressed:
-    -webkit-image-set(url(/cursor/hand_pressed@2x.png) 2x) 16 4, pointer;
+  --cursor-hand-pressed: -webkit-image-set(url(/cursor/hand_pressed@2x.png) 2x) 16 4, pointer;
   --cursor-i-beam: -webkit-image-set(url(/cursor/ibeam@2x.png) 2x) 16 16, text;
-  --cursor-i-beam-pressed:
-    -webkit-image-set(url(/cursor/ibeam_pressed@2x.png) 2x) 16 16, text;
+  --cursor-i-beam-pressed: -webkit-image-set(url(/cursor/ibeam_pressed@2x.png) 2x) 16 16, text;
 
   --squircle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C0,0 0,0 50,0 S100,0 100,50 100,100 50,100 0,100 0,50' fill='%23000'/%3E%3C/svg%3E");
 }

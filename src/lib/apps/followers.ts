@@ -18,15 +18,12 @@ async function fetchFollowTimes(did: string, since: number) {
   let cursor: string | undefined;
   do {
     // oxlint-disable-next-line no-await-in-loop -- pages follow each other
-    const page = await getJson<Backlinks>(
-      `${CONSTELLATION}blue.microcosm.links.getBacklinks`,
-      {
-        subject: did,
-        source: "app.bsky.graph.follow:subject",
-        limit: "100",
-        cursor,
-      },
-    );
+    const page = await getJson<Backlinks>(`${CONSTELLATION}blue.microcosm.links.getBacklinks`, {
+      subject: did,
+      source: "app.bsky.graph.follow:subject",
+      limit: "100",
+      cursor,
+    });
     const recent = page.records
       .map((r) => (tidToDate(r.rkey)?.getTime() ?? 0) / 1000)
       .filter((t) => t >= since);
@@ -64,9 +61,7 @@ export async function collectFollowers(dids: string[], days: number[]) {
   const seen = new Set(known.map((r) => r.did));
   const last = isoDay(days.at(-1) as number);
   const fresh = profiles.filter((p) => !seen.has(p.did));
-  console.log(
-    `followers: ${profiles.length} accounts, ${fresh.length} to reconstruct`,
-  );
+  console.log(`followers: ${profiles.length} accounts, ${fresh.length} to reconstruct`);
   await mapPool(profiles, 3, async ({ did, followersCount = 0 }) => {
     const rows = seen.has(did)
       ? [{ did, day: last, followers: followersCount }]

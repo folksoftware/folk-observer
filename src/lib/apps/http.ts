@@ -27,8 +27,7 @@ async function fetchJson<T>(url: string, attempt: number): Promise<T> {
   });
   if (res?.ok) return (await res.json()) as T;
   const retryable = !res || res.status === 429 || res.status >= 500;
-  if (!retryable || attempt >= ATTEMPTS)
-    throw new Error(`GET ${url} failed: ${res?.status}`);
+  if (!retryable || attempt >= ATTEMPTS) throw new Error(`GET ${url} failed: ${res?.status}`);
   await sleep(2000 * attempt);
   return fetchJson(url, attempt + 1);
 }
@@ -50,8 +49,6 @@ export async function mapPool<T, R>(
       results[i] = await fn(items[i] as T);
     }
   };
-  await Promise.all(
-    Array.from({ length: Math.min(limit, items.length) }, worker),
-  );
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
   return results;
 }

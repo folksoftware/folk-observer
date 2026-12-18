@@ -25,15 +25,9 @@ export function PlayerGrid({ players }: { players: PlayerSummary[] }) {
             href={playerHref(player.actor)}
             data-full={fullLabel(player)}
           >
-            <AvatarPortrait
-              layers={player.portrait.layers}
-              size={SIZE}
-              shape="squircle"
-            />
+            <AvatarPortrait layers={player.portrait.layers} size={SIZE} shape="squircle" />
             <span className={styles.name}>{player.name}</span>
-            {player.handle && (
-              <span className={styles.handle}>@{player.handle}</span>
-            )}
+            {player.handle && <span className={styles.handle}>@{player.handle}</span>}
           </Link>
         </li>
       ))}

@@ -10,11 +10,7 @@ export const contentType = OG_CONTENT_TYPE;
 
 const MAX_CHIPS = 3;
 
-export default async function Image({
-  params,
-}: {
-  params: Promise<{ actor: string }>;
-}) {
+export default async function Image({ params }: { params: Promise<{ actor: string }> }) {
   const raw = decodeParam((await params).actor);
 
   try {
@@ -39,9 +35,6 @@ export default async function Image({
       size,
     );
   } catch {
-    return new ImageResponse(
-      OgFallback("player", `Could not find ${raw}`),
-      size,
-    );
+    return new ImageResponse(OgFallback("player", `Could not find ${raw}`), size);
   }
 }

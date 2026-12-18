@@ -3,9 +3,7 @@ import { getJson, mapPool, type Params } from "./http";
 
 const UFOS = "https://ufos-api.microcosm.blue";
 
-type Child =
-  | { type: "collection"; nsid: string }
-  | { type: "prefix"; prefix: string };
+type Child = { type: "collection"; nsid: string } | { type: "prefix"; prefix: string };
 
 type PrefixPage = {
   total: { dids_estimate: number };
@@ -22,18 +20,14 @@ type UfosRecord = {
   record: Record<string, unknown>;
 };
 
-const prefixPage = (params: Params) =>
-  getJson<PrefixPage>(`${UFOS}/prefix`, params);
+const prefixPage = (params: Params) => getJson<PrefixPage>(`${UFOS}/prefix`, params);
 
 /**
  * Estimated distinct accounts that created, updated or deleted any record
  * under the namespace on a UTC day. `/prefix` is the only UFOs endpoint that
  * merges accounts across a namespace's collections.
  */
-export async function fetchActive(
-  namespace: string,
-  day: number,
-): Promise<number> {
+export async function fetchActive(namespace: string, day: number): Promise<number> {
   const page = await prefixPage({
     prefix: namespace,
     since: `${isoDay(day)}T00:00:00Z`,
@@ -60,10 +54,9 @@ export async function fetchCollections(prefixes: string[], since: string) {
   const found: string[] = [];
   let level = prefixes;
   while (level.length > 0) {
-    const children = (
+    const children =
       // oxlint-disable-next-line no-await-in-loop -- each level comes from the one before
-      await mapPool(level, 4, (prefix) => fetchChildren(prefix, since))
-    ).flat();
+      (await mapPool(level, 4, (prefix) => fetchChildren(prefix, since))).flat();
     level = [];
     for (const child of children) {
       if (child.type === "collection") found.push(child.nsid);

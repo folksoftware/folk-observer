@@ -6,39 +6,20 @@ import type { Series } from "@/lib/apps/detail";
 import { formatAverage, formatCount, formatDelta } from "@/lib/apps/format";
 import { DEFAULT_RANGE } from "@/lib/apps/range";
 import { getRecentRecords } from "@/lib/apps/records";
-import {
-  rangeAverage,
-  ranked,
-  type Usage,
-  type UsageApp,
-} from "@/lib/apps/usage";
+import { rangeAverage, ranked, type Usage, type UsageApp } from "@/lib/apps/usage";
 import styles from "./app-dashboard.module.css";
 
-function Followers({
-  handle,
-  followers,
-}: {
-  handle: string | null;
-  followers: Series;
-}) {
+function Followers({ handle, followers }: { handle: string | null; followers: Series }) {
   const latest = followers.values.at(-1) as number;
   const before = followers.values.at(-1 - DEFAULT_RANGE);
   return (
     <section className={styles.chart}>
-      <SectionTitle>
-        followers of {handle ? `@${handle}` : "its account"}
-      </SectionTitle>
+      <SectionTitle>followers of {handle ? `@${handle}` : "its account"}</SectionTitle>
       <p className={styles.stats}>
         <strong>{formatCount(latest)}</strong>
-        {before !== undefined &&
-          ` · ${formatDelta(latest - before)} in ${DEFAULT_RANGE}d`}
+        {before !== undefined && ` · ${formatDelta(latest - before)} in ${DEFAULT_RANGE}d`}
       </p>
-      <TimeChart
-        days={followers.days}
-        values={followers.values}
-        label="followers"
-        zero={false}
-      />
+      <TimeChart days={followers.days} values={followers.values} label="followers" zero={false} />
     </section>
   );
 }
@@ -62,16 +43,11 @@ export async function AppDashboard({
         <section className={styles.chart}>
           <SectionTitle>daily active accounts</SectionTitle>
           <p className={styles.stats}>
-            <strong>{formatAverage(rangeAverage(app, DEFAULT_RANGE))}</strong> a
-            day over {DEFAULT_RANGE}d ·{" "}
-            <UsageChange app={app} range={DEFAULT_RANGE} /> · #{rank} of{" "}
+            <strong>{formatAverage(rangeAverage(app, DEFAULT_RANGE))}</strong> a day over{" "}
+            {DEFAULT_RANGE}d · <UsageChange app={app} range={DEFAULT_RANGE} /> · #{rank} of{" "}
             {usage.apps.length}
           </p>
-          <TimeChart
-            days={usage.days}
-            values={app.daily}
-            label="active accounts"
-          />
+          <TimeChart days={usage.days} values={app.daily} label="active accounts" />
         </section>
         {followers && <Followers handle={app.handle} followers={followers} />}
       </div>

@@ -27,27 +27,18 @@ export const loadIdentity = cache(async (actor: string): Promise<Identity> => {
   return resolveActor(parsed);
 });
 
-export const loadRepo = cache(
-  (pds: string, did: string): Promise<RepoDescription> =>
-    describeRepo(pds, did),
+export const loadRepo = cache((pds: string, did: string): Promise<RepoDescription> =>
+  describeRepo(pds, did),
 );
 
 export const loadRecords = cache(
-  (
-    pds: string,
-    did: string,
-    collection: string,
-    limit: number,
-  ): Promise<ListRecordsResult> => listRecords(pds, did, collection, { limit }),
+  (pds: string, did: string, collection: string, limit: number): Promise<ListRecordsResult> =>
+    listRecords(pds, did, collection, { limit }),
 );
 
 export const loadRecord = cache(
-  (
-    pds: string,
-    did: string,
-    collection: string,
-    rkey: string,
-  ): Promise<RepoRecord> => getRecord(pds, did, collection, rkey),
+  (pds: string, did: string, collection: string, rkey: string): Promise<RepoRecord> =>
+    getRecord(pds, did, collection, rkey),
 );
 
 /**
@@ -56,9 +47,7 @@ export const loadRecord = cache(
  * verifies both ways, otherwise the DID is the only stable name.
  */
 export function canonicalActor(identity: Identity): string {
-  return identity.handleVerified && identity.handle
-    ? identity.handle
-    : identity.did;
+  return identity.handleVerified && identity.handle ? identity.handle : identity.did;
 }
 
 /** What to print for a repo: the verified handle, else the DID. */

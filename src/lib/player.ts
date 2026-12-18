@@ -1,9 +1,4 @@
-import {
-  displayActor,
-  loadIdentity,
-  loadRecord,
-  loadRecords,
-} from "./atproto/cached";
+import { displayActor, loadIdentity, loadRecord, loadRecords } from "./atproto/cached";
 import { blobCid } from "./atproto/repo";
 import type { Identity } from "./atproto/resolve";
 import { avatarBlobUrl, buildDrawPlan, type Layer } from "./avatar";
@@ -45,10 +40,7 @@ function str(value: unknown): string | null {
 }
 
 /** A blob if the profile has one, else the trait stack - which defaults to a face. */
-function buildPortrait(
-  avatar: unknown,
-  owner: { pds: string; did: string },
-): PlayerPortrait {
+function buildPortrait(avatar: unknown, owner: { pds: string; did: string }): PlayerPortrait {
   const cid = blobCid(avatar);
   if (cid) {
     const url = avatarBlobUrl(avatar, owner);
@@ -66,12 +58,9 @@ function buildPortrait(
 }
 
 async function loadBadges(identity: Identity): Promise<PlayerBadge[]> {
-  const { records } = await loadRecords(
-    identity.pds,
-    identity.did,
-    BADGE_AWARD,
-    MAX_BADGES,
-  ).catch(() => ({ records: [] }));
+  const { records } = await loadRecords(identity.pds, identity.did, BADGE_AWARD, MAX_BADGES).catch(
+    () => ({ records: [] }),
+  );
 
   const badges = await Promise.all(
     records.map(async (record) => {
@@ -88,8 +77,7 @@ async function loadBadges(identity: Identity): Promise<PlayerBadge[]> {
   // Only what FOLK signed: an award is a record in the player's own repo, so an
   // unattested one is a claim, not an achievement.
   return badges.filter(
-    (badge): badge is PlayerBadge =>
-      badge !== null && badge.provenance === "folk",
+    (badge): badge is PlayerBadge => badge !== null && badge.provenance === "folk",
   );
 }
 
@@ -113,8 +101,7 @@ export async function listPlayers(): Promise<PlayerSummary[]> {
           return {
             actor: repo.handleVerified && repo.handle ? repo.handle : repo.did,
             handle: identity.handle,
-            name:
-              str(profile.value.displayName) ?? identity.handle ?? identity.did,
+            name: str(profile.value.displayName) ?? identity.handle ?? identity.did,
             portrait: buildPortrait(profile.value.avatar, {
               pds: identity.pds,
               did: identity.did,

@@ -10,11 +10,7 @@ export function PlayerCard({ player }: { player: Player }) {
   return (
     <section className={styles.player}>
       {player.portrait ? (
-        <AvatarPortrait
-          layers={player.portrait.layers}
-          size={PORTRAIT_SIZE}
-          shape="squircle"
-        />
+        <AvatarPortrait layers={player.portrait.layers} size={PORTRAIT_SIZE} shape="squircle" />
       ) : (
         <div className={styles.faceless} aria-hidden="true" />
       )}
@@ -22,9 +18,7 @@ export function PlayerCard({ player }: { player: Player }) {
       <h1 className={styles.name}>{player.name}</h1>
       {player.handle && <p className={styles.handle}>@{player.handle}</p>}
 
-      {!player.registered && (
-        <p className={styles.note}>Not a FOLK player yet.</p>
-      )}
+      {!player.registered && <p className={styles.note}>Not a FOLK player yet.</p>}
     </section>
   );
 }
@@ -51,9 +45,7 @@ export function PlayerBadges({ badges }: { badges: PlayerBadge[] }) {
           </div>
           <div className={styles.text}>
             <span className={styles.badgeName}>{badge.name ?? "badge"}</span>
-            {badge.description && (
-              <span className={styles.description}>{badge.description}</span>
-            )}
+            {badge.description && <span className={styles.description}>{badge.description}</span>}
           </div>
         </li>
       ))}

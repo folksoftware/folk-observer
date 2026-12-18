@@ -1,18 +1,12 @@
 import { cache } from "react";
-import {
-  describeRepo,
-  isFolkCollection,
-  listRecords,
-  listReposByCollection,
-} from "./atproto/repo";
+import { describeRepo, isFolkCollection, listRecords, listReposByCollection } from "./atproto/repo";
 import { type Identity, resolveActor } from "./atproto/resolve";
 
 export const LEXICON_AUTHORITY = "folk.lol";
 
 /** The repo that publishes the lexicons, the badge definitions, and the key that signs awards. */
-export const folkAuthority = cache(
-  (): Promise<Identity> =>
-    resolveActor({ type: "handle", handle: LEXICON_AUTHORITY }),
+export const folkAuthority = cache((): Promise<Identity> =>
+  resolveActor({ type: "handle", handle: LEXICON_AUTHORITY }),
 );
 
 /** NSIDs in use before their lexicon was published. Remove each one as it ships. */
@@ -73,14 +67,9 @@ export async function getFolkLexicons(): Promise<{
   };
 }
 
-export function summarize(
-  lexicons: Lexicon[],
-  repos: FolkRepo[],
-): FolkCollection[] {
+export function summarize(lexicons: Lexicon[], repos: FolkRepo[]): FolkCollection[] {
   return lexicons.map((lexicon) => {
-    const holding = repos.filter((repo) =>
-      repo.collections.includes(lexicon.nsid),
-    );
+    const holding = repos.filter((repo) => repo.collections.includes(lexicon.nsid));
     return {
       ...lexicon,
       holders: holding.length,
@@ -117,8 +106,6 @@ export async function getFolkRepos(lexicons: Lexicon[]): Promise<FolkRepo[]> {
   );
 
   return repos
-    .filter(
-      (repo): repo is FolkRepo => repo !== null && repo.collections.length > 0,
-    )
+    .filter((repo): repo is FolkRepo => repo !== null && repo.collections.length > 0)
     .toSorted((a, b) => b.collections.length - a.collections.length);
 }

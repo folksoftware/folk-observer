@@ -13,10 +13,6 @@ export function Pill({
   children: React.ReactNode;
 }) {
   return (
-    <span
-      className={tone === "ok" ? `${styles.pill} ${styles.ok}` : styles.pill}
-    >
-      {children}
-    </span>
+    <span className={tone === "ok" ? `${styles.pill} ${styles.ok}` : styles.pill}>{children}</span>
   );
 }

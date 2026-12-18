@@ -9,11 +9,7 @@ export const alt = "atproto repo on folk.observer";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
-export default async function Image({
-  params,
-}: {
-  params: Promise<{ actor: string }>;
-}) {
+export default async function Image({ params }: { params: Promise<{ actor: string }> }) {
   const raw = decodeParam((await params).actor);
 
   try {

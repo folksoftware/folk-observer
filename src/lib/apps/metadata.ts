@@ -3,24 +3,13 @@ import { canonicalActor, loadIdentity } from "@/lib/atproto/cached";
 import { repoHref } from "@/lib/links";
 import { APPS_DESCRIPTION, APPS_TITLE, truncate } from "@/lib/seo";
 import { getAppDetail } from "./detail";
-import {
-  type AppTab,
-  appHref,
-  appsHref,
-  DEFAULT_RANGE,
-  type Range,
-  rangeLabel,
-} from "./range";
+import { type AppTab, appHref, appsHref, DEFAULT_RANGE, type Range, rangeLabel } from "./range";
 import type { UsageApp } from "./usage";
 
 /** The /apps card. Pages that set `openGraph` drop inherited images, so they name it. */
 export const APPS_OG_IMAGE = "/apps/opengraph-image";
 
-const pageMetadata = (
-  title: string,
-  description: string,
-  url: string,
-): Metadata => ({
+const pageMetadata = (title: string, description: string, url: string): Metadata => ({
   title,
   description,
   alternates: { canonical: url },
@@ -46,10 +35,7 @@ export function rankingMetadata(range: Range, page: number): Metadata {
 }
 
 /** Metadata of an app page. The repo tab mirrors /at/<handle>, which stays the page to index. */
-export async function appMetadata(
-  app: UsageApp,
-  tab: AppTab,
-): Promise<Metadata> {
+export async function appMetadata(app: UsageApp, tab: AppTab): Promise<Metadata> {
   const { tagline } = await getAppDetail(app.uri);
   const title = `${app.name}${tab === "repo" ? " repo" : ""} - ${APPS_TITLE}`;
   const description = truncate(

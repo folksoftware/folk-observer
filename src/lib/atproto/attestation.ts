@@ -73,9 +73,7 @@ async function attestationPayload(
 export function isInlineSignature(value: unknown): value is InlineSignature {
   if (!value || typeof value !== "object") return false;
   const entry = value as InlineSignature;
-  return (
-    typeof entry.key === "string" && typeof entry.signature?.$bytes === "string"
-  );
+  return typeof entry.key === "string" && typeof entry.signature?.$bytes === "string";
 }
 
 /** False rather than throwing, so a caller can just drop what will not verify. */

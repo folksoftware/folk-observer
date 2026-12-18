@@ -3,12 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { AppPage } from "@/components/app-page";
 import { AppsRanking } from "@/components/apps-ranking";
 import { appMetadata, rankingMetadata } from "@/lib/apps/metadata";
-import {
-  appHref,
-  appsSlugs,
-  parseAppSlug,
-  parseAppsSlug,
-} from "@/lib/apps/range";
+import { appHref, appsSlugs, parseAppSlug, parseAppsSlug } from "@/lib/apps/range";
 import { getUsage, pageCount } from "@/lib/apps/usage";
 
 // /apps/page/N, /apps/7d, /apps/7d/page/N, ... (the first page is `/`): built
@@ -41,9 +36,7 @@ export async function generateMetadata({
     : rankingMetadata(parsed.range, parsed.page);
 }
 
-export default async function AppsPage({
-  params,
-}: PageProps<"/apps/[[...slug]]">) {
+export default async function AppsPage({ params }: PageProps<"/apps/[[...slug]]">) {
   const parsed = await parse(params);
   if (!parsed) notFound();
   if (parsed.kind === "app") return <AppPage {...parsed} />;

@@ -22,18 +22,13 @@ export function collectionHref(actor: string, collection: string): string {
   return `${repoHref(actor)}/${encodeURIComponent(collection)}`;
 }
 
-export function recordHref(
-  actor: string,
-  collection: string,
-  rkey: string,
-): string {
+export function recordHref(actor: string, collection: string, rkey: string): string {
   return `${collectionHref(actor, collection)}/${encodeURIComponent(rkey)}`;
 }
 
 export function hrefForAtUri(uri: AtUri): string {
   const actor = actorId(uri.actor);
-  if (uri.collection && uri.rkey)
-    return recordHref(actor, uri.collection, uri.rkey);
+  if (uri.collection && uri.rkey) return recordHref(actor, uri.collection, uri.rkey);
   if (uri.collection) return collectionHref(actor, uri.collection);
   return repoHref(actor);
 }

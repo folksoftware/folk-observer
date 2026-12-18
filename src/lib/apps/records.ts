@@ -37,13 +37,9 @@ export const getRecentRecords = unstable_cache(
     const recent = (await fetchRecords(collections))
       .toSorted((a, b) => b.time_us - a.time_us)
       .slice(0, SHOWN);
-    const profiles = await fetchProfiles([
-      ...new Set(recent.map((r) => r.did)),
-    ]);
+    const profiles = await fetchProfiles([...new Set(recent.map((r) => r.did))]);
     const handles = new Map(
-      profiles
-        .filter((p) => p.handle !== "handle.invalid")
-        .map((p) => [p.did, p.handle]),
+      profiles.filter((p) => p.handle !== "handle.invalid").map((p) => [p.did, p.handle]),
     );
     return recent.map((r) => ({
       did: r.did,

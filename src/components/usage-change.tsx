@@ -11,9 +11,7 @@ export function UsageChange({ app, range }: { app: UsageApp; range: Range }) {
     return <span className={styles.faint}>{label}</span>;
   }
   return (
-    <span
-      className={value > 0 ? styles.up : value < 0 ? styles.down : styles.faint}
-    >
+    <span className={value > 0 ? styles.up : value < 0 ? styles.down : styles.faint}>
       {formatChange(value)}
     </span>
   );

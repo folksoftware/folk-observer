@@ -13,7 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  return (
-    <AppsRanking usage={await getUsage()} range={DEFAULT_RANGE} page={1} />
-  );
+  return <AppsRanking usage={await getUsage()} range={DEFAULT_RANGE} page={1} />;
 }

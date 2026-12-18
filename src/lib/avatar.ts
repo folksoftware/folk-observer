@@ -7,14 +7,7 @@ export type Layer =
   | { kind: "image"; url: string; slot: string; key: string };
 
 /** Image slots, in the order they stack over the background. */
-type ImageSlot =
-  | "skin"
-  | "eyes"
-  | "hair"
-  | "lips"
-  | "shirt"
-  | "outerwear"
-  | "extra";
+type ImageSlot = "skin" | "eyes" | "hair" | "lips" | "shirt" | "outerwear" | "extra";
 
 const BACKGROUND_COLORS: Record<string, string> = {
   "grass-green": "#a1e770",
@@ -32,10 +25,7 @@ const BACKGROUND_COLORS: Record<string, string> = {
 };
 
 const keys = (prefix: string, count: number): string[] =>
-  Array.from(
-    { length: count },
-    (_, i) => `${prefix}_${String(i + 1).padStart(2, "0")}`,
-  );
+  Array.from({ length: count }, (_, i) => `${prefix}_${String(i + 1).padStart(2, "0")}`);
 
 /** One entry per asset the game serves under `/avatar/<slot>`. */
 const TRAITS: Record<ImageSlot, string[]> = {
@@ -62,24 +52,14 @@ export const DEFAULT_AVATAR: Record<string, string> = {
 /** Drawn between the skin and everything above it. */
 const BASE_BODY = `${ART_BASE}/avatar.webp`;
 
-const ABOVE: ImageSlot[] = [
-  "eyes",
-  "hair",
-  "lips",
-  "shirt",
-  "outerwear",
-  "extra",
-];
+const ABOVE: ImageSlot[] = ["eyes", "hair", "lips", "shirt", "outerwear", "extra"];
 
 /**
  * Newer profiles store the avatar as a single pre-composited blob instead of a
  * map of trait keys. Both shapes are live in the wild, so the shape of `avatar`
  * - not the record's age - decides which renderer applies.
  */
-export function avatarBlobUrl(
-  avatar: unknown,
-  owner: { pds: string; did: string },
-): string | null {
+export function avatarBlobUrl(avatar: unknown, owner: { pds: string; did: string }): string | null {
   const cid = blobCid(avatar);
   return cid ? blobUrl(owner.pds, owner.did, cid) : null;
 }

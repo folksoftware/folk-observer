@@ -28,22 +28,12 @@ export function Sparkline({
   const last = values.length - 1;
   const x = (i: number) => (i * WIDTH) / last;
   const y = (v: number) => HEIGHT - PAD - (v / scale) * (HEIGHT - 2 * PAD);
-  const line = values
-    .map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`)
-    .join(" ");
+  const line = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const base = HEIGHT - PAD;
 
   return (
-    <svg
-      className={className}
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      preserveAspectRatio="none"
-    >
-      <title>
-        {peak > 0
-          ? `peak ${formatCount(peak)} on ${isoDay(peakDay)}`
-          : "no activity"}
-      </title>
+    <svg className={className} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none">
+      <title>{peak > 0 ? `peak ${formatCount(peak)} on ${isoDay(peakDay)}` : "no activity"}</title>
       <polygon
         points={`${x(0)},${base} ${line} ${x(last)},${base}`}
         fill="currentColor"

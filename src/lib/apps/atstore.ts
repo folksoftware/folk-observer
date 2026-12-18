@@ -53,8 +53,7 @@ type Detail = {
   createdAt?: string;
 };
 
-const xrpc = <T>(method: string, params: Params) =>
-  getJson<T>(`${XRPC}${method}`, params);
+const xrpc = <T>(method: string, params: Params) => getJson<T>(`${XRPC}${method}`, params);
 
 // Apps and games only: `protocol/*` listings are SDKs and servers without a login.
 export async function fetchListings(): Promise<Listing[]> {
@@ -62,10 +61,11 @@ export async function fetchListings(): Promise<Listing[]> {
   let cursor: string | undefined;
   do {
     // oxlint-disable-next-line no-await-in-loop -- pages follow each other
-    const page = await xrpc<SearchPage>(
-      "fyi.atstore.directory.searchListings",
-      { limit: "100", sort: "alphabetical", cursor },
-    );
+    const page = await xrpc<SearchPage>("fyi.atstore.directory.searchListings", {
+      limit: "100",
+      sort: "alphabetical",
+      cursor,
+    });
     found.push(...page.listings);
     cursor = page.listings.length > 0 ? page.cursor : undefined;
   } while (cursor);

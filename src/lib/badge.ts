@@ -46,10 +46,7 @@ function str(value: unknown): string | null {
  * its own. What counts is an attestation over it by FOLK's `#attestations` key,
  * bound to the repo it sits in.
  */
-async function attestedByFolk(
-  award: RecordValue,
-  repository: string,
-): Promise<boolean> {
+async function attestedByFolk(award: RecordValue, repository: string): Promise<boolean> {
   const authority = await folkAuthority().catch(() => null);
   if (!authority) return false;
 
@@ -138,17 +135,10 @@ export async function loadBadge(
 
   try {
     const issuer = await loadIdentity(actorId(parsed.actor));
-    const record = await loadRecord(
-      issuer.pds,
-      issuer.did,
-      parsed.collection,
-      parsed.rkey,
-    );
+    const record = await loadRecord(issuer.pds, issuer.did, parsed.collection, parsed.rkey);
     let provenance: BadgeProvenance = "external";
     if (await isFolkRepo(issuer.did)) {
-      provenance = (await attestedByFolk(value, self.did))
-        ? "folk"
-        : "unsigned";
+      provenance = (await attestedByFolk(value, self.did)) ? "folk" : "unsigned";
     }
 
     return buildBadge(

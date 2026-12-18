@@ -30,13 +30,7 @@ function Option({ href, label, current, icon }: SegmentedLink) {
 }
 
 /** A pill of links, the current one tinted green. Each option is its own URL. */
-export function SegmentedNav({
-  label,
-  links,
-}: {
-  label: string;
-  links: SegmentedLink[];
-}) {
+export function SegmentedNav({ label, links }: { label: string; links: SegmentedLink[] }) {
   return (
     <nav className={styles.switch} aria-label={label}>
       {links.map((link) => (

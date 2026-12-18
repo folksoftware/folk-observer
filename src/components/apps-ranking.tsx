@@ -8,20 +8,8 @@ import { TextLink } from "@/components/ui/text-link";
 import { UsageChange } from "@/components/usage-change";
 import { isoDay } from "@/lib/apps/days";
 import { formatAverage } from "@/lib/apps/format";
-import {
-  appHref,
-  appsHref,
-  RANGES,
-  type Range,
-  rangeLabel,
-} from "@/lib/apps/range";
-import {
-  APPS_PAGE_SIZE,
-  pageCount,
-  rangeAverage,
-  ranked,
-  type Usage,
-} from "@/lib/apps/usage";
+import { appHref, appsHref, RANGES, type Range, rangeLabel } from "@/lib/apps/range";
+import { APPS_PAGE_SIZE, pageCount, rangeAverage, ranked, type Usage } from "@/lib/apps/usage";
 import { APPS_TITLE } from "@/lib/seo";
 import styles from "./apps-ranking.module.css";
 
@@ -35,17 +23,14 @@ function Info({ range }: { range: Range }) {
       <ul>
         <li>active = wrote records under its namespace that day.</li>
         <li>
-          daily = {rangeLabel(range)} avg. % = vs the {rangeLabel(range)}{" "}
-          before.
+          daily = {rangeLabel(range)} avg. % = vs the {rangeLabel(range)} before.
         </li>
         <li>
-          not counted: bluesky clients,{" "}
-          <span className={styles.nowrap}>read-only</span> apps.
+          not counted: bluesky clients, <span className={styles.nowrap}>read-only</span> apps.
         </li>
         <li>
           data: <TextLink href="https://atstore.fyi">at-store</TextLink>,{" "}
-          <TextLink href="https://ufos.microcosm.blue">ufos</TextLink>, utc
-          days.
+          <TextLink href="https://ufos.microcosm.blue">ufos</TextLink>, utc days.
         </li>
       </ul>
     </div>
@@ -53,15 +38,7 @@ function Info({ range }: { range: Range }) {
 }
 
 /** One page of the /apps ranking for one time range. */
-export function AppsRanking({
-  usage,
-  range,
-  page,
-}: {
-  usage: Usage;
-  range: Range;
-  page: number;
-}) {
+export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range; page: number }) {
   const offset = (page - 1) * APPS_PAGE_SIZE;
   const apps = ranked(usage, range).slice(offset, offset + APPS_PAGE_SIZE);
   const times = usage.days.slice(-range);
@@ -74,13 +51,8 @@ export function AppsRanking({
         homeHref="/"
         lede={
           <>
-            Daily active accounts of every Atmosphere app, from the records it
-            writes.{" "}
-            <button
-              type="button"
-              className={styles.how}
-              popoverTarget={INFO_ID}
-            >
+            Daily active accounts of every Atmosphere app, from the records it writes.{" "}
+            <button type="button" className={styles.how} popoverTarget={INFO_ID}>
               how it's counted
             </button>
           </>
@@ -114,10 +86,7 @@ export function AppsRanking({
           >
             {rangeLabel(range)} %
           </span>
-          <span
-            className={styles.trend}
-            title={`daily active accounts, last ${range} days`}
-          >
+          <span className={styles.trend} title={`daily active accounts, last ${range} days`}>
             {rangeLabel(range)} trend
           </span>
         </div>
@@ -130,9 +99,7 @@ export function AppsRanking({
                   <span className={styles.name}>{app.name}</span>
                 </span>
                 <span className={styles.ns}>{app.namespaces.join(" · ")}</span>
-                <span className={styles.value}>
-                  {formatAverage(rangeAverage(app, range))}
-                </span>
+                <span className={styles.value}>{formatAverage(rangeAverage(app, range))}</span>
                 <span className={styles.change}>
                   <UsageChange app={app} range={range} />
                 </span>

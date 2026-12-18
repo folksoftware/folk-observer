@@ -24,12 +24,7 @@ export function Footer() {
         quality={45}
       />
       <footer className={styles.footer}>
-        <TextLink
-          className={styles.link}
-          href="https://folk.lol"
-          target="_blank"
-          rel="noopener"
-        >
+        <TextLink className={styles.link} href="https://folk.lol" target="_blank" rel="noopener">
           GAME
         </TextLink>
         <TextLink className={styles.link} href={folkHref("nerd")}>

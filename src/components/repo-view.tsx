@@ -35,9 +35,7 @@ export function RepoView({
           ))}
         </List>
       ) : (
-        <EmptyState>
-          Nothing from the FOLK lexicons in this repo yet.
-        </EmptyState>
+        <EmptyState>Nothing from the FOLK lexicons in this repo yet.</EmptyState>
       )}
 
       <SectionTitle count={other.length}>everything else</SectionTitle>

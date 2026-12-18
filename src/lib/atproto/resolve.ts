@@ -107,14 +107,11 @@ async function resolveHandleByHttps(handle: string): Promise<string | null> {
 /** Returns the DID a handle *claims*. Unverified until the DID doc points back. */
 async function resolveHandle(handle: string): Promise<string | null> {
   if (!isResolvableHandle(handle)) return null;
-  return (
-    (await resolveHandleByDns(handle)) ?? (await resolveHandleByHttps(handle))
-  );
+  return (await resolveHandleByDns(handle)) ?? (await resolveHandleByHttps(handle));
 }
 
 async function resolveDidDocument(did: string): Promise<DidDocument> {
-  if (!isDid(did))
-    throw new AtprotoError(`Not a valid DID: ${did}`, "invalid-actor");
+  if (!isDid(did)) throw new AtprotoError(`Not a valid DID: ${did}`, "invalid-actor");
 
   let url: string;
   if (did.startsWith("did:plc:")) {
@@ -123,10 +120,7 @@ async function resolveDidDocument(did: string): Promise<DidDocument> {
     const host = did.slice("did:web:".length);
     // atproto restricts did:web to bare hostnames; a colon means a path or port.
     if (host.includes(":") || !isResolvableHandle(decodeURIComponent(host))) {
-      throw new AtprotoError(
-        `Unsupported did:web identifier: ${did}`,
-        "invalid-actor",
-      );
+      throw new AtprotoError(`Unsupported did:web identifier: ${did}`, "invalid-actor");
     }
     url = `https://${decodeURIComponent(host)}/.well-known/did.json`;
   } else {
@@ -140,33 +134,22 @@ async function resolveDidDocument(did: string): Promise<DidDocument> {
       next: { revalidate: IDENTITY_REVALIDATE },
     });
   } catch {
-    throw new AtprotoError(
-      `Could not reach the DID directory for ${did}`,
-      "network",
-    );
+    throw new AtprotoError(`Could not reach the DID directory for ${did}`, "network");
   }
   if (!response.ok) {
-    throw new AtprotoError(
-      `No DID document for ${did} (HTTP ${response.status})`,
-      "did-not-found",
-    );
+    throw new AtprotoError(`No DID document for ${did} (HTTP ${response.status})`, "did-not-found");
   }
 
   const doc = (await response.json()) as DidDocument;
   if (doc.id !== did) {
-    throw new AtprotoError(
-      `DID document for ${did} claims to be ${doc.id}`,
-      "did-mismatch",
-    );
+    throw new AtprotoError(`DID document for ${did} claims to be ${doc.id}`, "did-mismatch");
   }
   return doc;
 }
 
 function getPds(doc: DidDocument): string | null {
   const service = (doc.service ?? []).find((entry) => {
-    const id = entry.id.startsWith("#")
-      ? entry.id
-      : `#${entry.id.split("#")[1] ?? ""}`;
+    const id = entry.id.startsWith("#") ? entry.id : `#${entry.id.split("#")[1] ?? ""}`;
     return id === "#atproto_pds" && entry.type === "AtprotoPersonalDataServer";
   });
   if (!service || typeof service.serviceEndpoint !== "string") return null;
@@ -178,8 +161,7 @@ function getPds(doc: DidDocument): string | null {
     return null;
   }
   const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && isLocal))
-    return null;
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && isLocal)) return null;
   return url.origin;
 }
 
@@ -193,13 +175,8 @@ function getDeclaredHandle(doc: DidDocument): string | null {
 }
 
 /** The Multikey published under a DID-relative fragment, e.g. `#attestations`. */
-export function getVerificationKey(
-  doc: DidDocument,
-  fragment: string,
-): string | null {
-  const method = (doc.verificationMethod ?? []).find((entry) =>
-    entry.id.endsWith(fragment),
-  );
+export function getVerificationKey(doc: DidDocument, fragment: string): string | null {
+  const method = (doc.verificationMethod ?? []).find((entry) => entry.id.endsWith(fragment));
   return method?.publicKeyMultibase ?? null;
 }
 
@@ -213,10 +190,7 @@ export async function resolveActor(actor: Actor): Promise<Identity> {
     handleClaim = actor.handle;
     const resolved = await resolveHandle(actor.handle);
     if (!resolved) {
-      throw new AtprotoError(
-        `Could not resolve handle ${actor.handle}`,
-        "handle-not-found",
-      );
+      throw new AtprotoError(`Could not resolve handle ${actor.handle}`, "handle-not-found");
     }
     did = resolved;
   }
@@ -233,10 +207,7 @@ export async function resolveActor(actor: Actor): Promise<Identity> {
 
   const pds = getPds(didDoc);
   if (!pds) {
-    throw new AtprotoError(
-      `${did} has no atproto PDS in its DID document`,
-      "no-pds",
-    );
+    throw new AtprotoError(`${did} has no atproto PDS in its DID document`, "no-pds");
   }
 
   return {

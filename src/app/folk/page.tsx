@@ -17,13 +17,7 @@ import { getFolkLexicons, getFolkRepos, summarize } from "@/lib/folk";
 import { hrefForAtUri, playerHref, repoHref } from "@/lib/links";
 import { folkHref, parseMode } from "@/lib/mode";
 import { listPlayers } from "@/lib/player";
-import {
-  SITE_DESCRIPTION,
-  SITE_LEDE,
-  SITE_LEDE_ARTIST,
-  SITE_NAME,
-  SITE_TAGLINE,
-} from "@/lib/seo";
+import { SITE_DESCRIPTION, SITE_LEDE, SITE_LEDE_ARTIST, SITE_NAME, SITE_TAGLINE } from "@/lib/seo";
 
 const PATH = folkHref("nerd");
 
@@ -106,9 +100,7 @@ export default async function Folk({ searchParams }: PageProps<"/folk">) {
           submitLabel="look up"
           destination="player"
         />
-        {invalid && (
-          <ErrorMessage>Could not read that as a name: {invalid}</ErrorMessage>
-        )}
+        {invalid && <ErrorMessage>Could not read that as a name: {invalid}</ErrorMessage>}
 
         <SectionTitle>folk players</SectionTitle>
         <Suspense fallback={<EmptyState>Looking for players...</EmptyState>}>
@@ -127,9 +119,7 @@ export default async function Folk({ searchParams }: PageProps<"/folk">) {
       <SiteHeader lede={SITE_LEDE}>{actions}</SiteHeader>
 
       <SearchForm action={observe} />
-      {invalid && (
-        <ErrorMessage>Not a handle, DID, or at:// URI: {invalid}</ErrorMessage>
-      )}
+      {invalid && <ErrorMessage>Not a handle, DID, or at:// URI: {invalid}</ErrorMessage>}
 
       <SectionTitle count={collections.length}>folk lexicons</SectionTitle>
       <List>
@@ -142,11 +132,7 @@ export default async function Folk({ searchParams }: PageProps<"/folk">) {
               </RowNote>
               <Pill>{breakable ? "safe to break" : "frozen"}</Pill>
               <Pill tone={published ? "ok" : "neutral"}>
-                {published
-                  ? "published"
-                  : breakable
-                    ? "no schema"
-                    : "unspecified"}
+                {published ? "published" : breakable ? "no schema" : "unspecified"}
               </Pill>
             </RowMeta>
           </Row>

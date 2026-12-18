@@ -7,8 +7,7 @@ import { Button } from "@/components/ui/button";
 import { playerHref, repoHref } from "@/lib/links";
 import styles from "./search-form.module.css";
 
-const TYPEAHEAD_URL =
-  "https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead";
+const TYPEAHEAD_URL = "https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead";
 
 const MIN_QUERY = 3;
 const MAX_SUGGESTIONS = 5;
@@ -72,11 +71,7 @@ export function SearchForm({
         );
         if (!res.ok) return;
         const data = await res.json();
-        setActors(
-          Array.isArray(data?.actors)
-            ? data.actors.slice(0, MAX_SUGGESTIONS)
-            : [],
-        );
+        setActors(Array.isArray(data?.actors) ? data.actors.slice(0, MAX_SUGGESTIONS) : []);
       } catch {
         // A failed lookup just leaves the plain free-text field - nothing to report.
       }
@@ -150,9 +145,7 @@ export function SearchForm({
                 )}
                 <span className={styles.handle}>{actor.handle}</span>
                 {actor.displayName && (
-                  <span className={styles.displayName}>
-                    {actor.displayName}
-                  </span>
+                  <span className={styles.displayName}>{actor.displayName}</span>
                 )}
               </Link>
             </li>

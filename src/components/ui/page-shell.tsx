@@ -11,9 +11,5 @@ export function PageShell({
   wide?: boolean;
   children: React.ReactNode;
 }) {
-  return (
-    <main className={wide ? `${styles.page} ${styles.wide}` : styles.page}>
-      {children}
-    </main>
-  );
+  return <main className={wide ? `${styles.page} ${styles.wide}` : styles.page}>{children}</main>;
 }
