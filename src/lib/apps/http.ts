@@ -1,13 +1,27 @@
 const HEADERS = {
-  "user-agent": "folk.observer (+https://folk.observer/apps)",
+  "user-agent": "folk.observer (+https://folk.observer)",
   accept: "application/json",
 };
 const ATTEMPTS = 3;
 
+/** Query parameters: undefined ones are left out, arrays repeat the key. */
+export type Params = Record<string, string | string[] | undefined>;
+
+const query = (params: Params) =>
+  new URLSearchParams(
+    Object.entries(params).flatMap(([key, value]) =>
+      value === undefined ? [] : [value].flat().map((v) => [key, v]),
+    ),
+  );
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Retries network errors, 429 and 5xx with backoff; anything else fails the run.
-export async function getJson<T>(url: string): Promise<T> {
+export async function getJson<T>(
+  base: string,
+  params: Params = {},
+): Promise<T> {
+  const url = `${base}?${query(params)}`;
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(url, {
       headers: HEADERS,

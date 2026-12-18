@@ -17,14 +17,14 @@ async function fetchFollowTimes(did: string, since: number) {
   const times: number[] = [];
   let cursor: string | undefined;
   do {
-    const params = new URLSearchParams({
-      subject: did,
-      source: "app.bsky.graph.follow:subject",
-      limit: "100",
-      ...(cursor ? { cursor } : {}),
-    });
     const page = await getJson<Backlinks>(
-      `${CONSTELLATION}blue.microcosm.links.getBacklinks?${params}`,
+      `${CONSTELLATION}blue.microcosm.links.getBacklinks`,
+      {
+        subject: did,
+        source: "app.bsky.graph.follow:subject",
+        limit: "100",
+        cursor,
+      },
     );
     const recent = page.records
       .map((r) => (tidToDate(r.rkey)?.getTime() ?? 0) / 1000)

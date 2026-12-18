@@ -30,6 +30,10 @@ export class AtprotoError extends Error {
   }
 }
 
+/** What a page shows when a read fails: protocol errors explain themselves. */
+export const failureMessage = (error: unknown) =>
+  error instanceof AtprotoError ? error.message : "Unexpected failure";
+
 export type Identity = {
   did: string;
   handle: string | null;

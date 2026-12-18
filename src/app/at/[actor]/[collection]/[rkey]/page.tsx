@@ -18,7 +18,7 @@ import {
   loadRecord,
 } from "@/lib/atproto/cached";
 import { blobCid, isFolkCollection } from "@/lib/atproto/repo";
-import { AtprotoError } from "@/lib/atproto/resolve";
+import { failureMessage } from "@/lib/atproto/resolve";
 import {
   formatAtUri,
   isNsid,
@@ -309,12 +309,10 @@ export default async function RecordPage({
       </PageShell>
     );
   } catch (error) {
-    const message =
-      error instanceof AtprotoError ? error.message : "Unexpected failure";
     return (
       <PageShell>
         <Breadcrumbs actor={raw} collection={collection} rkey={rkey} />
-        <ErrorMessage>{message}</ErrorMessage>
+        <ErrorMessage>{failureMessage(error)}</ErrorMessage>
       </PageShell>
     );
   }

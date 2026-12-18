@@ -13,7 +13,7 @@ import {
   loadRecords,
 } from "@/lib/atproto/cached";
 import { isFolkCollection } from "@/lib/atproto/repo";
-import { AtprotoError } from "@/lib/atproto/resolve";
+import { failureMessage } from "@/lib/atproto/resolve";
 import { isNsid, normalizeActor, tidToDate } from "@/lib/atproto/uri";
 import { breadcrumbList } from "@/lib/jsonld";
 import { collectionHref, decodeParam, recordHref, repoHref } from "@/lib/links";
@@ -149,12 +149,10 @@ export default async function CollectionPage({
       </PageShell>
     );
   } catch (error) {
-    const message =
-      error instanceof AtprotoError ? error.message : "Unexpected failure";
     return (
       <PageShell>
         <Breadcrumbs actor={raw} collection={collection} />
-        <ErrorMessage>{message}</ErrorMessage>
+        <ErrorMessage>{failureMessage(error)}</ErrorMessage>
       </PageShell>
     );
   }

@@ -5,8 +5,9 @@ import { Sparkline } from "@/components/sparkline";
 import { PageShell } from "@/components/ui/page-shell";
 import { SegmentedNav } from "@/components/ui/segmented-nav";
 import { TextLink } from "@/components/ui/text-link";
-import { formatAverage, UsageChange } from "@/components/usage-change";
+import { UsageChange } from "@/components/usage-change";
 import { isoDay } from "@/lib/apps/days";
+import { formatAverage } from "@/lib/apps/format";
 import {
   appHref,
   appsHref,
@@ -122,7 +123,7 @@ export function AppsRanking({
         </div>
         <ol className={styles.rows} start={offset + 1}>
           {apps.map((app, i) => (
-            <li key={app.namespaces.join()}>
+            <li key={app.uri}>
               <Link className={styles.grid} href={appHref(app)}>
                 <span className={styles.app}>
                   <AppIcon url={app.icon} size={20} rank={offset + i + 1} />

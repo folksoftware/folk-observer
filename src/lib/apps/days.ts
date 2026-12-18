@@ -1,7 +1,9 @@
+import { LONGEST_RANGE } from "./range";
+
 export const DAY = 86_400;
 
-// The longest range on the page (90 days) plus the 90 days its change compares against.
-export const WINDOW_DAYS = 180;
+// The longest range plus the range before it, which its change compares against.
+export const WINDOW_DAYS = 2 * LONGEST_RANGE;
 
 // UFOs rolls up with a lag: a day counts as complete this long after it ends.
 const DAY_LAG = 3 * 3600;

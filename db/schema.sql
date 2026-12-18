@@ -1,4 +1,5 @@
 -- Idempotent. Apply with: psql "$SUPABASE_CONNECTION_STRING" -f db/schema.sql
+-- A column added to an existing table also needs `add column if not exists`.
 -- Tables live outside `public`, so the Supabase Data API never exposes them.
 create schema if not exists observer;
 revoke all on schema observer from public, anon, authenticated;
@@ -20,22 +21,20 @@ create table if not exists observer.app (
   type text not null check (type in ('app', 'game')),
   url text,
   handle text,
-  namespaces text[] not null
-);
--- Added after the first deploy.
-alter table observer.app
+  namespaces text[] not null,
   -- at-store's `iconUrl` as given; readers pick the size.
-  add column if not exists icon text,
+  icon text,
   -- DID of `handle`, the app's own account.
-  add column if not exists did text,
-  add column if not exists tagline text,
+  did text,
+  tagline text,
   -- at-store's ecosystem name, then its genre tags.
-  add column if not exists category text,
-  add column if not exists tags text[] not null default '{}',
-  add column if not exists rating real,
-  add column if not exists reviews integer not null default 0,
-  add column if not exists links text[] not null default '{}',
-  add column if not exists listed_at timestamptz;
+  category text,
+  tags text[] not null default '{}',
+  rating real,
+  reviews integer not null default 0,
+  links text[] not null default '{}',
+  listed_at timestamptz
+);
 
 -- Bluesky followers of an app's own account at the end of a UTC day. Each run
 -- stores the AppView count; an account's first run also reconstructs the days

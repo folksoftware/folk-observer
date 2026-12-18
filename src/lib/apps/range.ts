@@ -3,6 +3,7 @@
 export const RANGES = [7, 30, 90] as const;
 export type Range = (typeof RANGES)[number];
 export const DEFAULT_RANGE: Range = 30;
+export const LONGEST_RANGE = Math.max(...RANGES) as Range;
 export const rangeLabel = (range: Range) => `${range}d`;
 
 export type AppsPage = { range: Range; page: number };

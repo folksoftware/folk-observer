@@ -13,7 +13,7 @@ import {
   loadRepo,
 } from "@/lib/atproto/cached";
 import { partitionCollections } from "@/lib/atproto/repo";
-import { AtprotoError } from "@/lib/atproto/resolve";
+import { failureMessage } from "@/lib/atproto/resolve";
 import { normalizeActor } from "@/lib/atproto/uri";
 import { breadcrumbList } from "@/lib/jsonld";
 import { decodeParam, playerHref, repoHref } from "@/lib/links";
@@ -62,6 +62,19 @@ export default async function RepoPage({ params }: PageProps<"/at/[actor]">) {
   const actor = normalizeActor(raw);
   if (!actor) notFound();
 
+  const breadcrumbs = (
+    <Breadcrumbs
+      actor={raw}
+      actions={
+        <ModeSwitch
+          mode="nerd"
+          nerdHref={repoHref(raw)}
+          artistHref={playerHref(raw)}
+        />
+      }
+    />
+  );
+
   try {
     const identity = await loadIdentity(raw);
     const repo = await loadRepo(identity.pds, identity.did);
@@ -92,16 +105,7 @@ export default async function RepoPage({ params }: PageProps<"/at/[actor]">) {
             ],
           }}
         />
-        <Breadcrumbs
-          actor={raw}
-          actions={
-            <ModeSwitch
-              mode="nerd"
-              nerdHref={repoHref(raw)}
-              artistHref={playerHref(raw)}
-            />
-          }
-        />
+        {breadcrumbs}
         <RepoView
           actor={raw}
           identity={identity}
@@ -110,21 +114,10 @@ export default async function RepoPage({ params }: PageProps<"/at/[actor]">) {
       </PageShell>
     );
   } catch (error) {
-    const message =
-      error instanceof AtprotoError ? error.message : "Unexpected failure";
     return (
       <PageShell>
-        <Breadcrumbs
-          actor={raw}
-          actions={
-            <ModeSwitch
-              mode="nerd"
-              nerdHref={repoHref(raw)}
-              artistHref={playerHref(raw)}
-            />
-          }
-        />
-        <ErrorMessage>{message}</ErrorMessage>
+        {breadcrumbs}
+        <ErrorMessage>{failureMessage(error)}</ErrorMessage>
       </PageShell>
     );
   }

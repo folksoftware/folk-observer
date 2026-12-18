@@ -1,10 +1,10 @@
 import { isoDay } from "@/lib/apps/days";
+import { formatCount } from "@/lib/apps/format";
 
 const WIDTH = 200;
 const HEIGHT = 28;
 // Vertical room for the stroke; none sideways, so the line meets the column edges.
 const PAD = 2;
-const count = new Intl.NumberFormat("en-US");
 
 /**
  * Values on the series' own linear scale, zero to peak, drawn in
@@ -41,7 +41,7 @@ export function Sparkline({
     >
       <title>
         {peak > 0
-          ? `peak ${count.format(peak)} on ${isoDay(peakDay)}`
+          ? `peak ${formatCount(peak)} on ${isoDay(peakDay)}`
           : "no activity"}
       </title>
       <polygon

@@ -3,18 +3,19 @@
 import { useEffect, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
+import { isoDay } from "@/lib/apps/days";
+import { formatCount } from "@/lib/apps/format";
 import styles from "./time-chart.module.css";
 
 const HEIGHT = 200;
-const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+// Axis ticks of small scales fall between whole numbers.
 const tenths = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const format = (value: number) =>
-  (Math.abs(value) < 10 ? tenths : whole).format(value);
+  Math.abs(value) < 10 ? tenths.format(value) : formatCount(value);
 
 // Days are UTC; uPlot would otherwise split and label them in local time.
 const utc = (ts: number) => uPlot.tzDate(new Date(ts * 1e3), "Etc/UTC");
 const tickDate = uPlot.fmtDate("{MMM} {D}");
-const isoDay = (ts: number) => new Date(ts * 1e3).toISOString().slice(0, 10);
 
 type Theme = {
   text: string;

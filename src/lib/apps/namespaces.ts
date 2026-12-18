@@ -23,6 +23,9 @@ const SHARED_HOSTS = new Set([
   "bsky.social",
 ]);
 
+const addTo = <K, V>(map: Map<K, Set<V>>, key: K, value: V) =>
+  map.set(key, (map.get(key) ?? new Set()).add(value));
+
 const reverse = (domain: string) => domain.split(".").reverse().join(".");
 const root = (nsid: string) => nsid.split(".").slice(0, 2).join(".");
 
@@ -63,14 +66,13 @@ const siteHost = (url: string | null) => {
 // Namespace -> the one listing whose web domain it is (full host, or registrable domain if unique).
 function domainOwners(listings: Listing[]): Map<string, string> {
   const claims = new Map<string, Set<string>>();
-  const claim = (ns: string, uri: string) =>
-    claims.set(ns, (claims.get(ns) ?? new Set()).add(uri));
   for (const l of listings) {
     const host = siteHost(l.url);
     if (!host?.includes(".")) continue;
-    claim(reverse(host), l.uri);
+    addTo(claims, reverse(host), l.uri);
     const registrable = host.split(".").slice(-2).join(".");
-    if (!SHARED_HOSTS.has(registrable)) claim(reverse(registrable), l.uri);
+    if (!SHARED_HOSTS.has(registrable))
+      addTo(claims, reverse(registrable), l.uri);
   }
   return new Map(
     [...claims]
@@ -93,13 +95,10 @@ export function assignNamespaces(
   const nsids = new Map(listings.map((l) => [l.uri, scopeNsids(l.scope)]));
   const declaredBy = new Map<string, Set<string>>();
   for (const [uri, list] of nsids) {
-    for (const r of list.map(root))
-      declaredBy.set(r, (declaredBy.get(r) ?? new Set()).add(uri));
+    for (const r of list.map(root)) addTo(declaredBy, r, uri);
   }
   const domainOwner = domainOwners(listings);
   const owned = new Map<string, Set<string>>();
-  const own = (uri: string, ns: string) =>
-    owned.set(uri, (owned.get(uri) ?? new Set()).add(ns));
 
   for (const [uri, list] of nsids) {
     const onOwnDomain = new Set<string>();
@@ -110,12 +109,12 @@ export function assignNamespaces(
       const otherDomain = prefixes.findLast((p) => domainOwner.has(p));
       if (ownDomain) onOwnDomain.add(ownDomain);
       else if (otherDomain)
-        own(domainOwner.get(otherDomain) as string, otherDomain);
+        addTo(owned, domainOwner.get(otherDomain) as string, otherDomain);
       else if (declaredBy.get(root(nsid))?.size === 1)
         exclusive.add(root(nsid));
     }
     for (const ns of onOwnDomain.size > 0 ? onOwnDomain : exclusive)
-      own(uri, ns);
+      addTo(owned, uri, ns);
   }
 
   for (const [uri, { add = [], remove = [] }] of Object.entries(overrides)) {

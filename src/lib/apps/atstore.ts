@@ -1,4 +1,4 @@
-import { getJson, mapPool } from "./http";
+import { getJson, mapPool, type Params } from "./http";
 
 const XRPC = "https://atstore.fyi/xrpc/";
 
@@ -7,9 +7,10 @@ export type Listing = {
   name: string;
   type: "app" | "game";
   url: string | null;
-  // The app's own atproto account, when at-store knows it.
+  /** The app's own atproto account, when at-store knows it. */
   handle: string | null;
   did: string | null;
+  /** Full size; `iconThumbnail` makes it small. */
   icon: string | null;
   tagline: string | null;
   /**
@@ -52,8 +53,8 @@ type Detail = {
   createdAt?: string;
 };
 
-const xrpc = <T>(method: string, params: Record<string, string>) =>
-  getJson<T>(`${XRPC}${method}?${new URLSearchParams(params)}`);
+const xrpc = <T>(method: string, params: Params) =>
+  getJson<T>(`${XRPC}${method}`, params);
 
 // Apps and games only: `protocol/*` listings are SDKs and servers without a login.
 export async function fetchListings(): Promise<Listing[]> {
@@ -62,11 +63,7 @@ export async function fetchListings(): Promise<Listing[]> {
   do {
     const page = await xrpc<SearchPage>(
       "fyi.atstore.directory.searchListings",
-      {
-        limit: "100",
-        sort: "alphabetical",
-        ...(cursor ? { cursor } : {}),
-      },
+      { limit: "100", sort: "alphabetical", cursor },
     );
     found.push(...page.listings);
     cursor = page.listings.length > 0 ? page.cursor : undefined;

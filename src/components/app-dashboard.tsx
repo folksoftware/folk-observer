@@ -1,8 +1,9 @@
 import { RecentRecords } from "@/components/recent-records";
 import { TimeChart } from "@/components/time-chart";
 import { SectionTitle } from "@/components/ui/section-title";
-import { formatAverage, UsageChange } from "@/components/usage-change";
-import type { AppDetail } from "@/lib/apps/detail";
+import { UsageChange } from "@/components/usage-change";
+import type { Series } from "@/lib/apps/detail";
+import { formatAverage, formatCount, formatDelta } from "@/lib/apps/format";
 import { DEFAULT_RANGE } from "@/lib/apps/range";
 import { getRecentRecords } from "@/lib/apps/records";
 import {
@@ -13,24 +14,47 @@ import {
 } from "@/lib/apps/usage";
 import styles from "./app-dashboard.module.css";
 
-const whole = new Intl.NumberFormat("en-US");
-const signed = new Intl.NumberFormat("en-US", { signDisplay: "exceptZero" });
+function Followers({
+  handle,
+  followers,
+}: {
+  handle: string | null;
+  followers: Series;
+}) {
+  const latest = followers.values.at(-1) as number;
+  const before = followers.values.at(-1 - DEFAULT_RANGE);
+  return (
+    <section className={styles.chart}>
+      <SectionTitle>
+        followers of {handle ? `@${handle}` : "its account"}
+      </SectionTitle>
+      <p className={styles.stats}>
+        <strong>{formatCount(latest)}</strong>
+        {before !== undefined &&
+          ` · ${formatDelta(latest - before)} in ${DEFAULT_RANGE}d`}
+      </p>
+      <TimeChart
+        days={followers.days}
+        values={followers.values}
+        label="followers"
+        zero={false}
+      />
+    </section>
+  );
+}
 
 /** Daily active accounts, followers of the app's account, latest records. */
 export async function AppDashboard({
   usage,
   app,
-  detail,
+  followers,
 }: {
   usage: Usage;
   app: UsageApp;
-  detail: AppDetail;
+  followers: Series | null;
 }) {
   const records = await getRecentRecords(app.namespaces);
   const rank = ranked(usage, DEFAULT_RANGE).indexOf(app) + 1;
-  const followers = detail.followers;
-  const latest = followers?.values.at(-1) ?? 0;
-  const monthAgo = followers?.values.at(-1 - DEFAULT_RANGE);
 
   return (
     <>
@@ -49,25 +73,7 @@ export async function AppDashboard({
             label="active accounts"
           />
         </section>
-
-        {followers && (
-          <section className={styles.chart}>
-            <SectionTitle>
-              followers of {app.handle ? `@${app.handle}` : "its account"}
-            </SectionTitle>
-            <p className={styles.stats}>
-              <strong>{whole.format(latest)}</strong>
-              {monthAgo !== undefined &&
-                ` · ${signed.format(latest - monthAgo)} in ${DEFAULT_RANGE}d`}
-            </p>
-            <TimeChart
-              days={followers.days}
-              values={followers.values}
-              label="followers"
-              zero={false}
-            />
-          </section>
-        )}
+        {followers && <Followers handle={app.handle} followers={followers} />}
       </div>
 
       <SectionTitle count={records.length}>recent records</SectionTitle>

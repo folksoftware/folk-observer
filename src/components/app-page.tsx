@@ -9,7 +9,7 @@ import { getAppDetail } from "@/lib/apps/detail";
 import { APP_TABS, type AppTab, appHref } from "@/lib/apps/range";
 import type { Usage, UsageApp } from "@/lib/apps/usage";
 import { loadIdentity, loadRepo } from "@/lib/atproto/cached";
-import { AtprotoError } from "@/lib/atproto/resolve";
+import { failureMessage } from "@/lib/atproto/resolve";
 
 /** The app's own repo, as /at/<handle> shows it. */
 async function AppRepo({ handle }: { handle: string }) {
@@ -24,11 +24,7 @@ async function AppRepo({ handle }: { handle: string }) {
       />
     );
   } catch (error) {
-    return (
-      <ErrorMessage>
-        {error instanceof AtprotoError ? error.message : "Unexpected failure"}
-      </ErrorMessage>
-    );
+    return <ErrorMessage>{failureMessage(error)}</ErrorMessage>;
   }
 }
 
@@ -61,7 +57,7 @@ export async function AppPage({
       {tab === "repo" && app.handle ? (
         <AppRepo handle={app.handle} />
       ) : (
-        <AppDashboard usage={usage} app={app} detail={detail} />
+        <AppDashboard usage={usage} app={app} followers={detail.followers} />
       )}
     </PageShell>
   );

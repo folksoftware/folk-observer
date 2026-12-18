@@ -14,10 +14,10 @@ export async function fetchProfiles(dids: string[]): Promise<Profile[]> {
     { length: Math.ceil(dids.length / BATCH) },
     (_, i) => dids.slice(i * BATCH, (i + 1) * BATCH),
   );
-  const pages = await mapPool(batches, 2, (batch) =>
-    getJson<{ profiles: Profile[] }>(
-      `${APPVIEW}app.bsky.actor.getProfiles?${new URLSearchParams(batch.map((did) => ["actors", did]))}`,
-    ),
+  const pages = await mapPool(batches, 2, (actors) =>
+    getJson<{ profiles: Profile[] }>(`${APPVIEW}app.bsky.actor.getProfiles`, {
+      actors,
+    }),
   );
   return pages.flatMap((page) => page.profiles);
 }

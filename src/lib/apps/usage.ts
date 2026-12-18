@@ -5,19 +5,14 @@
  */
 import { unstable_cache } from "next/cache";
 import { sql } from "@/lib/db";
+import type { Listing } from "./atstore";
 import { daysEnding, unixDay, WINDOW_DAYS } from "./days";
-import type { Range } from "./range";
+import { LONGEST_RANGE, type Range } from "./range";
 
-export type UsageApp = {
-  /** The at-store listing's AT URI. */
-  uri: string;
-  name: string;
-  type: "app" | "game";
-  url: string | null;
-  /** The app's own atproto account, when at-store knows it. */
-  handle: string | null;
-  /** at-store's icon URL, full size. */
-  icon: string | null;
+export type UsageApp = Pick<
+  Listing,
+  "uri" | "name" | "type" | "url" | "handle" | "icon"
+> & {
   namespaces: string[];
   /** Daily active accounts, aligned with `Usage.days`. */
   daily: number[];
@@ -90,11 +85,11 @@ export function rangeChange(app: UsageApp, range: Range): number | null {
   return previous > 0 ? rangeAverage(app, range) / previous - 1 : null;
 }
 
-/** Apps by `rangeAverage`; ties by the 90-day average, then name. */
+/** Apps by `rangeAverage`; ties by the longest range's average, then name. */
 export const ranked = (usage: Usage, range: Range): UsageApp[] =>
   usage.apps.toSorted(
     (a, b) =>
       rangeAverage(b, range) - rangeAverage(a, range) ||
-      rangeAverage(b, 90) - rangeAverage(a, 90) ||
+      rangeAverage(b, LONGEST_RANGE) - rangeAverage(a, LONGEST_RANGE) ||
       a.name.localeCompare(b.name),
   );

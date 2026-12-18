@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { sql } from "@/lib/db";
+import type { Listing } from "./atstore";
 import { DAY, unixDay, WINDOW_DAYS } from "./days";
 import { USAGE_TAG } from "./usage";
 
@@ -7,14 +8,10 @@ import { USAGE_TAG } from "./usage";
 export type Series = { days: number[]; values: number[] };
 
 /** What the app page shows beyond `UsageApp`. */
-export type AppDetail = {
-  did: string | null;
-  tagline: string | null;
-  category: string | null;
-  tags: string[];
-  rating: number | null;
-  reviews: number;
-  links: string[];
+export type AppDetail = Pick<
+  Listing,
+  "did" | "tagline" | "category" | "tags" | "rating" | "reviews" | "links"
+> & {
   /** `YYYY-MM-DD` the at-store listing was created. */
   listedAt: string | null;
   /** Followers of the app's own account; null without one or before its first collection. */

@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { AppPage } from "@/components/app-page";
 import { AppsRanking } from "@/components/apps-ranking";
-import { getAppDetail } from "@/lib/apps/detail";
-import { APPS_OG_IMAGE, rankingMetadata } from "@/lib/apps/metadata";
+import { appMetadata, rankingMetadata } from "@/lib/apps/metadata";
 import {
   appHref,
   appsSlugs,
@@ -11,9 +10,6 @@ import {
   parseAppsSlug,
 } from "@/lib/apps/range";
 import { getUsage, pageCount } from "@/lib/apps/usage";
-import { canonicalActor, loadIdentity } from "@/lib/atproto/cached";
-import { repoHref } from "@/lib/links";
-import { APPS_TITLE, truncate } from "@/lib/seo";
 
 // /apps/page/N, /apps/7d, /apps/7d/page/N, ... (the first page is `/`): built
 // ahead of time and rebuilt after each collector run. Pages added since the
@@ -40,37 +36,9 @@ export async function generateMetadata({
 }: PageProps<"/apps/[[...slug]]">): Promise<Metadata> {
   const parsed = await parse(params);
   if (!parsed) return {};
-
-  if (parsed.kind === "app") {
-    const { app, tab } = parsed;
-    const { tagline } = await getAppDetail(app.uri);
-    const title = `${app.name}${tab === "repo" ? " repo" : ""} - ${APPS_TITLE}`;
-    const description = truncate(
-      `Daily active accounts, followers and recent records of ${app.name}${tagline ? `: ${tagline}` : "."}`,
-    );
-    // The repo tab mirrors /at/<handle>, which stays the page to index.
-    const identity =
-      tab === "repo" && app.handle
-        ? await loadIdentity(app.handle).catch(() => null)
-        : null;
-    const url =
-      tab === "repo" && app.handle
-        ? repoHref(identity ? canonicalActor(identity) : app.handle)
-        : appHref(app);
-    return {
-      title,
-      description,
-      alternates: { canonical: url },
-      openGraph: {
-        type: "website",
-        url,
-        title,
-        description,
-        images: [APPS_OG_IMAGE],
-      },
-    };
-  }
-  return rankingMetadata(parsed.range, parsed.page);
+  return parsed.kind === "app"
+    ? appMetadata(parsed.app, parsed.tab)
+    : rankingMetadata(parsed.range, parsed.page);
 }
 
 export default async function AppsPage({

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/message";
-import type { RecentRecord } from "@/lib/apps/records";
+import { RECENT_DAYS, type RecentRecord } from "@/lib/apps/records";
 import { recordHref } from "@/lib/links";
 import styles from "./recent-records.module.css";
 
@@ -11,7 +11,7 @@ const stamp = (unix: number) =>
 /** Latest writes under an app's namespaces, each linking to its record page. */
 export function RecentRecords({ records }: { records: RecentRecord[] }) {
   if (records.length === 0)
-    return <EmptyState>No records in the last 30 days.</EmptyState>;
+    return <EmptyState>No records in the last {RECENT_DAYS} days.</EmptyState>;
   return (
     <ol className={styles.list}>
       {records.map((r) => {
