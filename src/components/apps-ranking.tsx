@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AppIcon } from "@/components/app-icon";
+import { HeaderLink } from "@/components/header-link";
 import { SiteHeader } from "@/components/site-header";
 import { Sparkline } from "@/components/sparkline";
 import { PageShell } from "@/components/ui/page-shell";
@@ -21,6 +22,7 @@ import {
   ranked,
   type Usage,
 } from "@/lib/apps/usage";
+import { folkHref } from "@/lib/mode";
 import { APPS_TITLE } from "@/lib/seo";
 import styles from "./apps-ranking.module.css";
 
@@ -94,6 +96,7 @@ export function AppsRanking({
           </>
         }
       >
+        <HeaderLink href={folkHref("nerd")}>folk</HeaderLink>
         <SegmentedNav
           label="time range"
           links={RANGES.map((r) => ({

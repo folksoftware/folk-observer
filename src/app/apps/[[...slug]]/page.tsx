@@ -3,29 +3,24 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { AppPage } from "@/components/app-page";
 import { AppsRanking } from "@/components/apps-ranking";
 import { getAppDetail } from "@/lib/apps/detail";
+import { APPS_OG_IMAGE, rankingMetadata } from "@/lib/apps/metadata";
 import {
   appHref,
-  appsHref,
-  appsPages,
-  appsSlug,
-  DEFAULT_RANGE,
+  appsSlugs,
   parseAppSlug,
   parseAppsSlug,
-  rangeLabel,
 } from "@/lib/apps/range";
 import { getUsage, pageCount } from "@/lib/apps/usage";
 import { canonicalActor, loadIdentity } from "@/lib/atproto/cached";
 import { repoHref } from "@/lib/links";
-import { APPS_DESCRIPTION, APPS_TITLE, truncate } from "@/lib/seo";
+import { APPS_TITLE, truncate } from "@/lib/seo";
 
-// /apps, /apps/page/N, /apps/7d, /apps/7d/page/N, ...: built ahead of time and
-// rebuilt after each collector run. Pages added since the build, and app pages
-// (/apps/so.sprk, /apps/so.sprk/repo), render on demand: building ~200 app
-// pages would cost ~1000 UFOs requests per deploy.
+// /apps/page/N, /apps/7d, /apps/7d/page/N, ... (the first page is `/`): built
+// ahead of time and rebuilt after each collector run. Pages added since the
+// build, and app pages (/apps/so.sprk, /apps/so.sprk/repo), render on demand:
+// building ~200 app pages would cost ~1000 UFOs requests per deploy.
 export async function generateStaticParams() {
-  return appsPages(pageCount(await getUsage())).map((p) => ({
-    slug: appsSlug(p),
-  }));
+  return appsSlugs(pageCount(await getUsage())).map((slug) => ({ slug }));
 }
 
 async function parse(params: PageProps<"/apps/[[...slug]]">["params"]) {
@@ -39,8 +34,6 @@ async function parse(params: PageProps<"/apps/[[...slug]]">["params"]) {
   if (href !== ["/apps", ...(slug ?? [])].join("/")) permanentRedirect(href);
   return { kind: "app" as const, ...app, usage };
 }
-
-const OG_IMAGE = "/apps/opengraph-image";
 
 export async function generateMetadata({
   params,
@@ -73,33 +66,11 @@ export async function generateMetadata({
         url,
         title,
         description,
-        images: [OG_IMAGE],
+        images: [APPS_OG_IMAGE],
       },
     };
   }
-
-  const { range, page } = parsed;
-  const title = [
-    APPS_TITLE,
-    range === DEFAULT_RANGE ? null : rangeLabel(range),
-    page === 1 ? null : `page ${page}`,
-  ]
-    .filter(Boolean)
-    .join(", ");
-  const url = appsHref(range, page);
-  return {
-    title,
-    description: APPS_DESCRIPTION,
-    alternates: { canonical: url },
-    openGraph: {
-      type: "website",
-      url,
-      title,
-      description: APPS_DESCRIPTION,
-      // Setting openGraph here drops the card inherited from /apps, so name it.
-      images: [OG_IMAGE],
-    },
-  };
+  return rankingMetadata(parsed.range, parsed.page);
 }
 
 export default async function AppsPage({

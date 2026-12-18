@@ -7,8 +7,12 @@ export const rangeLabel = (range: Range) => `${range}d`;
 
 export type AppsPage = { range: Range; page: number };
 
-/** The default range lives at /apps; the others at /apps/7d and /apps/90d. */
+/**
+ * The default range's first page is the site's home page. The rest live under
+ * /apps: /apps/page/2, /apps/7d, /apps/7d/page/2.
+ */
 export function appsHref(range: Range, page = 1): string {
+  if (range === DEFAULT_RANGE && page === 1) return "/";
   const base = range === DEFAULT_RANGE ? "/apps" : `/apps/${rangeLabel(range)}`;
   return page === 1 ? base : `${base}/page/${page}`;
 }
@@ -19,9 +23,12 @@ export const appsPages = (pageCount: number): AppsPage[] =>
     Array.from({ length: pageCount }, (_, i) => ({ range, page: i + 1 })),
   );
 
-/** Route segments under /apps of a page, for `generateStaticParams`. */
-export const appsSlug = ({ range, page }: AppsPage) =>
-  appsHref(range, page).split("/").slice(2);
+/** Ranking pages under /apps, as route segments for `generateStaticParams`. */
+export const appsSlugs = (pageCount: number) =>
+  appsPages(pageCount)
+    .map(({ range, page }) => appsHref(range, page))
+    .filter((href) => href !== "/")
+    .map((href) => href.split("/").slice(2));
 
 export const APP_TABS = ["dashboard", "repo"] as const;
 export type AppTab = (typeof APP_TABS)[number];

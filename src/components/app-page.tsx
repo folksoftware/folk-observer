@@ -7,7 +7,13 @@ import { ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
 import { SegmentedNav } from "@/components/ui/segmented-nav";
 import { getAppDetail } from "@/lib/apps/detail";
-import { APP_TABS, type AppTab, appHref } from "@/lib/apps/range";
+import {
+  APP_TABS,
+  type AppTab,
+  appHref,
+  appsHref,
+  DEFAULT_RANGE,
+} from "@/lib/apps/range";
 import type { Usage, UsageApp } from "@/lib/apps/usage";
 import { loadIdentity, loadRepo } from "@/lib/atproto/cached";
 import { AtprotoError } from "@/lib/atproto/resolve";
@@ -47,7 +53,10 @@ export async function AppPage({
   const detail = await getAppDetail(app.uri);
   return (
     <PageShell wide>
-      <SiteHeader homeHref="/" lede={<Link href="/apps">← {APPS_TITLE}</Link>}>
+      <SiteHeader
+        homeHref="/"
+        lede={<Link href={appsHref(DEFAULT_RANGE)}>← {APPS_TITLE}</Link>}
+      >
         {app.handle && (
           <SegmentedNav
             label="app view"

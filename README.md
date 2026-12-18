@@ -25,20 +25,26 @@ Open http://localhost:3000.
 
 ## Routes
 
-- `/` - search for a handle, DID, or `at://` URI
-- `/?faaah` - the same search, stripped to the player it finds
+- `/` - Atmosphere apps ranked by daily active accounts over 30 days
+- `/apps[/7d|/90d][/page/n]` - the other ranges (7, 90 days) and pages; `/apps`
+  redirects to `/`
+- `/apps/[namespace]` - one app: listing, daily active accounts, followers of
+  its account, recent records
+- `/apps/[namespace]/repo` - the app account's repo, as `/at/[actor]` shows it
+- `/api/apps` - the ranking data as JSON
+- `/folk` - search for a handle, DID, or `at://` URI
+- `/folk?faaah` - the same search, stripped to the player it finds
 - `/player/[actor]` - one player: avatar, name, badges, nothing technical
 - `/at/[actor]` - repo overview
 - `/at/[actor]/[collection]` - records in a collection
 - `/at/[actor]/[collection]/[rkey]` - a single record
-- `/apps[/7d|/90d][/page/n]` - Atmosphere apps ranked by daily active accounts over 30 days (default), 7 or 90
-- `/api/apps` - the ranking data as JSON
 
 ## Apps ranking
 
 A daily Vercel schedule (`vercel.json`) POSTs `/api/cron/apps`, which reads the
 at-store directory and stores raw data in Postgres (Supabase): UFOs counts for
-namespace-days not yet stored, and the app registry. Pages and `/api/apps`
+namespace-days not yet stored, the app registry, and follower counts of the
+apps' own accounts. Pages and `/api/apps`
 aggregate on read through the Next data cache, revalidated after each run. Code
 in `src/lib/apps/`, schema in `db/schema.sql`.
 

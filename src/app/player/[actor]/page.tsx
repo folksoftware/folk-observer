@@ -9,7 +9,7 @@ import { canonicalActor, loadIdentity } from "@/lib/atproto/cached";
 import { AtprotoError } from "@/lib/atproto/resolve";
 import { normalizeActor } from "@/lib/atproto/uri";
 import { decodeParam, playerHref, repoHref } from "@/lib/links";
-import { homeHref } from "@/lib/mode";
+import { folkHref } from "@/lib/mode";
 import { loadPlayer } from "@/lib/player";
 import { plural, truncate } from "@/lib/seo";
 
@@ -60,7 +60,7 @@ export default async function PlayerPage({
   if (!normalizeActor(raw)) notFound();
 
   const header = (
-    <SiteHeader homeHref={homeHref("artist")}>
+    <SiteHeader homeHref={folkHref("artist")}>
       <ModeSwitch
         mode="artist"
         nerdHref={repoHref(raw)}

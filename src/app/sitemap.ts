@@ -3,6 +3,7 @@ import { appHref, appsHref, appsPages, DEFAULT_RANGE } from "@/lib/apps/range";
 import { getUsage, pageCount } from "@/lib/apps/usage";
 import { getFolkLexicons, getFolkRepos } from "@/lib/folk";
 import { collectionHref, playerHref, repoHref } from "@/lib/links";
+import { folkHref } from "@/lib/mode";
 import { PROFILE_COLLECTION } from "@/lib/player";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -16,23 +17,24 @@ import { absoluteUrl } from "@/lib/seo";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
-  const home: MetadataRoute.Sitemap = [
+  const folk: MetadataRoute.Sitemap = [
     {
-      url: absoluteUrl("/"),
+      url: absoluteUrl(folkHref("nerd")),
       lastModified: now,
       changeFrequency: "hourly",
-      priority: 1,
+      priority: 0.9,
     },
   ];
 
   const usage = await getUsage();
   const lastDay = new Date((usage.days.at(-1) as number) * 1000);
   const apps: MetadataRoute.Sitemap = [
+    // The default range's first page is the home page.
     ...appsPages(pageCount(usage)).map(({ range, page }) => ({
       url: absoluteUrl(appsHref(range, page)),
       lastModified: lastDay,
       changeFrequency: "daily" as const,
-      priority: range === DEFAULT_RANGE && page === 1 ? 0.9 : 0.5,
+      priority: range === DEFAULT_RANGE && page === 1 ? 1 : 0.5,
     })),
     // Dashboards only: each repo tab points its canonical at /at/<handle>.
     ...usage.apps.map((app) => ({
@@ -77,5 +79,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
   });
 
-  return [...home, ...apps, ...entries];
+  return [...apps, ...folk, ...entries];
 }

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { SegmentedNav } from "@/components/ui/segmented-nav";
-import { homeHref, type Mode } from "@/lib/mode";
+import { folkHref, type Mode } from "@/lib/mode";
 import styles from "./mode-switch.module.css";
 
 const ICON = 22;
@@ -20,8 +20,8 @@ const OPTIONS = [
 
 export function ModeSwitch({
   mode,
-  nerdHref = "/",
-  artistHref = homeHref("artist"),
+  nerdHref = folkHref("nerd"),
+  artistHref = folkHref("artist"),
 }: {
   mode: Mode;
   nerdHref?: string;
