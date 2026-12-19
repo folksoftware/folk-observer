@@ -30,6 +30,9 @@
   --cursor-i-beam-pressed: -webkit-image-set(url(/cursor/ibeam_pressed@2x.png) 2x) 16 16, text;
 
   --squircle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C0,0 0,0 50,0 S100,0 100,50 100,100 50,100 0,100 0,50' fill='%23000'/%3E%3C/svg%3E");
+  /* The favicon's shape (folk.software's): one cubic per corner, fitted to its
+     alpha within 0.1px at 512px. Less square than --squircle. */
+  --icon-squircle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C0,8.83 8.83,0 50,0 S100,8.83 100,50 91.17,100 50,100 0,91.17 0,50' fill='%23000'/%3E%3C/svg%3E");
 }
 
 *,
