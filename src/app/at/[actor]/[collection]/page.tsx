@@ -12,7 +12,7 @@ import { failureMessage } from "@/lib/atproto/resolve";
 import { isNsid, normalizeActor, tidToDate } from "@/lib/atproto/uri";
 import { breadcrumbList } from "@/lib/jsonld";
 import { collectionHref, decodeParam, recordHref, repoHref } from "@/lib/links";
-import { absoluteUrl, plural, truncate } from "@/lib/seo";
+import { SITE_NAME, absoluteUrl, plural, truncate } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -59,6 +59,7 @@ export async function generateMetadata({
     robots: isFolkCollection(collection) ? undefined : { index: false, follow: true },
     openGraph: {
       type: "website",
+      siteName: SITE_NAME,
       url: canonical,
       title: `${collection} — ${display}`,
       description: truncate(description),

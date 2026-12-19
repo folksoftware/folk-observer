@@ -39,4 +39,4 @@ Vercel. Set `SUPABASE_CONNECTION_STRING` and `CRON_SECRET` in the project env; `
 ### License
 
 Copyright © 2026 [Folk Software](https://folk.software). MIT - see [`LICENSE`](LICENSE).
-<small>Except the [font](src/fonts/LICENSE) (OFL 1.1) and [cursors](public/cursor), borrowed from [tonsky](https://tonsky.me/).</small>
+<small>Except the [fonts](src/fonts/README.md) (OFL 1.1) and [cursors](public/cursor), borrowed from [tonsky](https://tonsky.me/).</small>

@@ -1,11 +1,11 @@
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 
 /**
  * Satori has no image decoders of its own: it inlines the bytes and leaves
  * rasterising to resvg, which handles PNG, JPEG and GIF only. A WebP blob makes
- * a data URI throw outright, and a remote URL fail *silently* — the card still
+ * a data URI throw outright, and a remote URL fail *silently* - the card still
  * renders, just with a hole where the art was. atproto blobs are commonly WebP,
- * so everything is normalised to PNG here rather than trusted to pass through.
+ * so everything is re-encoded here rather than trusted to pass through.
  *
  * The bytes come from an arbitrary PDS, so this is also the trust boundary:
  * bounded time, bounded size, and a decode that treats the declared mimeType as
@@ -17,7 +17,17 @@ const MAX_BYTES = 4 * 1024 * 1024;
 const TIMEOUT_MS = 5_000;
 const REVALIDATE = 3600;
 
-export async function loadOgArt(url: string | null): Promise<string | null> {
+// The favicon's shape, as `--icon-squircle` in globals.css.
+const SQUIRCLE = "M0,50 C0,8.83 8.83,0 50,0 S100,8.83 100,50 91.17,100 50,100 0,91.17 0,50";
+
+/**
+ * Fetches an image and runs `shape` over it (size, mask, format), as a data
+ * URI; null when it will not load.
+ */
+export async function loadOgImage(
+  url: string | null,
+  shape: (image: Sharp) => Sharp,
+): Promise<string | null> {
   if (!url) {
     return null;
   }
@@ -46,14 +56,31 @@ export async function loadOgArt(url: string | null): Promise<string | null> {
       return null;
     }
 
-    const png = await sharp(bytes)
-      .resize(ART_PX, ART_PX, { fit: "inside", withoutEnlargement: true })
-      .png()
-      .toBuffer();
+    const { data, info } = await shape(sharp(bytes)).toBuffer({ resolveWithObject: true });
 
-    return `data:image/png;base64,${png.toString("base64")}`;
+    return `data:image/${info.format};base64,${data.toString("base64")}`;
   } catch {
-    // A badge whose art will not load costs the card its art, not its render.
+    // Art that will not load costs the card its art, not its render.
     return null;
   }
 }
+
+/** Art for `OgCard`: within 300px, PNG. */
+export const loadOgArt = (url: string | null) =>
+  loadOgImage(url, (image) =>
+    image.resize(ART_PX, ART_PX, { fit: "inside", withoutEnlargement: true }).png(),
+  );
+
+/** `px` square, cut to the favicon's squircle; PNG. */
+export const squircle = (px: number) => (image: Sharp) =>
+  image
+    .resize(px, px, { fit: "cover" })
+    .composite([
+      {
+        input: Buffer.from(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${SQUIRCLE}"/></svg>`,
+        ),
+        blend: "dest-in",
+      },
+    ])
+    .png();

@@ -10,7 +10,7 @@ export type Series = { days: number[]; values: number[] };
 /** What the app page shows beyond `UsageApp`. */
 export type AppDetail = Pick<
   Listing,
-  "did" | "tagline" | "category" | "tags" | "rating" | "reviews" | "links"
+  "did" | "hero" | "tagline" | "category" | "tags" | "rating" | "reviews" | "links"
 > & {
   /** `YYYY-MM-DD` the at-store listing was created. */
   listedAt: string | null;
@@ -26,7 +26,7 @@ export type AppDetail = Pick<
 export const getAppDetail = unstable_cache(
   async (uri: string): Promise<AppDetail> => {
     const [app] = await sql<Omit<AppDetail, "followers">[]>`
-      select did, tagline, category, tags, rating, reviews, links,
+      select did, hero, tagline, category, tags, rating, reviews, links,
         listed_at::date::text as "listedAt"
       from observer.app where uri = ${uri}
     `;

@@ -12,6 +12,8 @@ export type Listing = {
   did: string | null;
   /** Full size; `iconThumbnail` makes it small. */
   icon: string | null;
+  /** Banner, usually OG-sized. */
+  hero: string | null;
   tagline: string | null;
   /**
    * Display name of the at-store category: the ecosystem, so an ecosystem's
@@ -39,6 +41,7 @@ type SearchPage = {
     appTags?: string[];
     productAccountHandle: string | null;
     iconUrl?: string | null;
+    heroImageUrl?: string | null;
     tagline?: string | null;
     rating?: number | null;
     reviewCount?: number;
@@ -84,6 +87,7 @@ export async function fetchListings(): Promise<Listing[]> {
       handle: l.productAccountHandle,
       did: detail.productAccountDid ?? null,
       icon: l.iconUrl ?? null,
+      hero: l.heroImageUrl || null,
       tagline: l.tagline || null,
       category: l.category || null,
       tags: l.appTags ?? [],

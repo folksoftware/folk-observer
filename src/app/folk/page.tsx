@@ -35,6 +35,7 @@ export const metadata: Metadata = {
   alternates: { canonical: PATH },
   openGraph: {
     type: "website",
+    siteName: SITE_NAME,
     url: PATH,
     title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,

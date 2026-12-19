@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { canonicalActor, loadIdentity } from "@/lib/atproto/cached";
 import { repoHref } from "@/lib/links";
-import { APPS_DESCRIPTION, APPS_TITLE, truncate } from "@/lib/seo";
+import { OG_SIZE } from "@/lib/og";
+import { APPS_DESCRIPTION, APPS_TITLE, SITE_NAME, truncate } from "@/lib/seo";
 import { getAppDetail } from "./detail";
 import { type AppTab, appHref, appsHref, DEFAULT_RANGE, type Range, rangeLabel } from "./range";
 import type { UsageApp } from "./usage";
@@ -9,16 +10,24 @@ import type { UsageApp } from "./usage";
 /** The /apps card. Pages that set `openGraph` drop inherited images, so they name it. */
 const APPS_OG_IMAGE = "/apps/opengraph-image";
 
-const pageMetadata = (title: string, description: string, url: string): Metadata => ({
+type OgImage = { url: string; width: number; height: number; alt: string };
+
+const pageMetadata = (
+  title: string,
+  description: string,
+  url: string,
+  image: string | OgImage = APPS_OG_IMAGE,
+): Metadata => ({
   title,
   description,
   alternates: { canonical: url },
   openGraph: {
     type: "website",
+    siteName: SITE_NAME,
     url,
     title,
     description,
-    images: [APPS_OG_IMAGE],
+    images: [image],
   },
 });
 
@@ -47,5 +56,9 @@ export async function appMetadata(app: UsageApp, tab: AppTab): Promise<Metadata>
     ? repoHref(await loadIdentity(handle).then(canonicalActor, () => handle))
     : appHref(app);
 
-  return pageMetadata(title, description, url);
+  return pageMetadata(title, description, url, {
+    url: `/og${appHref(app)}`,
+    ...OG_SIZE,
+    alt: `${app.name}: daily active accounts`,
+  });
 }

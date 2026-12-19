@@ -11,7 +11,7 @@ import { normalizeActor } from "@/lib/atproto/uri";
 import { decodeParam, playerHref, repoHref } from "@/lib/links";
 import { folkHref } from "@/lib/mode";
 import { loadPlayer } from "@/lib/player";
-import { plural, truncate } from "@/lib/seo";
+import { SITE_NAME, plural, truncate } from "@/lib/seo";
 
 /** One line about a player that never mentions a repo, a DID, or a host. */
 function describe(name: string, badges: number, registered: boolean): string {
@@ -39,6 +39,7 @@ export async function generateMetadata({
       alternates: { canonical },
       openGraph: {
         type: "profile",
+        siteName: SITE_NAME,
         url: canonical,
         title: player.name,
         description: truncate(description),

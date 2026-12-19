@@ -1,9 +1,8 @@
-import { ImageResponse } from "next/og";
 import { displayActor, loadIdentity, loadRecords } from "@/lib/atproto/cached";
 import { isFolkCollection } from "@/lib/atproto/repo";
 import { isNsid } from "@/lib/atproto/uri";
 import { decodeParam } from "@/lib/links";
-import { OG_CONTENT_TYPE, OG_SIZE, OgCard, OgFallback } from "@/lib/og";
+import { OG_CONTENT_TYPE, OG_SIZE, OgCard, OgFallback, ogResponse } from "@/lib/og";
 import { plural } from "@/lib/seo";
 
 export const alt = "atproto collection on folk.observer";
@@ -28,7 +27,7 @@ export default async function Image({
     const { records } = await loadRecords(identity.pds, identity.did, collection, 100);
     const folk = isFolkCollection(collection);
 
-    return new ImageResponse(
+    return ogResponse(
       <OgCard
         eyebrow="collection"
         title={collection}
@@ -40,9 +39,8 @@ export default async function Image({
         ]}
         accentFirstChip={folk}
       />,
-      size,
     );
   } catch {
-    return new ImageResponse(OgFallback("collection", `Could not read ${collection}`), size);
+    return ogResponse(<OgFallback eyebrow="collection" detail={`Could not read ${collection}`} />);
   }
 }

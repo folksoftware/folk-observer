@@ -1,6 +1,5 @@
-import { ImageResponse } from "next/og";
 import { getFolkLexicons, getFolkRepos } from "@/lib/folk";
-import { OG_CONTENT_TYPE, OG_SIZE, OgCard } from "@/lib/og";
+import { OG_CONTENT_TYPE, OG_SIZE, OgCard, ogResponse } from "@/lib/og";
 import { plural, SITE_LEDE, SITE_NAME, SITE_TAGLINE } from "@/lib/seo";
 
 export const alt = `${SITE_NAME} — ${SITE_TAGLINE}`;
@@ -17,8 +16,7 @@ export default async function Image() {
       ? [plural(lexicons.length, "folk lexicon"), plural(repos.length, "repo"), "read-only"]
       : ["atproto", "read-only"];
 
-  return new ImageResponse(
+  return ogResponse(
     <OgCard eyebrow="atproto" title="folk observer" subtitle={SITE_LEDE} chips={chips} />,
-    size,
   );
 }

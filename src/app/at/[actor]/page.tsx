@@ -12,7 +12,7 @@ import { failureMessage } from "@/lib/atproto/resolve";
 import { normalizeActor } from "@/lib/atproto/uri";
 import { breadcrumbList } from "@/lib/jsonld";
 import { decodeParam, playerHref, repoHref } from "@/lib/links";
-import { absoluteUrl, hostOf, plural, truncate } from "@/lib/seo";
+import { SITE_NAME, absoluteUrl, hostOf, plural, truncate } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/at/[actor]">): Promise<Metadata> {
   const raw = decodeParam((await params).actor);
@@ -46,6 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/at/[actor]">): Pr
     alternates: { canonical },
     openGraph: {
       type: "profile",
+      siteName: SITE_NAME,
       url: canonical,
       title: display,
       description: truncate(description),
