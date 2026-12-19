@@ -8,3 +8,13 @@
   padding: 4rem 1.25rem 5rem;
   flex: 1;
 }
+
+.wide {
+  max-width: 960px;
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding-top: 1.5rem;
+  }
+}

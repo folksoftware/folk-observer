@@ -1,4 +1,4 @@
-/* Wordmark left, mode switch right, wrapping onto two lines on narrow screens
+/* Wordmark left, actions right, wrapping onto two lines on narrow screens
    rather than squeezing the mark. */
 .header {
   display: flex;
@@ -6,6 +6,13 @@
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
+}
+
+/* Pills side by side, stretched to one height. */
+.actions {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
 }
 
 .lede {

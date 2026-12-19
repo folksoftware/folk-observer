@@ -17,19 +17,24 @@ const SELF_LEAF = "(self)";
  */
 function prefixCollections(collections: string[]): Set<string> {
   const prefixes = new Set<string>();
+
   for (const nsid of collections) {
     const segments = nsid.split(".");
+
     for (let i = 1; i < segments.length; i++) {
       prefixes.add(segments.slice(0, i).join("."));
     }
   }
+
   return new Set(collections.filter((nsid) => prefixes.has(nsid)));
 }
 
 function collectionsToTreePaths(collections: string[]): string[] {
   const alsoDirectories = prefixCollections(collections);
+
   return collections.map((nsid) => {
     const path = nsid.replaceAll(".", "/");
+
     return alsoDirectories.has(nsid) ? `${path}/${SELF_LEAF}` : path;
   });
 }
@@ -37,6 +42,7 @@ function collectionsToTreePaths(collections: string[]): string[] {
 export function treePathToCollection(path: string): string {
   const suffix = `/${SELF_LEAF}`;
   const nsidPath = path.endsWith(suffix) ? path.slice(0, -suffix.length) : path;
+
   return nsidPath.replaceAll("/", ".");
 }
 
@@ -49,53 +55,16 @@ export function isTreeDirectoryPath(path: string): boolean {
   return path.endsWith("/");
 }
 
-type TrieNode = Map<string, TrieNode>;
-
 /**
- * Rows the tree will show with every directory expanded. Leaves always take a
- * row; a directory takes a row too, except that a chain of single-child
- * directories collapses into one row (com/atproto/lexicon/ is one row, not
- * three) because the tree flattens them.
+ * Rows the tree shows fully collapsed: one per top-level segment. NSIDs have at
+ * least three segments, so every top-level row is a directory, and a chain of
+ * single-child directories (blog/pckt/) flattens into that one row.
  *
  * This only seeds the server-rendered height. Once hydrated the component
- * reports its own visible count, so a change to the library's flattening rules
- * would cost one frame of layout shift rather than a wrong height.
+ * reports its own visible count.
  */
-function countVisibleRows(paths: string[]): number {
-  const root: TrieNode = new Map();
-  for (const path of paths) {
-    let node = root;
-    for (const segment of path.split("/")) {
-      let next = node.get(segment);
-      if (!next) {
-        next = new Map();
-        node.set(segment, next);
-      }
-      node = next;
-    }
-  }
-
-  const walk = (node: TrieNode): number => {
-    let rows = 0;
-    for (const child of node.values()) {
-      if (child.size === 0) {
-        rows += 1; // leaf
-        continue;
-      }
-      // Descend through a single-child directory chain: it renders as one row.
-      let tail = child;
-      while (tail.size === 1) {
-        const only = tail.values().next().value as TrieNode;
-        if (only.size === 0) break; // single child is a leaf, so the chain ends
-        tail = only;
-      }
-      rows += 1 + walk(tail);
-    }
-    return rows;
-  };
-
-  return walk(root);
-}
+const collapsedRowCount = (paths: string[]) =>
+  new Set(paths.map((path) => path.split("/")[0])).size;
 
 /**
  * Built in one place because the server calls preloadFileTree() with these
@@ -104,14 +73,15 @@ function countVisibleRows(paths: string[]): number {
  */
 export function collectionTreeOptions(collections: string[]) {
   const paths = collectionsToTreePaths(collections);
+
   return {
     id: "collections",
     paths,
-    initialExpansion: "open" as const,
-    initialVisibleRowCount: countVisibleRows(paths),
+    // The long tail is mostly other apps' namespaces: show the top level only.
+    initialExpansion: "closed" as const,
+    initialVisibleRowCount: collapsedRowCount(paths),
     // The search bar occupies height inside the host, which pushed rows out of
-    // the sized viewport. Collections are few and fully expanded anyway, so
-    // browser find-in-page covers what it offered.
+    // the sized viewport.
     search: false,
   };
 }

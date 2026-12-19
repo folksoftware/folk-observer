@@ -1,0 +1,48 @@
+.icon {
+  position: relative;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+}
+
+/* The image and its edge are masked pseudo-elements, so the rank is not clipped. */
+.icon::before,
+.icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mask: var(--icon-squircle) center / 100% 100% no-repeat;
+}
+
+.icon::before {
+  background:
+    var(--image, none) center / cover no-repeat,
+    var(--raised);
+}
+
+/* A faint edge over the image, so light and dark icons sit alike on --bg: the
+   squircle minus itself shrunk by 1px a side. */
+.icon::after {
+  background: rgb(255 255 255 / 7%);
+  mask:
+    var(--icon-squircle) center / 100% 100% no-repeat,
+    var(--icon-squircle) center / calc(100% - 2px) calc(100% - 2px) no-repeat;
+  mask-composite: exclude;
+}
+
+/* Its background matches what is behind the icon (`--behind`), so it notches
+   the icon's corner. Above ::after, which would otherwise paint over it. */
+.rank {
+  position: absolute;
+  z-index: 1;
+  right: -6px;
+  bottom: -3px;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--behind, var(--bg));
+  font-size: 8px;
+  line-height: 10px;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}

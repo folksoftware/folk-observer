@@ -6,13 +6,7 @@ export function Fields({ children }: { children: React.ReactNode }) {
 }
 
 /** One label/value pair inside a `Fields` list. */
-export function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className={styles.field}>
       <dt>{label}</dt>

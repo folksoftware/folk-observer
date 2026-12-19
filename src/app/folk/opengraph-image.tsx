@@ -14,20 +14,11 @@ export default async function Image() {
 
   const chips =
     lexicons.length > 0 || repos.length > 0
-      ? [
-          plural(lexicons.length, "folk lexicon"),
-          plural(repos.length, "repo"),
-          "read-only",
-        ]
+      ? [plural(lexicons.length, "folk lexicon"), plural(repos.length, "repo"), "read-only"]
       : ["atproto", "read-only"];
 
   return new ImageResponse(
-    <OgCard
-      eyebrow="atproto"
-      title="folk observer"
-      subtitle={SITE_LEDE}
-      chips={chips}
-    />,
+    <OgCard eyebrow="atproto" title="folk observer" subtitle={SITE_LEDE} chips={chips} />,
     size,
   );
 }

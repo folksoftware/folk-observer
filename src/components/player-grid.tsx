@@ -10,8 +10,15 @@ const CLAMPS_AT = 18;
 
 function fullLabel({ name, handle }: PlayerSummary) {
   const at = handle ? `@${handle}` : "";
-  if (at.length > CLAMPS_AT) return at;
-  if (name.length > CLAMPS_AT) return name;
+
+  if (at.length > CLAMPS_AT) {
+    return at;
+  }
+
+  if (name.length > CLAMPS_AT) {
+    return name;
+  }
+
   return undefined;
 }
 
@@ -25,15 +32,9 @@ export function PlayerGrid({ players }: { players: PlayerSummary[] }) {
             href={playerHref(player.actor)}
             data-full={fullLabel(player)}
           >
-            <AvatarPortrait
-              layers={player.portrait.layers}
-              size={SIZE}
-              shape="squircle"
-            />
+            <AvatarPortrait layers={player.portrait.layers} size={SIZE} shape="squircle" />
             <span className={styles.name}>{player.name}</span>
-            {player.handle && (
-              <span className={styles.handle}>@{player.handle}</span>
-            )}
+            {player.handle && <span className={styles.handle}>@{player.handle}</span>}
           </Link>
         </li>
       ))}

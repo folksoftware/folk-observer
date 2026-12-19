@@ -11,16 +11,16 @@ type Ease = (t: number) => number;
 function elasticOut(period: number): Ease {
   const tau = Math.PI * 2;
   const shift = period / 4;
+
   return (t) =>
-    t === 0 || t === 1
-      ? t
-      : 2 ** (-10 * t) * Math.sin(((t - shift) * tau) / period) + 1;
+    t === 0 || t === 1 ? t : 2 ** (-10 * t) * Math.sin(((t - shift) * tau) / period) + 1;
 }
 
 /** gsap's back.out: a single overshoot with no ringing. */
 function backOut(overshoot: number): Ease {
   return (t) => {
     const u = t - 1;
+
     return u * u * ((overshoot + 1) * u + overshoot) + 1;
   };
 }
@@ -32,9 +32,11 @@ function backOut(overshoot: number): Ease {
  */
 function toLinearEasing(ease: Ease, steps: number): string {
   const points: string[] = [];
+
   for (let i = 0; i <= steps; i++) {
     points.push(ease(i / steps).toFixed(4));
   }
+
   return `linear(${points.join(",")})`;
 }
 
@@ -93,9 +95,14 @@ function releasePhases(restingScale: number): Phase[] {
  */
 function currentScale(element: HTMLElement): [number, number] {
   const { transform } = getComputedStyle(element);
-  if (!transform || transform === "none") return [1, 1];
+
+  if (!transform || transform === "none") {
+    return [1, 1];
+  }
+
   try {
     const matrix = new DOMMatrixReadOnly(transform);
+
     return [matrix.a, matrix.d];
   } catch {
     return [1, 1];
@@ -120,6 +127,7 @@ function runPhases(element: HTMLElement, phases: Phase[]): Animation {
   ];
 
   let elapsed = 0;
+
   for (const [index, phase] of phases.entries()) {
     elapsed += phase.duration;
     frames.push({
@@ -183,6 +191,7 @@ export function useSpringPress<T extends HTMLElement>(
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
       reduceMotionRef.current = query.matches;
+
       // Turning the preference on mid-flight would otherwise leave a
       // fill:forwards animation holding the element squashed forever.
       if (query.matches) {
@@ -202,19 +211,25 @@ export function useSpringPress<T extends HTMLElement>(
 
   const setRef = (node: T | null) => {
     nodeRef.current = node;
+
     if (typeof forwardedRef === "function") {
       forwardedRef(node);
     } else if (forwardedRef) {
+      // oxlint-disable-next-line react/immutability -- a ref object is the caller's to fill
       forwardedRef.current = node;
     }
   };
 
   const play = (phases: Phase[]) => {
     const node = nodeRef.current;
-    if (!node || reduceMotionRef.current || isDisabled(node)) return;
+
+    if (!node || reduceMotionRef.current || isDisabled(node)) {
+      return;
+    }
 
     // Sample the live transform before cancelling - cancel() resets it.
     const next = runPhases(node, phases);
+
     animationRef.current?.cancel();
     animationRef.current = next;
   };
@@ -225,7 +240,10 @@ export function useSpringPress<T extends HTMLElement>(
   };
 
   const release = () => {
-    if (!isPressedRef.current) return;
+    if (!isPressedRef.current) {
+      return;
+    }
+
     isPressedRef.current = false;
     play(releasePhases(isHoveredRef.current ? HOVER_SCALE : 1));
   };
@@ -235,8 +253,12 @@ export function useSpringPress<T extends HTMLElement>(
 
     onPointerEnter: (event) => {
       source.onPointerEnter?.(event);
+
       // Touch fires enter immediately before down; only mice get the lean-in.
-      if (event.pointerType !== "mouse" || isPressedRef.current) return;
+      if (event.pointerType !== "mouse" || isPressedRef.current) {
+        return;
+      }
+
       isHoveredRef.current = true;
       play(HOVER);
     },
@@ -244,17 +266,26 @@ export function useSpringPress<T extends HTMLElement>(
     onPointerLeave: (event) => {
       source.onPointerLeave?.(event);
       isHoveredRef.current = false;
+
       // Dragging off the element still counts as letting go.
       if (isPressedRef.current) {
         release();
+
         return;
       }
-      if (event.pointerType === "mouse") play(LEAVE);
+
+      if (event.pointerType === "mouse") {
+        play(LEAVE);
+      }
     },
 
     onPointerDown: (event) => {
       source.onPointerDown?.(event);
-      if (event.button !== 0) return;
+
+      if (event.button !== 0) {
+        return;
+      }
+
       press();
     },
 
@@ -271,16 +302,27 @@ export function useSpringPress<T extends HTMLElement>(
     onKeyDown: (event) => {
       source.onKeyDown?.(event);
       const node = nodeRef.current;
+
       // Ignore auto-repeat or the element pulses while the key is held.
-      if (!node || event.repeat) return;
-      if (!activationKeys(node).includes(event.key)) return;
+      if (!node || event.repeat) {
+        return;
+      }
+
+      if (!activationKeys(node).includes(event.key)) {
+        return;
+      }
+
       press();
     },
 
     onKeyUp: (event) => {
       source.onKeyUp?.(event);
       const node = nodeRef.current;
-      if (!node || !activationKeys(node).includes(event.key)) return;
+
+      if (!node || !activationKeys(node).includes(event.key)) {
+        return;
+      }
+
       release();
     },
 

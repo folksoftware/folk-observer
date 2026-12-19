@@ -26,10 +26,23 @@ const ART_SIZE = 300;
  */
 function titleSize(title: string, withArt: boolean): number {
   const length = withArt ? title.length * 1.5 : title.length;
-  if (length <= 18) return 92;
-  if (length <= 28) return 72;
-  if (length <= 40) return 56;
-  if (length <= 56) return 44;
+
+  if (length <= 18) {
+    return 92;
+  }
+
+  if (length <= 28) {
+    return 72;
+  }
+
+  if (length <= 40) {
+    return 56;
+  }
+
+  if (length <= 56) {
+    return 44;
+  }
+
   return 36;
 }
 
@@ -54,7 +67,7 @@ export function OgCard({
   eyebrow,
   title,
   subtitle,
-  chips = [],
+  chips,
   accentFirstChip = false,
   art,
 }: OgCardProps): ReactElement {
@@ -143,7 +156,7 @@ export function OgCard({
           ) : null}
         </div>
         {art ? (
-          // biome-ignore lint/performance/noImgElement: Satori renders raw img only
+          // oxlint-disable-next-line nextjs/no-img-element -- Satori renders raw img only
           <img
             src={art}
             width={ART_SIZE}
@@ -155,8 +168,9 @@ export function OgCard({
       </div>
 
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-        {chips.map((chip, index) => {
+        {chips?.map((chip, index) => {
           const accent = accentFirstChip && index === 0;
+
           return (
             <div
               key={chip}

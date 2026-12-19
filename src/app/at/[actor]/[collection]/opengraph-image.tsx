@@ -20,14 +20,12 @@ export default async function Image({
   const collection = decodeParam(resolved.collection);
 
   try {
-    if (!isNsid(collection)) throw new Error("not an NSID");
+    if (!isNsid(collection)) {
+      throw new Error("not an NSID");
+    }
+
     const identity = await loadIdentity(raw);
-    const { records } = await loadRecords(
-      identity.pds,
-      identity.did,
-      collection,
-      100,
-    );
+    const { records } = await loadRecords(identity.pds, identity.did, collection, 100);
     const folk = isFolkCollection(collection);
 
     return new ImageResponse(
@@ -38,18 +36,13 @@ export default async function Image({
         chips={[
           folk ? "folk lexicon" : "external lexicon",
           // listRecords is capped at 100, so anything at the cap is a floor.
-          records.length === 100
-            ? "100+ records"
-            : plural(records.length, "record"),
+          records.length === 100 ? "100+ records" : plural(records.length, "record"),
         ]}
         accentFirstChip={folk}
       />,
       size,
     );
   } catch {
-    return new ImageResponse(
-      OgFallback("collection", `Could not read ${collection}`),
-      size,
-    );
+    return new ImageResponse(OgFallback("collection", `Could not read ${collection}`), size);
   }
 }

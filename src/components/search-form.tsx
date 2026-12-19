@@ -7,8 +7,7 @@ import { Button } from "@/components/ui/button";
 import { playerHref, repoHref } from "@/lib/links";
 import styles from "./search-form.module.css";
 
-const TYPEAHEAD_URL =
-  "https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead";
+const TYPEAHEAD_URL = "https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead";
 
 const MIN_QUERY = 3;
 const MAX_SUGGESTIONS = 5;
@@ -23,10 +22,20 @@ type Actor = {
 
 function handlePrefix(input: string): string | null {
   const value = input.trim().replace(/^@/, "");
-  if (!value) return null;
-  if (value.startsWith("at://") || value.startsWith("did:")) return null;
+
+  if (!value) {
+    return null;
+  }
+
+  if (value.startsWith("at://") || value.startsWith("did:")) {
+    return null;
+  }
+
   // A slash means they're partway through pasting a URI, not typing a name.
-  if (value.includes("/")) return null;
+  if (value.includes("/")) {
+    return null;
+  }
+
   return value;
 }
 
@@ -57,8 +66,11 @@ export function SearchForm({
 
   useEffect(() => {
     const prefix = handlePrefix(query);
+
     if (dismissed || !prefix || prefix.length < MIN_QUERY) {
+      // oxlint-disable-next-line react/set-state-in-effect -- stale suggestions go with the query
       setActors([]);
+
       return;
     }
 
@@ -69,13 +81,14 @@ export function SearchForm({
           `${TYPEAHEAD_URL}?q=${encodeURIComponent(prefix)}&limit=${MAX_SUGGESTIONS}`,
           { signal: controller.signal },
         );
-        if (!res.ok) return;
+
+        if (!res.ok) {
+          return;
+        }
+
         const data = await res.json();
-        setActors(
-          Array.isArray(data?.actors)
-            ? data.actors.slice(0, MAX_SUGGESTIONS)
-            : [],
-        );
+
+        setActors(Array.isArray(data?.actors) ? data.actors.slice(0, MAX_SUGGESTIONS) : []);
       } catch {
         // A failed lookup just leaves the plain free-text field - nothing to report.
       }
@@ -90,6 +103,7 @@ export function SearchForm({
   const prefetch = (handle: string) => router.prefetch(hrefFor(handle));
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- focus and Escape anywhere in the form
     <form
       action={action}
       className={styles.form}
@@ -101,7 +115,9 @@ export function SearchForm({
         }
       }}
       onKeyDown={(event) => {
-        if (event.key === "Escape") setDismissed(true);
+        if (event.key === "Escape") {
+          setDismissed(true);
+        }
       }}
     >
       <input
@@ -134,7 +150,7 @@ export function SearchForm({
                 onFocus={() => prefetch(actor.handle)}
               >
                 {actor.avatar ? (
-                  // biome-ignore lint/performance/noImgElement: see above
+                  // oxlint-disable-next-line nextjs/no-img-element -- see above
                   <img
                     className={styles.avatar}
                     src={actor.avatar}
@@ -148,9 +164,7 @@ export function SearchForm({
                 )}
                 <span className={styles.handle}>{actor.handle}</span>
                 {actor.displayName && (
-                  <span className={styles.displayName}>
-                    {actor.displayName}
-                  </span>
+                  <span className={styles.displayName}>{actor.displayName}</span>
                 )}
               </Link>
             </li>

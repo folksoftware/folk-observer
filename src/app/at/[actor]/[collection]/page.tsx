@@ -6,14 +6,9 @@ import { List, Row, RowNote } from "@/components/ui/list";
 import { EmptyState, ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
 import { SectionTitle } from "@/components/ui/section-title";
-import {
-  canonicalActor,
-  displayActor,
-  loadIdentity,
-  loadRecords,
-} from "@/lib/atproto/cached";
+import { canonicalActor, displayActor, loadIdentity, loadRecords } from "@/lib/atproto/cached";
 import { isFolkCollection } from "@/lib/atproto/repo";
-import { AtprotoError } from "@/lib/atproto/resolve";
+import { failureMessage } from "@/lib/atproto/resolve";
 import { isNsid, normalizeActor, tidToDate } from "@/lib/atproto/uri";
 import { breadcrumbList } from "@/lib/jsonld";
 import { collectionHref, decodeParam, recordHref, repoHref } from "@/lib/links";
@@ -31,6 +26,7 @@ export async function generateMetadata({
   }
 
   let identity: Awaited<ReturnType<typeof loadIdentity>>;
+
   try {
     identity = await loadIdentity(raw);
   } catch {
@@ -41,13 +37,10 @@ export async function generateMetadata({
   const canonical = collectionHref(canonicalActor(identity), collection);
 
   let count: number | null = null;
+
   try {
-    const { records } = await loadRecords(
-      identity.pds,
-      identity.did,
-      collection,
-      100,
-    );
+    const { records } = await loadRecords(identity.pds, identity.did, collection, 100);
+
     count = records.length;
   } catch {
     // A listRecords failure still leaves a describable, linkable collection.
@@ -63,9 +56,7 @@ export async function generateMetadata({
     description: truncate(description),
     alternates: { canonical },
     // Non-FOLK collections mirror other apps' data; linkable, not index-worthy.
-    robots: isFolkCollection(collection)
-      ? undefined
-      : { index: false, follow: true },
+    robots: isFolkCollection(collection) ? undefined : { index: false, follow: true },
     openGraph: {
       type: "website",
       url: canonical,
@@ -75,23 +66,19 @@ export async function generateMetadata({
   };
 }
 
-export default async function CollectionPage({
-  params,
-}: PageProps<"/at/[actor]/[collection]">) {
+export default async function CollectionPage({ params }: PageProps<"/at/[actor]/[collection]">) {
   const resolved = await params;
   const raw = decodeParam(resolved.actor);
   const collection = decodeParam(resolved.collection);
   const actor = normalizeActor(raw);
-  if (!actor || !isNsid(collection)) notFound();
+
+  if (!actor || !isNsid(collection)) {
+    notFound();
+  }
 
   try {
     const identity = await loadIdentity(raw);
-    const { records } = await loadRecords(
-      identity.pds,
-      identity.did,
-      collection,
-      100,
-    );
+    const { records } = await loadRecords(identity.pds, identity.did, collection, 100);
     const display = displayActor(identity);
     const canonicalId = canonicalActor(identity);
 
@@ -115,6 +102,7 @@ export default async function CollectionPage({
                 itemListOrder: "https://schema.org/ItemListUnordered",
                 itemListElement: records.map((record, index) => {
                   const key = record.uri.split("/").pop() ?? "";
+
                   return {
                     "@type": "ListItem",
                     position: index + 1,
@@ -135,12 +123,11 @@ export default async function CollectionPage({
             {records.map((record) => {
               const rkey = record.uri.split("/").pop() ?? "";
               const created = tidToDate(rkey);
+
               return (
                 <Row key={record.uri} href={recordHref(raw, collection, rkey)}>
                   <span>{rkey}</span>
-                  {created && (
-                    <RowNote>{created.toISOString().slice(0, 10)}</RowNote>
-                  )}
+                  {created && <RowNote>{created.toISOString().slice(0, 10)}</RowNote>}
                 </Row>
               );
             })}
@@ -149,12 +136,10 @@ export default async function CollectionPage({
       </PageShell>
     );
   } catch (error) {
-    const message =
-      error instanceof AtprotoError ? error.message : "Unexpected failure";
     return (
       <PageShell>
         <Breadcrumbs actor={raw} collection={collection} />
-        <ErrorMessage>{message}</ErrorMessage>
+        <ErrorMessage>{failureMessage(error)}</ErrorMessage>
       </PageShell>
     );
   }

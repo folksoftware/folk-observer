@@ -11,21 +11,10 @@ import { Field, Fields } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
 import { SectionTitle } from "@/components/ui/section-title";
-import {
-  canonicalActor,
-  displayActor,
-  loadIdentity,
-  loadRecord,
-} from "@/lib/atproto/cached";
+import { canonicalActor, displayActor, loadIdentity, loadRecord } from "@/lib/atproto/cached";
 import { blobCid, isFolkCollection } from "@/lib/atproto/repo";
-import { AtprotoError } from "@/lib/atproto/resolve";
-import {
-  formatAtUri,
-  isNsid,
-  isRkey,
-  normalizeActor,
-  tidToDate,
-} from "@/lib/atproto/uri";
+import { failureMessage } from "@/lib/atproto/resolve";
+import { formatAtUri, isNsid, isRkey, normalizeActor, tidToDate } from "@/lib/atproto/uri";
 import { avatarBlobUrl, buildDrawPlan } from "@/lib/avatar";
 import { BADGE_AWARD, isBadgeCollection, loadBadge } from "@/lib/badge";
 import { registerFolkYurei } from "@/lib/diffs-theme";
@@ -46,9 +35,13 @@ export async function generateMetadata({
     title: rkey,
     robots: { index: false, follow: false },
   };
-  if (!isNsid(collection) || !isRkey(rkey)) return hidden;
+
+  if (!isNsid(collection) || !isRkey(rkey)) {
+    return hidden;
+  }
 
   let identity: Awaited<ReturnType<typeof loadIdentity>>;
+
   try {
     identity = await loadIdentity(raw);
   } catch {
@@ -62,13 +55,10 @@ export async function generateMetadata({
   let summary: string | null = null;
   let badgeName: string | null = null;
   let badgeDescription: string | null = null;
+
   try {
-    const record = await loadRecord(
-      identity.pds,
-      identity.did,
-      collection,
-      rkey,
-    );
+    const record = await loadRecord(identity.pds, identity.did, collection, rkey);
+
     summary = summarizeRecord(record.value);
 
     // The same second hop the page body makes. `loadIdentity` and `loadRecord`
@@ -85,6 +75,7 @@ export async function generateMetadata({
         }),
         display,
       });
+
       badgeName = badge?.name ?? null;
       badgeDescription = badge?.description ?? null;
     }
@@ -97,11 +88,10 @@ export async function generateMetadata({
       collection === BADGE_AWARD
         ? `A ${badgeName} badge awarded to ${display}.`
         : `The ${badgeName} badge, defined by ${display}.`;
+
     return {
       title: `${badgeName} — ${collection}`,
-      description: truncate(
-        badgeDescription ? `${awarded} ${badgeDescription}` : awarded,
-      ),
+      description: truncate(badgeDescription ? `${awarded} ${badgeDescription}` : awarded),
       alternates: { canonical },
       robots: { index: false, follow: true },
       openGraph: {
@@ -129,9 +119,7 @@ export async function generateMetadata({
     description: truncate(description),
     alternates: { canonical },
     // `?try=` renders a speculative portrait, not a distinct record.
-    robots: isFolkCollection(collection)
-      ? undefined
-      : { index: false, follow: true },
+    robots: isFolkCollection(collection) ? undefined : { index: false, follow: true },
     openGraph: {
       type: "article",
       url: canonical,
@@ -143,10 +131,11 @@ export async function generateMetadata({
 }
 
 /** `?try=hair:hair_09,background:red` overlays traits without touching the record. */
-function parseTryOn(
-  value: string | string[] | undefined,
-): Record<string, string> {
-  if (typeof value !== "string") return {};
+function parseTryOn(value: string | string[] | undefined): Record<string, string> {
+  if (typeof value !== "string") {
+    return {};
+  }
+
   return Object.fromEntries(
     value
       .split(",")
@@ -163,15 +152,20 @@ function renderPortrait(
   // A composited blob has nothing to layer onto, so an explicit `?try=` falls
   // through to the trait stack and renders a speculative portrait instead.
   const cid = blobCid(value.avatar);
+
   if (cid && Object.keys(tryOn).length === 0) {
     const url = avatarBlobUrl(value.avatar, owner);
-    if (url) return { kind: "blob", url, cid };
+
+    if (url) {
+      return { kind: "blob", url, cid };
+    }
   }
 
   // A blob's own keys (`ref`, `size`, `mimeType`) are not slot ids. Spreading
   // them would silently resolve every slot to its default and pass that off as
   // the user's avatar, so the blob contributes nothing to the draw plan.
   const stored = cid ? {} : ((value.avatar ?? {}) as Record<string, unknown>);
+
   return { kind: "traits", layers: buildDrawPlan({ ...stored, ...tryOn }) };
 }
 
@@ -184,16 +178,14 @@ export default async function RecordPage({
   const collection = decodeParam(resolved.collection);
   const rkey = decodeParam(resolved.rkey);
   const actor = normalizeActor(raw);
-  if (!actor || !isNsid(collection) || !isRkey(rkey)) notFound();
+
+  if (!actor || !isNsid(collection) || !isRkey(rkey)) {
+    notFound();
+  }
 
   try {
     const identity = await loadIdentity(raw);
-    const record = await loadRecord(
-      identity.pds,
-      identity.did,
-      collection,
-      rkey,
-    );
+    const record = await loadRecord(identity.pds, identity.did, collection, rkey);
     const created = tidToDate(rkey);
     const canonical = formatAtUri({
       actor: { type: "did", did: identity.did },
@@ -301,20 +293,16 @@ export default async function RecordPage({
           <Fields>
             <Field label="at-uri">{canonical}</Field>
             <Field label="cid">{record.cid}</Field>
-            {created && (
-              <Field label="rkey time">{created.toISOString()}</Field>
-            )}
+            {created && <Field label="rkey time">{created.toISOString()}</Field>}
           </Fields>
         </Card>
       </PageShell>
     );
   } catch (error) {
-    const message =
-      error instanceof AtprotoError ? error.message : "Unexpected failure";
     return (
       <PageShell>
         <Breadcrumbs actor={raw} collection={collection} rkey={rkey} />
-        <ErrorMessage>{message}</ErrorMessage>
+        <ErrorMessage>{failureMessage(error)}</ErrorMessage>
       </PageShell>
     );
   }

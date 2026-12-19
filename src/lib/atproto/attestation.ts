@@ -49,9 +49,11 @@ function decodeMultikey(multibase: string): {
 } {
   const bytes = base58btc.decode(multibase);
   const curve = CURVES[`${bytes[0]},${bytes[1]}` as keyof typeof CURVES];
+
   if (!curve) {
     throw new Error(`unsupported key type: multicodec ${bytes[0]},${bytes[1]}`);
   }
+
   return { curve, key: bytes.slice(2) };
 }
 
@@ -67,15 +69,18 @@ async function attestationPayload(
     $sig: { ...cleanMeta, repository },
   });
   const cid = CID.createV1(dagCbor.code, await sha256.digest(encoded));
+
   return nobleSha256(cid.bytes);
 }
 
 export function isInlineSignature(value: unknown): value is InlineSignature {
-  if (!value || typeof value !== "object") return false;
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
   const entry = value as InlineSignature;
-  return (
-    typeof entry.key === "string" && typeof entry.signature?.$bytes === "string"
-  );
+
+  return typeof entry.key === "string" && typeof entry.signature?.$bytes === "string";
 }
 
 /** False rather than throwing, so a caller can just drop what will not verify. */
@@ -89,6 +94,7 @@ export async function verifyAttestation(
     const { curve, key } = decodeMultikey(publicKeyMultibase);
     const { signature, ...meta } = entry;
     const payload = await attestationPayload(record, meta, repository);
+
     // `$bytes` is plain unpadded base64, not multibase - hence the 'm' prefix.
     return curve.verify(base64.decode(`m${signature.$bytes}`), payload, key, {
       prehash: false,

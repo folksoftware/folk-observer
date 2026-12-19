@@ -2,11 +2,7 @@
 
 import { FILE_TREE_DEFAULT_ITEM_HEIGHT } from "@pierre/trees";
 import type { FileTreePreloadedData } from "@pierre/trees/react";
-import {
-  FileTree,
-  useFileTree,
-  useFileTreeSelector,
-} from "@pierre/trees/react";
+import { FileTree, useFileTree, useFileTreeSelector } from "@pierre/trees/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -33,16 +29,17 @@ export function CollectionTree({
 }) {
   const router = useRouter();
 
-  const options = useMemo(
-    () => collectionTreeOptions(collections),
-    [collections],
-  );
+  const options = useMemo(() => collectionTreeOptions(collections), [collections]);
 
   const onSelectionChange = useCallback(
     (selected: readonly string[]) => {
       const path = selected[0];
+
       // Namespace groupings are synthetic and have no page of their own.
-      if (!path || isTreeDirectoryPath(path)) return;
+      if (!path || isTreeDirectoryPath(path)) {
+        return;
+      }
+
       router.push(collectionHref(actor, treePathToCollection(path)));
     },
     [actor, router],
@@ -57,10 +54,12 @@ export function CollectionTree({
   //
   // The selector reports 1 until the model has been built, which on the server
   // is every render, so the server-computed estimate drives the height until
-  // mount. Both numbers agree for the initial fully-expanded tree, so adopting
-  // the live count does not shift the layout.
+  // mount. Both numbers agree for the initial collapsed tree, so adopting the
+  // live count does not shift the layout.
   const visibleRows = useFileTreeSelector(model, (m) => m.getVisibleCount());
   const [mounted, setMounted] = useState(false);
+
+  // oxlint-disable-next-line react/set-state-in-effect -- flips once, after hydration
   useEffect(() => setMounted(true), []);
   const rows = mounted ? visibleRows : options.initialVisibleRowCount;
 
@@ -71,6 +70,10 @@ export function CollectionTree({
       style={
         {
           height: rows * FILE_TREE_DEFAULT_ITEM_HEIGHT,
+          // Content-box, so the padding adds to the rows' height rather than
+          // eating into it; the host paints the background behind both.
+          boxSizing: "content-box",
+          paddingBlock: "0.5rem",
           // Match the site palette instead of pulling in a resolved Shiki theme.
           "--trees-bg-override": "var(--raised)",
           "--trees-fg-override": "var(--text-dim)",

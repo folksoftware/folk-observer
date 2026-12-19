@@ -5,16 +5,6 @@ import styles from "./card.module.css";
  * layer their own layout on top from their own module - the surface treatment
  * stays here, in one place.
  */
-export function Card({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={className ? `${styles.card} ${className}` : styles.card}>
-      {children}
-    </div>
-  );
+export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
+  return <div className={className ? `${styles.card} ${className}` : styles.card}>{children}</div>;
 }
