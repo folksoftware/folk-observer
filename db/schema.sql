@@ -24,6 +24,8 @@ create table if not exists observer.app (
   namespaces text[] not null,
   -- at-store's `iconUrl` as given; readers pick the size.
   icon text,
+  -- at-store's `heroImageUrl`: a banner, usually OG-sized.
+  hero text,
   -- DID of `handle`, the app's own account.
   did text,
   tagline text,
@@ -35,6 +37,8 @@ create table if not exists observer.app (
   links text[] not null default '{}',
   listed_at timestamptz
 );
+
+alter table observer.app add column if not exists hero text;
 
 -- Bluesky followers of an app's own account at the end of a UTC day. Each run
 -- stores the AppView count; an account's first run also reconstructs the days

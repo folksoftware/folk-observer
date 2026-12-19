@@ -1,11 +1,10 @@
-import { ImageResponse } from "next/og";
 import { displayActor, loadIdentity, loadRecord } from "@/lib/atproto/cached";
 import { isFolkCollection } from "@/lib/atproto/repo";
 import { formatAtUri, isNsid, isRkey, tidToDate } from "@/lib/atproto/uri";
 import { avatarBlobUrl } from "@/lib/avatar";
 import { BADGE_AWARD, isBadgeCollection, loadBadge } from "@/lib/badge";
 import { decodeParam } from "@/lib/links";
-import { OG_CONTENT_TYPE, OG_SIZE, OgCard, OgFallback } from "@/lib/og";
+import { OG_CONTENT_TYPE, OG_SIZE, OgCard, OgFallback, ogResponse } from "@/lib/og";
 import { loadOgArt } from "@/lib/og-art";
 import { recordFields, summarizeRecord } from "@/lib/record-summary";
 
@@ -77,7 +76,7 @@ export default async function Image({
       ...(summary || badge ? [] : recordFields(record.value, 3)),
     ];
 
-    return new ImageResponse(
+    return ogResponse(
       <OgCard
         eyebrow={badge ? "badge" : "record"}
         title={title}
@@ -86,9 +85,8 @@ export default async function Image({
         accentFirstChip={isFolkCollection(collection)}
         art={art ?? undefined}
       />,
-      size,
     );
   } catch {
-    return new ImageResponse(OgFallback("record", `Could not read ${rkey}`), size);
+    return ogResponse(<OgFallback eyebrow="record" detail={`Could not read ${rkey}`} />);
   }
 }

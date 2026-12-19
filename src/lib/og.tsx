@@ -1,4 +1,7 @@
-import type { ReactElement } from "react";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { ImageResponse } from "next/og";
+import type { ReactElement, ReactNode } from "react";
 import { SITE_NAME } from "./seo";
 
 /**
@@ -10,13 +13,79 @@ import { SITE_NAME } from "./seo";
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-const BG = "#121113";
+export const BG = "#121113";
+export const TEXT = "#fafafa";
+export const DIM = "#a1a1aa";
+
 const RAISED = "#1a191b";
 const BORDER = "#262626";
-const TEXT = "#fafafa";
-const DIM = "#a1a1aa";
 const FAINT = "#71717a";
 const GRASS = "#a1e770";
+
+// Literal paths, so output file tracing ships them; read on first use, as
+// pages import this module for OG_SIZE. Why these two: src/fonts/README.md.
+const loadFonts = async () => {
+  const [geist, geistPixel] = await Promise.all([
+    readFile(join(process.cwd(), "src/fonts/Geist-Regular.ttf")),
+    readFile(join(process.cwd(), "src/fonts/GeistPixel-Uppercase.ttf")),
+  ]);
+
+  return [
+    { name: "Geist", data: geist },
+    { name: "Geist Pixel", data: geistPixel },
+  ];
+};
+let fonts: ReturnType<typeof loadFonts> | undefined;
+
+/** An OG card as a PNG response, with the fonts every card uses. */
+export async function ogResponse(element: ReactElement): Promise<ImageResponse> {
+  fonts ??= loadFonts();
+
+  return new ImageResponse(element, { ...OG_SIZE, fonts: await fonts });
+}
+
+/** The card's box: padded column, top and bottom rows pushed to the edges. */
+export function OgFrame({ children }: { children: ReactNode }) {
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: "64px 72px",
+        background: BG,
+        color: TEXT,
+        fontFamily: "Geist",
+        position: "relative",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** The site wordmark (`components/wordmark.tsx`): same face, tracking and doubled stroke. */
+export function OgWordmark({ size }: { size: number }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        gap: size * 0.5,
+        fontFamily: "Geist Pixel",
+        fontSize: size,
+        lineHeight: 1,
+        letterSpacing: size * 0.055,
+        color: TEXT,
+        WebkitTextStroke: `${size * 0.076}px ${TEXT}`,
+      }}
+    >
+      <div style={{ display: "flex" }}>FOLK</div>
+      <div style={{ display: "flex" }}>OBSERVER</div>
+    </div>
+  );
+}
 
 const ART_SIZE = 300;
 
@@ -72,32 +141,7 @@ export function OgCard({
   art,
 }: OgCardProps): ReactElement {
   return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        background: BG,
-        color: TEXT,
-        padding: "64px 72px",
-        position: "relative",
-      }}
-    >
-      {/* Top hairline: the one bit of brand colour that survives thumbnailing. */}
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: 8,
-          display: "flex",
-          background: GRASS,
-        }}
-      />
-
+    <OgFrame>
       <div
         style={{
           display: "flex",
@@ -110,7 +154,7 @@ export function OgCard({
           textTransform: "uppercase",
         }}
       >
-        <div style={{ display: "flex", color: DIM }}>{SITE_NAME}</div>
+        <OgWordmark size={30} />
         <div style={{ display: "flex" }}>{eyebrow}</div>
       </div>
 
@@ -190,12 +234,12 @@ export function OgCard({
           );
         })}
       </div>
-    </div>
+    </OgFrame>
   );
 }
 
 /** Rendered when the repo, collection, or record could not be read. */
-export function OgFallback(eyebrow: string, detail: string): ReactElement {
+export function OgFallback({ eyebrow, detail }: { eyebrow: string; detail: string }) {
   return (
     <OgCard
       eyebrow={eyebrow}

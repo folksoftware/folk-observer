@@ -1,6 +1,5 @@
-import { ImageResponse } from "next/og";
 import { decodeParam } from "@/lib/links";
-import { OG_CONTENT_TYPE, OG_SIZE, OgCard, OgFallback } from "@/lib/og";
+import { OG_CONTENT_TYPE, OG_SIZE, OgCard, OgFallback, ogResponse } from "@/lib/og";
 import { loadOgArt } from "@/lib/og-art";
 import { loadPlayer } from "@/lib/player";
 
@@ -24,7 +23,7 @@ export default async function Image({ params }: { params: Promise<{ actor: strin
       .filter((name): name is string => Boolean(name))
       .slice(0, MAX_CHIPS);
 
-    return new ImageResponse(
+    return ogResponse(
       <OgCard
         eyebrow="player"
         title={player.name}
@@ -32,9 +31,8 @@ export default async function Image({ params }: { params: Promise<{ actor: strin
         chips={chips}
         art={art ?? undefined}
       />,
-      size,
     );
   } catch {
-    return new ImageResponse(OgFallback("player", `Could not find ${raw}`), size);
+    return ogResponse(<OgFallback eyebrow="player" detail={`Could not find ${raw}`} />);
   }
 }

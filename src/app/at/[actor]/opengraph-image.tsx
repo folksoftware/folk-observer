@@ -1,8 +1,7 @@
-import { ImageResponse } from "next/og";
 import { displayActor, loadIdentity, loadRepo } from "@/lib/atproto/cached";
 import { partitionCollections } from "@/lib/atproto/repo";
 import { decodeParam } from "@/lib/links";
-import { OG_CONTENT_TYPE, OG_SIZE, OgCard, OgFallback } from "@/lib/og";
+import { OG_CONTENT_TYPE, OG_SIZE, OgCard, OgFallback, ogResponse } from "@/lib/og";
 import { hostOf, plural, shortenDid } from "@/lib/seo";
 
 export const alt = "atproto repo on folk.observer";
@@ -17,7 +16,7 @@ export default async function Image({ params }: { params: Promise<{ actor: strin
     const repo = await loadRepo(identity.pds, identity.did);
     const { folk, other } = partitionCollections(repo.collections);
 
-    return new ImageResponse(
+    return ogResponse(
       <OgCard
         eyebrow="repo"
         title={displayActor(identity)}
@@ -29,9 +28,8 @@ export default async function Image({ params }: { params: Promise<{ actor: strin
         ]}
         accentFirstChip={folk.length > 0}
       />,
-      size,
     );
   } catch {
-    return new ImageResponse(OgFallback("repo", `Could not read ${raw}`), size);
+    return ogResponse(<OgFallback eyebrow="repo" detail={`Could not read ${raw}`} />);
   }
 }

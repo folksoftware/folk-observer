@@ -21,7 +21,7 @@ import { registerFolkYurei } from "@/lib/diffs-theme";
 import { breadcrumbList } from "@/lib/jsonld";
 import { collectionHref, decodeParam, recordHref, repoHref } from "@/lib/links";
 import { summarizeRecord } from "@/lib/record-summary";
-import { absoluteUrl, truncate } from "@/lib/seo";
+import { SITE_NAME, absoluteUrl, truncate } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -96,6 +96,7 @@ export async function generateMetadata({
       robots: { index: false, follow: true },
       openGraph: {
         type: "article",
+        siteName: SITE_NAME,
         url: canonical,
         title: badgeName,
         description: truncate(badgeDescription ?? awarded),
@@ -122,6 +123,7 @@ export async function generateMetadata({
     robots: isFolkCollection(collection) ? undefined : { index: false, follow: true },
     openGraph: {
       type: "article",
+      siteName: SITE_NAME,
       url: canonical,
       title: `${rkey} — ${collection}`,
       description: truncate(description),
