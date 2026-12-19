@@ -12,3 +12,9 @@
 .wide {
   max-width: 960px;
 }
+
+@media (max-width: 560px) {
+  .page {
+    padding-top: 1.5rem;
+  }
+}
