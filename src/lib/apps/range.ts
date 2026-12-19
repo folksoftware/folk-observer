@@ -6,6 +6,11 @@ export const DEFAULT_RANGE: Range = 30;
 export const LONGEST_RANGE = Math.max(...RANGES) as Range;
 export const rangeLabel = (range: Range) => `${range}d`;
 
+const ACTIVE_LABELS: Record<Range, string> = { 7: "wau", 30: "mau", 90: "90d" };
+
+/** The name of a range's distinct active accounts: wau, mau, 90d. */
+export const activeLabel = (range: Range) => ACTIVE_LABELS[range];
+
 export type AppsPage = { range: Range; page: number };
 
 /**

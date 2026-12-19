@@ -7,9 +7,9 @@ import { SegmentedNav } from "@/components/ui/segmented-nav";
 import { TextLink } from "@/components/ui/text-link";
 import { UsageChange } from "@/components/usage-change";
 import { isoDay } from "@/lib/apps/days";
-import { formatAverage } from "@/lib/apps/format";
-import { appHref, appsHref, RANGES, type Range, rangeLabel } from "@/lib/apps/range";
-import { APPS_PAGE_SIZE, pageCount, rangeAverage, ranked, type Usage } from "@/lib/apps/usage";
+import { formatCount } from "@/lib/apps/format";
+import { activeLabel, appHref, appsHref, RANGES, type Range, rangeLabel } from "@/lib/apps/range";
+import { APPS_PAGE_SIZE, pageCount, rangeActive, ranked, type Usage } from "@/lib/apps/usage";
 import { APPS_TITLE } from "@/lib/seo";
 import styles from "./apps-ranking.module.css";
 
@@ -21,10 +21,12 @@ function Info({ range }: { range: Range }) {
     <div id={INFO_ID} popover="auto" className={styles.popover}>
       <h2 className={styles.popTitle}>how it's counted</h2>
       <ul>
-        <li>active = wrote records under its namespace that day.</li>
+        <li>active = wrote records under its namespace.</li>
         <li>
-          daily = {rangeLabel(range)} avg. % = vs the {rangeLabel(range)} before.
+          {activeLabel(range)} = accounts active in the last {range} days, each counted once. % = vs
+          the {rangeLabel(range)} before.
         </li>
+        <li>trend = daily active accounts.</li>
         <li>
           not counted: bluesky clients, <span className={styles.nowrap}>read-only</span> apps.
         </li>
@@ -51,7 +53,7 @@ export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range
         homeHref="/"
         lede={
           <>
-            Daily active accounts of every Atmosphere app, from the records it writes.{" "}
+            Active accounts of every Atmosphere app, from the records it writes.{" "}
             <button type="button" className={styles.how} popoverTarget={INFO_ID}>
               how it's counted
             </button>
@@ -77,13 +79,13 @@ export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range
           <span className={styles.ns}>namespace</span>
           <span
             className={styles.value}
-            title={`average daily active accounts over the last ${range} days`}
+            title={`distinct accounts active in the last ${range} days`}
           >
-            daily
+            {activeLabel(range)}
           </span>
           <span
             className={styles.change}
-            title={`daily average of the last ${range} days vs the ${range} before`}
+            title={`active accounts of the last ${range} days vs the ${range} before`}
           >
             {rangeLabel(range)} %
           </span>
@@ -105,7 +107,7 @@ export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range
                     <span className={styles.nsMore}> · {app.namespaces.slice(1).join(" · ")}</span>
                   )}
                 </span>
-                <span className={styles.value}>{formatAverage(rangeAverage(app, range))}</span>
+                <span className={styles.value}>{formatCount(rangeActive(app, range))}</span>
                 <span className={styles.change}>
                   <UsageChange app={app} range={range} />
                 </span>

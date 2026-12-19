@@ -3,10 +3,10 @@ import { TimeChart } from "@/components/time-chart";
 import { SectionTitle } from "@/components/ui/section-title";
 import { UsageChange } from "@/components/usage-change";
 import type { Series } from "@/lib/apps/detail";
-import { formatAverage, formatCount, formatDelta } from "@/lib/apps/format";
-import { DEFAULT_RANGE } from "@/lib/apps/range";
+import { formatCount, formatDelta } from "@/lib/apps/format";
+import { activeLabel, DEFAULT_RANGE, type Range } from "@/lib/apps/range";
 import { getRecentRecords } from "@/lib/apps/records";
-import { rangeAverage, ranked, type Usage, type UsageApp } from "@/lib/apps/usage";
+import { rangeActive, ranked, type Usage, type UsageApp } from "@/lib/apps/usage";
 import styles from "./app-dashboard.module.css";
 
 function Followers({ handle, followers }: { handle: string | null; followers: Series }) {
@@ -25,7 +25,9 @@ function Followers({ handle, followers }: { handle: string | null; followers: Se
   );
 }
 
-/** Daily active accounts, followers of the app's account, latest records. */
+const WEEK: Range = 7;
+
+/** Active accounts, followers of the app's account, latest records. */
 export async function AppDashboard({
   usage,
   app,
@@ -42,11 +44,12 @@ export async function AppDashboard({
     <>
       <div className={styles.charts}>
         <section className={styles.chart}>
-          <SectionTitle>daily active accounts</SectionTitle>
+          <SectionTitle>active accounts</SectionTitle>
           <p className={styles.stats}>
-            <strong>{formatAverage(rangeAverage(app, DEFAULT_RANGE))}</strong> a day over{" "}
-            {DEFAULT_RANGE}d · <UsageChange app={app} range={DEFAULT_RANGE} /> · #{rank} of{" "}
-            {usage.apps.length}
+            <strong>{formatCount(rangeActive(app, WEEK))}</strong> {activeLabel(WEEK)} ·{" "}
+            <strong>{formatCount(rangeActive(app, DEFAULT_RANGE))}</strong>{" "}
+            {activeLabel(DEFAULT_RANGE)} <UsageChange app={app} range={DEFAULT_RANGE} /> · #{rank}{" "}
+            of {usage.apps.length}
           </p>
           <TimeChart days={usage.days} values={app.daily} label="active accounts" />
         </section>

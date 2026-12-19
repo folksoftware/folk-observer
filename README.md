@@ -1,14 +1,14 @@
 # folk.observer
 
-Two views of the Atmosphere, live at [folk.observer](https://folk.observer).
+Live at [folk.observer](https://folk.observer).
 
-**Apps.** Atmosphere apps ranked by daily active accounts: accounts that wrote a record under the app's namespace that day, as estimated by [UFOs](https://ufos.microcosm.blue). Apps and their namespaces come from [at-store](https://atstore.fyi) listings. A daily job stores the counts in Postgres; each app gets a page with its listing, usage chart, followers and latest records.
+**Apps.** Atmosphere apps ranked by WAU, MAU and 90-day active accounts: accounts that wrote records under the app's namespace. Counts from [UFOs](https://ufos.microcosm.blue), apps from [at-store](https://atstore.fyi).
 
-**FOLK.** A browser for [FOLK](https://folk.lol) atproto records. Resolve a handle, DID or `at://` URI and inspect its repo, collections, records and identity, read straight from the PDS that holds them. Artist mode (`/folk?faaah`) shows only the player: avatar, name, and the badges carrying a valid folk.lol attestation.
+**FOLK.** A browser for [FOLK](https://folk.lol) atproto records, read from the PDS that holds them.
 
 ### Install
 
-Requires Node 24, pnpm and a Supabase Postgres (session pooler URL).
+Node 24, pnpm, Supabase Postgres (session pooler URL).
 
 ```sh
 pnpm install
@@ -18,23 +18,22 @@ pnpm dev
 ```
 
 ```sh
-# -- fill the ranking; the first run backfills 180 days
+# -- collect apps data; the first run backfills 180 days
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/apps
 ```
 
 ### Routes
 
-- `/` - apps ranking, 30 days; `/apps[/7d|/90d][/page/n]` for other ranges and pages
-- `/apps/[namespace]` - one app: listing, daily active accounts, followers, recent records
-- `/apps/[namespace]/repo` - the app account's repo
-- `/api/apps` - the ranking as JSON
-- `/folk` - search a handle, DID or `at://` URI; `/folk?faaah` for artist mode
-- `/player/[actor]` - one player: avatar, name, badges
-- `/at/[actor]`, `/at/[actor]/[collection]`, `/at/[actor]/[collection]/[rkey]` - repo, collection, record
+- `/` - apps ranking (MAU); `/apps[/7d|/90d][/page/n]`
+- `/apps/[namespace]`, `/apps/[namespace]/repo` - one app
+- `/api/apps` - ranking JSON
+- `/folk` - search; `/folk?faaah` - artist mode
+- `/player/[actor]` - one player
+- `/at/[actor][/collection][/rkey]` - repo browser
 
 ### Deploy
 
-Vercel. Set `SUPABASE_CONNECTION_STRING` and `CRON_SECRET` in the project env; `vercel.json` runs the collector daily at 04:00 UTC. `pnpm build` reads the database too.
+Vercel, with `SUPABASE_CONNECTION_STRING` and `CRON_SECRET`. The collector runs daily at 04:00 UTC (`vercel.json`). `pnpm build` reads the database.
 
 ### License
 
