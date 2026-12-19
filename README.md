@@ -1,55 +1,42 @@
 # folk.observer
 
-An observer for FOLK atproto records. Resolve a handle, DID, or `at://` URI and
-inspect every collection, record, and identity behind it — read straight from
-the atproto repos that hold them.
+Two views of the Atmosphere, live at [folk.observer](https://folk.observer).
 
-A nerd/artist switch sits next to the wordmark. Nerd is the view described
-above. Artist keeps the title and the search box and answers with the player
-alone — avatar, name, badges — no collections, trees, or raw JSON. The mode
-lives in the URL, so every view stays shareable and statically rendered.
+**Apps.** Atmosphere apps ranked by daily active accounts: accounts that wrote a record under the app's namespace that day, as estimated by [UFOs](https://ufos.microcosm.blue). Apps and their namespaces come from [at-store](https://atstore.fyi) listings. A daily job stores the counts in Postgres; each app gets a page with its listing, usage chart, followers and latest records.
 
-Badge awards live in the player's own repo, so the artist view shows only those
-carrying a valid attestation from folk.lol's `#attestations` key over that exact
-record in that exact repo. The nerd view shows every award and labels it
-`folk signed`, `unsigned`, or `other issuer`.
+**FOLK.** A browser for [FOLK](https://folk.lol) atproto records. Resolve a handle, DID or `at://` URI and inspect its repo, collections, records and identity, read straight from the PDS that holds them. Artist mode (`/folk?faaah`) shows only the player: avatar, name, and the badges carrying a valid folk.lol attestation.
 
-## Development
+### Install
 
-```bash
+Requires Node 20.9+, pnpm and a Supabase Postgres (session pooler URL).
+
+```sh
 pnpm install
+# -- .env.local: SUPABASE_CONNECTION_STRING, CRON_SECRET
+psql "$SUPABASE_CONNECTION_STRING" -f db/schema.sql
 pnpm dev
 ```
 
-Open http://localhost:3000.
+```sh
+# -- fill the ranking; the first run backfills 180 days
+curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/apps
+```
 
-## Routes
+### Routes
 
-- `/` - Atmosphere apps ranked by daily active accounts over 30 days
-- `/apps[/7d|/90d][/page/n]` - the other ranges (7, 90 days) and pages; `/apps`
-  redirects to `/`
-- `/apps/[namespace]` - one app: listing, daily active accounts, followers of
-  its account, recent records
-- `/apps/[namespace]/repo` - the app account's repo, as `/at/[actor]` shows it
-- `/api/apps` - the ranking data as JSON
-- `/folk` - search for a handle, DID, or `at://` URI
-- `/folk?faaah` - the same search, stripped to the player it finds
-- `/player/[actor]` - one player: avatar, name, badges, nothing technical
-- `/at/[actor]` - repo overview
-- `/at/[actor]/[collection]` - records in a collection
-- `/at/[actor]/[collection]/[rkey]` - a single record
+- `/` - apps ranking, 30 days; `/apps[/7d|/90d][/page/n]` for other ranges and pages
+- `/apps/[namespace]` - one app: listing, daily active accounts, followers, recent records
+- `/apps/[namespace]/repo` - the app account's repo
+- `/api/apps` - the ranking as JSON
+- `/folk` - search a handle, DID or `at://` URI; `/folk?faaah` for artist mode
+- `/player/[actor]` - one player: avatar, name, badges
+- `/at/[actor]`, `/at/[actor]/[collection]`, `/at/[actor]/[collection]/[rkey]` - repo, collection, record
 
-## Stack
+### Deploy
 
-Next.js · React · TS · oxlint · oxfmt · `@pierre/diffs` · `@pierre/trees`
+Vercel. Set `SUPABASE_CONNECTION_STRING` and `CRON_SECRET` in the project env; `vercel.json` runs the collector daily at 04:00 UTC. `pnpm build` reads the database too.
 
-## License
+### License
 
-MIT - see [`LICENSE`](LICENSE).
-
-The bundled Commit Mono font is not covered by that: it is licensed separately
-under the SIL Open Font License 1.1, see [`src/fonts/LICENSE`](src/fonts/LICENSE).
-
-The cursor set in [`public/cursor`](public/cursor) is not covered either. It was
-copied from [tonsky](https://tonsky.me/) without any permission whatsoever, and
-i hope he doesn't mind.
+Copyright © 2026 [Folk Software](https://folk.software). MIT - see [`LICENSE`](LICENSE).
+<small>Except the [font](src/fonts/LICENSE) (OFL 1.1) and [cursors](public/cursor), borrowed from [tonsky](https://tonsky.me/).</small>
