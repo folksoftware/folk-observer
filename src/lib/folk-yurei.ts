@@ -1,4 +1,4 @@
-import type { ThemeRegistration } from "@pierre/diffs";
+import type { ThemeRegistration } from "shiki";
 
 /**
  * folk-yurei, ported from the Neovim colorscheme at folksoftware/nvim

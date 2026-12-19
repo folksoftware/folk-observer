@@ -1,24 +1,12 @@
-import { DEFAULT_RANGE, RANGES, rangeLabel } from "@/lib/apps/range";
-import { getUsage, ranked } from "@/lib/apps/usage";
-import { OG_CONTENT_TYPE, OG_SIZE, OgCard, ogResponse } from "@/lib/og";
-import { APPS_TITLE } from "@/lib/seo";
+import { OG_CONTENT_TYPE, OG_SIZE, OgSiteCard, ogResponse } from "@/lib/og";
+import { SITE_NAME } from "@/lib/seo";
 
-export const alt = `${APPS_TITLE}, by daily active accounts`;
+const SLOGAN = "daily active accounts, from public records on atmosphere";
+
+export const alt = `${SITE_NAME}: ${SLOGAN}`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
-export default async function Image() {
-  const usage = await getUsage();
-  const leaders = ranked(usage, DEFAULT_RANGE)
-    .slice(0, 3)
-    .map((app) => app.name);
-
-  return ogResponse(
-    <OgCard
-      eyebrow="atmosphere"
-      title="apps"
-      subtitle={`daily active accounts, from public records. top: ${leaders.join(", ")}.`}
-      chips={[`${usage.apps.length} apps`, RANGES.map(rangeLabel).join(" · "), "public records"]}
-    />,
-  );
+export default function Image() {
+  return ogResponse(<OgSiteCard subtitle={SLOGAN} />);
 }

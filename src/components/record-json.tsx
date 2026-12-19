@@ -14,6 +14,6 @@ registerFolkYurei();
  * server, which means the highlighted markup is in the HTML on first paint and
  * hydration only re-attaches interaction.
  */
-export function RecordJson(props: PreloadedFileResult<undefined>) {
+export function RecordJson(props: PreloadedFileResult<undefined, undefined>) {
   return <File {...props} />;
 }
