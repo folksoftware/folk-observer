@@ -22,20 +22,36 @@ type UfosRecord = {
 
 const prefixPage = (params: Params) => getJson<PrefixPage>(`${UFOS}/prefix`, params);
 
+const midnight = (day: number) => `${isoDay(day)}T00:00:00Z`;
+
 /**
  * Estimated distinct accounts that created, updated or deleted any record
- * under the namespace on a UTC day. `/prefix` is the only UFOs endpoint that
- * merges accounts across a namespace's collections.
+ * under the namespace from `first` through `last` (UTC days), each counted
+ * once. `/prefix` is the only UFOs endpoint that merges accounts across a
+ * namespace's collections.
  */
-export async function fetchActive(namespace: string, day: number): Promise<number> {
+async function fetchAccounts(namespace: string, first: number, last: number) {
   const page = await prefixPage({
     prefix: namespace,
-    since: `${isoDay(day)}T00:00:00Z`,
-    until: `${isoDay(day + DAY)}T00:00:00Z`,
+    since: midnight(first),
+    until: midnight(last + DAY),
+    limit: "200",
   });
+
+  // `total` merges only the children on the page.
+  if (page.cursor) {
+    throw new Error(`${namespace} has over 200 children: UFOs total would be partial`);
+  }
 
   return page.total.dids_estimate;
 }
+
+/** Distinct accounts active under the namespace on a UTC day. */
+export const fetchActive = (namespace: string, day: number) => fetchAccounts(namespace, day, day);
+
+/** Distinct accounts active under the namespace over `days` UTC days ending with `last`. */
+export const fetchWindow = (namespace: string, last: number, days: number) =>
+  fetchAccounts(namespace, last - (days - 1) * DAY, last);
 
 /** Direct children of a prefix seen since `since`, all pages. */
 const fetchChildren = (prefix: string, since: string) =>

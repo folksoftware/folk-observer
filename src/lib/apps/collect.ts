@@ -6,12 +6,14 @@ import { mapPool } from "./http";
 import { assignNamespaces } from "./namespaces";
 import { overrides } from "./overrides";
 import { fetchActive } from "./ufos";
+import { collectWindows } from "./windows";
 
 /**
  * Stores raw data only: UFOs counts for namespace-days missing from Postgres,
- * each inserted as it arrives so a run that dies midway resumes, then the app
- * registry. The registry is replaced last, so readers never see an app whose
- * days are not all stored. Then follower counts of the apps' own accounts.
+ * each inserted as it arrives so a run that dies midway resumes, then the
+ * ranges' distinct counts ending with the last day, then the app registry.
+ * The registry is replaced last, so readers never see an app whose days are
+ * not all stored. Then follower counts of the apps' own accounts.
  * Aggregation happens on read (`getUsage`, `getAppDetail`).
  */
 export async function collectApps() {
@@ -52,6 +54,9 @@ export async function collectApps() {
     `;
   });
 
+  const last = days.at(-1) as number;
+  const windows = await collectWindows(namespaces, last);
+
   await sql.begin(async (tx) => {
     await tx`delete from observer.app`;
     await tx`insert into observer.app ${tx(apps)}`;
@@ -63,7 +68,8 @@ export async function collectApps() {
   return {
     apps: apps.length,
     fetched: missing.length,
+    windows,
     followers,
-    through: isoDay(days.at(-1) as number),
+    through: isoDay(last),
   };
 }

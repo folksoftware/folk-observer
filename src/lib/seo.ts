@@ -19,7 +19,7 @@ export const SITE_DESCRIPTION =
 export const APPS_TITLE = "atmosphere apps";
 
 export const APPS_DESCRIPTION =
-  "Daily active accounts of every Atmosphere app that writes its own records, counted from public atproto repos.";
+  "Weekly and monthly active accounts of every Atmosphere app that writes its own records, counted from public atproto repos.";
 
 /**
  * Absolute origin, no trailing slash. Vercel exposes the production domain to

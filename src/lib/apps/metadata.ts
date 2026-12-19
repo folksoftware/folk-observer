@@ -49,7 +49,7 @@ export async function appMetadata(app: UsageApp, tab: AppTab): Promise<Metadata>
   const { tagline } = await getAppDetail(app.uri);
   const title = `${app.name}${tab === "repo" ? " repo" : ""} - ${APPS_TITLE}`;
   const description = truncate(
-    `Daily active accounts, followers and recent records of ${app.name}${tagline ? `: ${tagline}` : "."}`,
+    `Active accounts, followers and recent records of ${app.name}${tagline ? `: ${tagline}` : "."}`,
   );
   const handle = tab === "repo" ? app.handle : null;
   const url = handle

@@ -1,5 +1,5 @@
 /**
- * The /apps ranking: daily active accounts of every at-store app that writes
+ * The /apps ranking: active accounts of every at-store app that writes
  * records under a namespace of its own. `collectApps` stores raw counts once a
  * day; this aggregates them on read, behind the Next data cache.
  */
@@ -7,12 +7,17 @@ import { unstable_cache } from "next/cache";
 import { sql } from "@/lib/db";
 import type { Listing } from "./atstore";
 import { daysEnding, unixDay, WINDOW_DAYS } from "./days";
-import { LONGEST_RANGE, type Range } from "./range";
+import { LONGEST_RANGE, RANGES, type Range } from "./range";
+
+/** Distinct active accounts over a range, and over the range before it. */
+export type Active = { current: number; previous: number };
 
 export type UsageApp = Pick<Listing, "uri" | "name" | "type" | "url" | "handle" | "icon"> & {
   namespaces: string[];
   /** Daily active accounts, aligned with `Usage.days`. */
   daily: number[];
+  /** Per range (7, 30, 90): WAU, MAU and 90-day actives, ending with the last day. */
+  active: Record<Range, Active>;
 };
 
 export type Usage = {
@@ -24,13 +29,22 @@ export type Usage = {
 /** Revalidated by the collector after each run. */
 export const USAGE_TAG = "apps-usage";
 
+// A namespace without rows yields null arrays and objects, a missing window a null value.
+const complete = (app: UsageApp) =>
+  app.daily?.length === WINDOW_DAYS &&
+  RANGES.every(
+    (r) => Number.isInteger(app.active?.[r]?.current) && Number.isInteger(app.active[r].previous),
+  );
+
 export const getUsage = unstable_cache(
   async (): Promise<Usage> => {
-    // The latest day every registered namespace has: a run that dies midway
-    // leaves some namespaces a day ahead of others.
+    // The latest day every registered namespace has windows for. The collector
+    // stores a day's windows after its daily counts, all of a namespace's in
+    // one insert, so a run that dies midway leaves some namespaces behind but
+    // none half-done.
     const [{ through } = { through: null }] = await sql<{ through: string | null }[]>`
       select min(last)::text as through from (
-        select max(day) as last from observer.namespace_activity
+        select max(day) as last from observer.namespace_window
         where namespace in (select unnest(namespaces) from observer.app)
         group by namespace
       ) per_namespace
@@ -41,10 +55,10 @@ export const getUsage = unstable_cache(
     }
 
     // UFOs cannot merge accounts across prefixes, so an app with several
-    // namespaces counts its busiest one each day.
+    // namespaces counts its busiest one, each day and each window.
     const apps = await sql<UsageApp[]>`
       select app.uri, app.name, app.type, app.url, app.handle, app.icon,
-        app.namespaces, busiest.daily
+        app.namespaces, busiest.daily, windows.active
       from observer.app, lateral (
         select array_agg(accounts order by day) as daily from (
           select day, max(accounts) as accounts
@@ -54,13 +68,27 @@ export const getUsage = unstable_cache(
             and day <= ${through}::date
           group by day
         ) per_day
-      ) busiest
+      ) busiest, lateral (
+        select jsonb_object_agg(
+          days, jsonb_build_object('current', current, 'previous', previous)
+        ) as active
+        from (
+          select days,
+            max(accounts) filter (where day = ${through}::date) as current,
+            max(accounts) filter (where day = ${through}::date - days) as previous
+          from observer.namespace_window
+          where namespace = any(app.namespaces)
+            and days = any(${[...RANGES]}::int[])
+            and (day = ${through}::date or day = ${through}::date - days)
+          group by days
+        ) per_range
+      ) windows
       order by app.name
     `;
-    const gap = apps.find((app) => app.daily?.length !== WINDOW_DAYS);
+    const gap = apps.find((app) => !complete(app));
 
     if (gap) {
-      throw new Error(`missing days for ${gap.namespaces.join()}`);
+      throw new Error(`missing data for ${gap.namespaces.join()}`);
     }
 
     return { days: daysEnding(unixDay(through), WINDOW_DAYS), apps };
@@ -73,23 +101,21 @@ export const APPS_PAGE_SIZE = 20;
 
 export const pageCount = (usage: Usage) => Math.ceil(usage.apps.length / APPS_PAGE_SIZE);
 
-const average = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
+/** Distinct accounts active in the last `range` days. */
+export const rangeActive = (app: UsageApp, range: Range) => app.active[range].current;
 
-/** Average daily active accounts over the last `range` days. */
-export const rangeAverage = (app: UsageApp, range: Range) => average(app.daily.slice(-range));
-
-/** That average against the `range` days before; null when those had none. */
+/** That against the `range` days before; null when those had none. */
 export function rangeChange(app: UsageApp, range: Range): number | null {
-  const previous = average(app.daily.slice(-2 * range, -range));
+  const { current, previous } = app.active[range];
 
-  return previous > 0 ? rangeAverage(app, range) / previous - 1 : null;
+  return previous > 0 ? current / previous - 1 : null;
 }
 
-/** Apps by `rangeAverage`; ties by the longest range's average, then name. */
+/** Apps by `rangeActive`; ties by the longest range's, then name. */
 export const ranked = (usage: Usage, range: Range): UsageApp[] =>
   usage.apps.toSorted(
     (a, b) =>
-      rangeAverage(b, range) - rangeAverage(a, range) ||
-      rangeAverage(b, LONGEST_RANGE) - rangeAverage(a, LONGEST_RANGE) ||
+      rangeActive(b, range) - rangeActive(a, range) ||
+      rangeActive(b, LONGEST_RANGE) - rangeActive(a, LONGEST_RANGE) ||
       a.name.localeCompare(b.name),
   );

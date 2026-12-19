@@ -13,6 +13,17 @@ create table if not exists observer.namespace_activity (
   primary key (namespace, day)
 );
 
+-- Distinct accounts that wrote under a namespace over `days` UTC days ending
+-- with `day` (WAU, MAU, ...), estimated by UFOs. Daily rows cannot give this:
+-- an account active on several days counts once. Rows never change.
+create table if not exists observer.namespace_window (
+  namespace text not null,
+  day date not null,
+  days integer not null,
+  accounts integer not null,
+  primary key (namespace, day, days)
+);
+
 -- at-store listings that own a namespace, with the namespaces the collector
 -- assigned. Replaced at the end of each complete run.
 create table if not exists observer.app (
