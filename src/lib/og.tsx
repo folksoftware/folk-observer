@@ -66,8 +66,13 @@ export function OgFrame({ children }: { children: ReactNode }) {
   );
 }
 
-/** The site wordmark (`components/wordmark.tsx`): same face, tracking and doubled stroke. */
-export function OgWordmark({ size }: { size: number }) {
+/**
+ * The site wordmark (`components/wordmark.tsx`): same face, tracking and doubled stroke.
+ * `domain` spells it as the domain, FOLK.OBSERVER.
+ */
+export function OgWordmark({ size, domain = false }: { size: number; domain?: boolean }) {
+  const words = domain ? ["FOLK.OBSERVER"] : ["FOLK", "OBSERVER"];
+
   return (
     <div
       style={{
@@ -81,9 +86,32 @@ export function OgWordmark({ size }: { size: number }) {
         WebkitTextStroke: `${size * 0.076}px ${TEXT}`,
       }}
     >
-      <div style={{ display: "flex" }}>FOLK</div>
-      <div style={{ display: "flex" }}>OBSERVER</div>
+      {words.map((word) => (
+        <div key={word} style={{ display: "flex" }}>
+          {word}
+        </div>
+      ))}
     </div>
+  );
+}
+
+/** The site's own card: the domain wordmark, centred, over one line of text. */
+export function OgSiteCard({ subtitle }: { subtitle: string }): ReactElement {
+  return (
+    <OgFrame>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          flexGrow: 1,
+          gap: 32,
+        }}
+      >
+        <OgWordmark size={112} domain />
+        <div style={{ display: "flex", fontSize: 32, lineHeight: 1.4, color: DIM }}>{subtitle}</div>
+      </div>
+    </OgFrame>
   );
 }
 
