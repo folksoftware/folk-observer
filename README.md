@@ -8,7 +8,7 @@ Two views of the Atmosphere, live at [folk.observer](https://folk.observer).
 
 ### Install
 
-Requires Node 20.9+, pnpm and a Supabase Postgres (session pooler URL).
+Requires Node 24, pnpm and a Supabase Postgres (session pooler URL).
 
 ```sh
 pnpm install
