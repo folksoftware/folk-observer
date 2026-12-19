@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { AppPage } from "@/components/app-page";
 import { AppsRanking } from "@/components/apps-ranking";
 import { appMetadata, rankingMetadata } from "@/lib/apps/metadata";
-import { appHref, appsSlugs, parseAppSlug, parseAppsSlug } from "@/lib/apps/range";
+import { appHref, appsSlugs, parseAppSlug, parseAppsSlug, slugPath } from "@/lib/apps/range";
 import { getUsage, pageCount } from "@/lib/apps/usage";
 
 // /apps/page/N, /apps/7d, /apps/7d/page/N, ... (the first page is `/`): built
@@ -31,7 +31,7 @@ async function parse(params: PageProps<"/apps/[[...slug]]">["params"]) {
   const href = appHref(app.app, app.tab);
 
   // Another of the app's namespaces: send it to the one the page lives at.
-  if (href !== ["/apps", ...(slug ?? [])].join("/")) {
+  if (href !== slugPath(slug)) {
     permanentRedirect(href);
   }
 

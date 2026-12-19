@@ -1,4 +1,4 @@
-import { getJson, mapPool, type Params } from "./http";
+import { getJson, mapPool, paginate, type Params } from "./http";
 
 const XRPC = "https://atstore.fyi/xrpc/";
 
@@ -57,21 +57,15 @@ const xrpc = <T>(method: string, params: Params) => getJson<T>(`${XRPC}${method}
 
 // Apps and games only: `protocol/*` listings are SDKs and servers without a login.
 export async function fetchListings(): Promise<Listing[]> {
-  const found: SearchPage["listings"] = [];
-  let cursor: string | undefined;
-
-  do {
-    // oxlint-disable-next-line no-await-in-loop -- pages follow each other
+  const found = await paginate(async (cursor) => {
     const page = await xrpc<SearchPage>("fyi.atstore.directory.searchListings", {
       limit: "100",
       sort: "alphabetical",
       cursor,
     });
 
-    found.push(...page.listings);
-    cursor = page.listings.length > 0 ? page.cursor : undefined;
-  } while (cursor);
-
+    return { items: page.listings, cursor: page.listings.length > 0 ? page.cursor : undefined };
+  });
   const apps = found.filter((l) => !l.categorySlug.startsWith("protocol"));
 
   return mapPool(apps, 3, async (l) => {

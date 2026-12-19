@@ -3,7 +3,7 @@ import { getJson, mapPool } from "./http";
 const APPVIEW = "https://public.api.bsky.app/xrpc/";
 const BATCH = 25;
 
-export type Profile = { did: string; handle: string; followersCount?: number };
+type Profile = { did: string; handle: string; followersCount?: number };
 
 /**
  * Bluesky AppView profiles, 25 per request. Deleted, deactivated and

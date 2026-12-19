@@ -7,7 +7,7 @@ import { type AppTab, appHref, appsHref, DEFAULT_RANGE, type Range, rangeLabel }
 import type { UsageApp } from "./usage";
 
 /** The /apps card. Pages that set `openGraph` drop inherited images, so they name it. */
-export const APPS_OG_IMAGE = "/apps/opengraph-image";
+const APPS_OG_IMAGE = "/apps/opengraph-image";
 
 const pageMetadata = (title: string, description: string, url: string): Metadata => ({
   title,

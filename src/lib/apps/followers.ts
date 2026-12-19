@@ -2,7 +2,7 @@ import { tidToDate } from "@/lib/atproto/uri";
 import { sql } from "@/lib/db";
 import { fetchProfiles } from "./appview";
 import { DAY, isoDay } from "./days";
-import { getJson, mapPool } from "./http";
+import { getJson, mapPool, paginate } from "./http";
 
 const CONSTELLATION = "https://constellation.microcosm.blue/xrpc/";
 
@@ -13,12 +13,8 @@ type Backlinks = { records: { rkey: string }[]; cursor: string | null };
  * TID record key, from Constellation's backlink index. Pages come newest
  * first, so a page with none that recent ends the walk.
  */
-async function fetchFollowTimes(did: string, since: number) {
-  const times: number[] = [];
-  let cursor: string | undefined;
-
-  do {
-    // oxlint-disable-next-line no-await-in-loop -- pages follow each other
+const fetchFollowTimes = (did: string, since: number) =>
+  paginate(async (cursor) => {
     const page = await getJson<Backlinks>(`${CONSTELLATION}blue.microcosm.links.getBacklinks`, {
       subject: did,
       source: "app.bsky.graph.follow:subject",
@@ -29,12 +25,8 @@ async function fetchFollowTimes(did: string, since: number) {
       .map((r) => (tidToDate(r.rkey)?.getTime() ?? 0) / 1000)
       .filter((t) => t >= since);
 
-    times.push(...recent);
-    cursor = recent.length > 0 ? (page.cursor ?? undefined) : undefined;
-  } while (cursor);
-
-  return times;
-}
+    return { items: recent, cursor: recent.length > 0 ? page.cursor : null };
+  });
 
 /**
  * Followers at the end of each of `days`: today's count minus the follows

@@ -48,7 +48,9 @@ export const loadRecord = cache(
  * canonical the two spellings compete as duplicates. The handle wins when it
  * verifies both ways, otherwise the DID is the only stable name.
  */
-export function canonicalActor(identity: Identity): string {
+export function canonicalActor(
+  identity: Pick<Identity, "did" | "handle" | "handleVerified">,
+): string {
   return identity.handleVerified && identity.handle ? identity.handle : identity.did;
 }
 

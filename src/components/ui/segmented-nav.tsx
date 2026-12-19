@@ -4,7 +4,7 @@ import Link from "next/link";
 import styles from "./segmented-nav.module.css";
 import { useSpringPress } from "./use-spring-press";
 
-export type SegmentedLink = {
+type SegmentedLink = {
   href: string;
   label: string;
   current: boolean;

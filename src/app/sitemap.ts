@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { appHref, appsHref, appsPages, DEFAULT_RANGE } from "@/lib/apps/range";
 import { getUsage, pageCount } from "@/lib/apps/usage";
+import { canonicalActor } from "@/lib/atproto/cached";
 import { getFolkLexicons, getFolkRepos } from "@/lib/folk";
 import { collectionHref, playerHref, repoHref } from "@/lib/links";
 import { folkHref } from "@/lib/mode";
@@ -8,7 +9,8 @@ import { PROFILE_COLLECTION } from "@/lib/player";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
- * Only FOLK repos and their FOLK collections. The observer can render any repo
+ * The apps ranking and app dashboards, then only FOLK repos and their FOLK
+ * collections. The observer can render any repo
  * on the network, which is an unbounded URL space - offering all of it to a
  * crawler would be a crawl-budget sink and a pile of duplicate content mirrored
  * from other apps. Individual records are left to be discovered by following
@@ -49,8 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const repos = await getFolkRepos(lexicons).catch(() => []);
 
   const entries = repos.flatMap((repo) => {
-    // Prefer the handle: it is what the canonical tag on the page points at.
-    const actor = repo.handleVerified && repo.handle ? repo.handle : repo.did;
+    // What the canonical tag on the page points at.
+    const actor = canonicalActor(repo);
 
     return [
       {

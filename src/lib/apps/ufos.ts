@@ -1,5 +1,5 @@
 import { DAY, isoDay } from "./days";
-import { getJson, mapPool, type Params } from "./http";
+import { getJson, mapPool, paginate, type Params } from "./http";
 
 const UFOS = "https://ufos-api.microcosm.blue";
 
@@ -38,20 +38,12 @@ export async function fetchActive(namespace: string, day: number): Promise<numbe
 }
 
 /** Direct children of a prefix seen since `since`, all pages. */
-async function fetchChildren(prefix: string, since: string) {
-  const children: Child[] = [];
-  let cursor: string | undefined;
-
-  do {
-    // oxlint-disable-next-line no-await-in-loop -- pages follow each other
+const fetchChildren = (prefix: string, since: string) =>
+  paginate(async (cursor) => {
     const page = await prefixPage({ prefix, since, limit: "200", cursor });
 
-    children.push(...page.children);
-    cursor = page.cursor ?? undefined;
-  } while (cursor);
-
-  return children;
-}
+    return { items: page.children, cursor: page.cursor };
+  });
 
 /** Collections under the prefixes seen since `since`, one level at a time. */
 export async function fetchCollections(prefixes: string[], since: string) {

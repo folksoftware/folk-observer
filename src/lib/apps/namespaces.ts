@@ -144,17 +144,9 @@ export function assignNamespaces(
   }
 
   for (const [uri, { add = [], remove = [] }] of Object.entries(overrides)) {
-    const set = owned.get(uri) ?? new Set();
+    const kept = [...(owned.get(uri) ?? []), ...add].filter((ns) => !remove.includes(ns));
 
-    for (const ns of add) {
-      set.add(ns);
-    }
-
-    for (const ns of remove) {
-      set.delete(ns);
-    }
-
-    owned.set(uri, set);
+    owned.set(uri, new Set(kept));
   }
 
   // Keep the shortest namespaces: "a.b" already covers "a.b.c".

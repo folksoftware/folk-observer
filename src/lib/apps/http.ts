@@ -47,6 +47,24 @@ async function fetchJson<T>(url: string, attempt: number): Promise<T> {
 export const getJson = <T>(base: string, params: Params) =>
   fetchJson<T>(`${base}?${query(params)}`, 1);
 
+/** Every page's items, following cursors until a page returns none. */
+export async function paginate<T>(
+  fetchPage: (cursor: string | undefined) => Promise<{ items: T[]; cursor?: string | null }>,
+): Promise<T[]> {
+  const items: T[] = [];
+  let cursor: string | undefined;
+
+  do {
+    // oxlint-disable-next-line no-await-in-loop -- pages follow each other
+    const page = await fetchPage(cursor);
+
+    items.push(...page.items);
+    cursor = page.cursor ?? undefined;
+  } while (cursor);
+
+  return items;
+}
+
 export async function mapPool<T, R>(
   items: T[],
   limit: number,

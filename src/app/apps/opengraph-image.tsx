@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { DEFAULT_RANGE } from "@/lib/apps/range";
+import { DEFAULT_RANGE, RANGES, rangeLabel } from "@/lib/apps/range";
 import { getUsage, ranked } from "@/lib/apps/usage";
 import { OG_CONTENT_TYPE, OG_SIZE, OgCard } from "@/lib/og";
 import { APPS_TITLE } from "@/lib/seo";
@@ -19,7 +19,7 @@ export default async function Image() {
       eyebrow="atmosphere"
       title="apps"
       subtitle={`daily active accounts, from public records. top: ${leaders.join(", ")}.`}
-      chips={[`${usage.apps.length} apps`, "7d · 30d · 90d", "public records"]}
+      chips={[`${usage.apps.length} apps`, RANGES.map(rangeLabel).join(" · "), "public records"]}
     />,
     size,
   );

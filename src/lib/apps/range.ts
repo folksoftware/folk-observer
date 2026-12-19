@@ -22,6 +22,9 @@ export function appsHref(range: Range, page = 1): string {
   return page === 1 ? base : `${base}/page/${page}`;
 }
 
+/** The path a slug of the /apps catch-all route names. */
+export const slugPath = (slug: string[] = []) => ["/apps", ...slug].join("/");
+
 /** Every ranking page: pages 1..pageCount of each range. */
 export const appsPages = (pageCount: number): AppsPage[] =>
   RANGES.flatMap((range) => Array.from({ length: pageCount }, (_, i) => ({ range, page: i + 1 })));
@@ -54,27 +57,23 @@ export function parseAppSlug<T extends { namespaces: string[]; handle: string | 
   slug: string[] = [],
   apps: T[],
 ): { app: T; tab: AppTab } | undefined {
-  const [namespace, tab = "dashboard", ...rest] = slug;
-  const app = apps.find((a) => namespace && a.namespaces.includes(namespace));
+  const [namespace, tab, ...rest] = slug;
+  const app = namespace ? apps.find((a) => a.namespaces.includes(namespace)) : undefined;
 
   if (!app || rest.length > 0) {
     return undefined;
   }
 
-  if (tab === "dashboard" && slug.length === 1) {
-    return { app, tab };
+  if (tab === undefined) {
+    return { app, tab: "dashboard" };
   }
 
-  if (tab === "repo" && app.handle) {
-    return { app, tab };
-  }
-
-  return undefined;
+  return tab === "repo" && app.handle ? { app, tab } : undefined;
 }
 
 /** The page a slug names, if `appsHref` produces it. */
 export function parseAppsSlug(slug: string[] = [], pageCount: number): AppsPage | undefined {
-  const path = ["/apps", ...slug].join("/");
+  const path = slugPath(slug);
 
   return appsPages(pageCount).find(({ range, page }) => appsHref(range, page) === path);
 }
