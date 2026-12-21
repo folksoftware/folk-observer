@@ -5,10 +5,9 @@ import { Sparkline } from "@/components/sparkline";
 import { cell, Table, TableHead, TableRows, tableRow } from "@/components/ui/table";
 import { TextLink } from "@/components/ui/text-link";
 import { UsageChange } from "@/components/usage-change";
-import { isoDay } from "@/lib/apps/days";
 import { formatCount } from "@/lib/apps/format";
 import { activeLabel, appHref, appsHref, onPage, type Range, rangeLabel } from "@/lib/apps/range";
-import { pageCount, rangeActive, ranked, type Usage } from "@/lib/apps/usage";
+import { lastDay, pageCount, rangeActive, ranked, type Usage } from "@/lib/apps/usage";
 import { APPS_TITLE } from "@/lib/seo";
 import styles from "./apps-ranking.module.css";
 
@@ -42,7 +41,7 @@ export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range
       page={page}
       pages={pageCount(usage)}
       pageHref={(p) => appsHref(range, p)}
-      through={isoDay(usage.days.at(-1) ?? 0)}
+      through={lastDay(usage)}
     >
       <Table className={styles.table}>
         <TableHead>

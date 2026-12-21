@@ -49,20 +49,9 @@ export function childLabel(
   return collection ? name : `${name}.*`;
 }
 
+/** `through` is the last day, `YYYY-MM-DD`: the usage snapshot's, so every table ends on one day. */
 export const getActivity = unstable_cache(
-  async (range: Range): Promise<Activity> => {
-    const [{ through } = { through: null }] = await sql<{ through: string | null }[]>`
-      select min(last)::text as through from (
-        select max(day) as last from observer.namespace_activity
-        where namespace in (select unnest(namespaces) from observer.app)
-        group by namespace
-      ) per_namespace
-    `;
-
-    if (!through) {
-      throw new Error("no apps data: run the collector");
-    }
-
+  async (range: Range, through: string): Promise<Activity> => {
     // The day before the range: lower bounds are exclusive.
     const before = isoDay(unixDay(through) - range * DAY);
     const apps = await sql<Omit<AppWrites, "children">[]>`

@@ -6,7 +6,7 @@ import { UsageChange } from "@/components/usage-change";
 import type { Series } from "@/lib/apps/detail";
 import { formatCount, formatDelta } from "@/lib/apps/format";
 import { activeLabel, DEFAULT_RANGE, type Range } from "@/lib/apps/range";
-import { rangeActive, ranked, type Usage, type UsageApp } from "@/lib/apps/usage";
+import { lastDay, rangeActive, ranked, type Usage, type UsageApp } from "@/lib/apps/usage";
 import { getActivity } from "@/lib/apps/writes";
 import styles from "./app-dashboard.module.css";
 
@@ -38,7 +38,8 @@ export async function AppDashboard({
   app: UsageApp;
   followers: Series | null;
 }) {
-  const writes = (await getActivity(DEFAULT_RANGE)).apps.find((a) => a.uri === app.uri);
+  const activity = await getActivity(DEFAULT_RANGE, lastDay(usage));
+  const writes = activity.apps.find((a) => a.uri === app.uri);
   const rank = ranked(usage, DEFAULT_RANGE).indexOf(app) + 1;
 
   return (
