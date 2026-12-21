@@ -10,6 +10,7 @@ import { isoDay } from "@/lib/apps/days";
 import { formatRate } from "@/lib/apps/format";
 import { activityHref, appHref, onPage, pagesFor, type Range, type Sort } from "@/lib/apps/range";
 import { type AppWrites, perAccount, writesOf } from "@/lib/apps/writes";
+import { ACTIVITY_DESCRIPTION, ACTIVITY_TITLE } from "@/lib/seo";
 import styles from "./app-activity.module.css";
 
 /** A number cell; the sorted column's values stand out. */
@@ -65,8 +66,8 @@ export function AppActivity({
   return (
     <AppsTablePage
       table="records"
-      title="app activity"
-      lede="Records Atmosphere apps write: per day, per account, and per collection."
+      title={ACTIVITY_TITLE}
+      lede={ACTIVITY_DESCRIPTION}
       method={
         <>
           <li>writes = records created, updated or deleted under the app's namespaces.</li>

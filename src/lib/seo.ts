@@ -21,6 +21,12 @@ export const APPS_TITLE = "atmosphere apps";
 export const APPS_DESCRIPTION =
   "Weekly and monthly active accounts of every Atmosphere app that writes its own records, counted from public atproto repos.";
 
+export const ACTIVITY_TITLE = "app activity";
+
+/** Also the records table's lede. */
+export const ACTIVITY_DESCRIPTION =
+  "Records Atmosphere apps write: per day, per account, and per collection.";
+
 /**
  * Absolute origin, no trailing slash. Vercel exposes the production domain to
  * preview deployments too, so previews advertise canonical URLs that point at
