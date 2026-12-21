@@ -13,6 +13,7 @@ export type Mix = { creates: number; updates: number; deletes: number };
 
 export type ChildWrites = Mix & {
   child: string;
+  /** Else a prefix. One name can be both (`sh.tangled.repo`, `sh.tangled.repo.*`): two children. */
   collection: boolean;
   /** Daily accounts summed over the range. */
   accountDays: number;
@@ -34,11 +35,18 @@ export type Activity = { days: number[]; apps: AppWrites[] };
 
 export const writesOf = (mix: Mix) => mix.creates + mix.updates + mix.deletes;
 
-/** A child's name below the app's first namespace (`org.tangled.git` is `git`); others stay whole. */
-export function childLabel(app: { namespaces: string[] }, child: string) {
+/**
+ * A child's name below the app's first namespace (`org.tangled.git` is `git`),
+ * others whole; `.*` marks a prefix.
+ */
+export function childLabel(
+  app: { namespaces: string[] },
+  { child, collection }: Pick<ChildWrites, "child" | "collection">,
+) {
   const first = `${app.namespaces[0]}.`;
+  const name = child.startsWith(first) ? child.slice(first.length) : child;
 
-  return child.startsWith(first) ? child.slice(first.length) : child;
+  return collection ? name : `${name}.*`;
 }
 
 export const getActivity = unstable_cache(
@@ -80,7 +88,7 @@ export const getActivity = unstable_cache(
       group by app.uri
     `;
     const children = await sql<(ChildWrites & { uri: string })[]>`
-      select app.uri, c.child, bool_or(c.collection) as collection,
+      select app.uri, c.child, c.collection,
         sum(c.accounts)::float8 as "accountDays",
         sum(c.creates)::float8 as creates,
         sum(c.updates)::float8 as updates,
@@ -88,8 +96,8 @@ export const getActivity = unstable_cache(
       from observer.app
       join observer.child_activity c on c.namespace = any(app.namespaces)
       where c.day > ${before}::date and c.day <= ${through}::date
-      group by app.uri, c.child
-      order by "accountDays" desc, c.child
+      group by app.uri, c.child, c.collection
+      order by "accountDays" desc, c.child, c.collection desc
     `;
     const byApp = Map.groupBy(children, (c) => c.uri);
 
@@ -105,9 +113,9 @@ export const getActivity = unstable_cache(
   { tags: [USAGE_TAG] },
 );
 
-/** Writes per active account-day; 0 without activity. */
-export const perAccount = (app: AppWrites) =>
-  app.accountDays > 0 ? writesOf(app) / app.accountDays : 0;
+/** Writes per active account-day of an app or a child; 0 without activity. */
+export const perAccount = (writes: Mix & { accountDays: number }) =>
+  writes.accountDays > 0 ? writesOf(writes) / writes.accountDays : 0;
 
 const SORT_KEYS: Record<Sort, (app: AppWrites) => number> = {
   writes: writesOf,
