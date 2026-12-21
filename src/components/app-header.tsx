@@ -4,7 +4,6 @@ import { Field, Fields } from "@/components/ui/field";
 import { TextLink } from "@/components/ui/text-link";
 import type { AppDetail } from "@/lib/apps/detail";
 import type { UsageApp } from "@/lib/apps/usage";
-import { plural } from "@/lib/seo";
 import styles from "./app-header.module.css";
 
 /** `github.com/owner/repo`: the host and path, without scheme or `www.`. */
@@ -44,11 +43,6 @@ export function AppHeader({ app, detail }: { app: UsageApp; detail: AppDetail })
       <Card className={styles.card}>
         <Fields>
           {category.length > 0 && <Field label="category">{category.join(" · ")}</Field>}
-          <Field label="rating">
-            {detail.reviews > 0 && detail.rating !== null
-              ? `${detail.rating.toFixed(1)} / 5 · ${plural(detail.reviews, "review")}`
-              : "no reviews"}
-          </Field>
           {links.length > 0 && (
             <Field label="links">
               <span className={styles.links}>
@@ -59,7 +53,6 @@ export function AppHeader({ app, detail }: { app: UsageApp; detail: AppDetail })
             </Field>
           )}
           <Field label="namespaces">{app.namespaces.join(" · ")}</Field>
-          {detail.listedAt && <Field label="listed since">{detail.listedAt}</Field>}
         </Fields>
       </Card>
     </>
