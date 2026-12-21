@@ -1,5 +1,5 @@
 import { DAY, isoDay } from "./days";
-import { getJson, mapPool, paginate, type Params } from "./http";
+import { getJson, type Params } from "./http";
 
 const UFOS = "https://ufos-api.microcosm.blue";
 
@@ -21,15 +21,6 @@ export type ChildActivity = {
   creates: number;
   updates: number;
   deletes: number;
-};
-
-type UfosRecord = {
-  did: string;
-  collection: string;
-  rkey: string;
-  /** When UFOs saw the write. */
-  time_us: number;
-  record: Record<string, unknown>;
 };
 
 const prefixPage = (params: Params) => getJson<PrefixPage>(`${UFOS}/prefix`, params);
@@ -77,41 +68,3 @@ export async function fetchWindow(namespace: string, last: number, days: number)
 
   return page.total.dids_estimate;
 }
-
-/** Direct children of a prefix seen since `since`, all pages. */
-const fetchChildren = (prefix: string, since: string) =>
-  paginate(async (cursor) => {
-    const page = await prefixPage({ prefix, since, limit: "200", cursor });
-
-    return { items: page.children, cursor: page.cursor };
-  });
-
-/** Collections under the prefixes seen since `since`, one level at a time. */
-export async function fetchCollections(prefixes: string[], since: string) {
-  const found: string[] = [];
-  let level = prefixes;
-
-  while (level.length > 0) {
-    const children =
-      // oxlint-disable-next-line no-await-in-loop -- each level comes from the one before
-      (await mapPool(level, 4, (prefix) => fetchChildren(prefix, since))).flat();
-
-    level = [];
-
-    for (const child of children) {
-      if (child.type === "collection") {
-        found.push(child.nsid);
-      } else {
-        level.push(child.prefix);
-      }
-    }
-  }
-
-  return found;
-}
-
-/** The latest records UFOs saw in the collections, about 40 per collection. */
-export const fetchRecords = (collections: string[]) =>
-  getJson<UfosRecord[]>(`${UFOS}/records`, {
-    collection: collections.join(","),
-  });

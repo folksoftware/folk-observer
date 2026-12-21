@@ -8,9 +8,10 @@
   flex-wrap: wrap;
 }
 
-/* Pills side by side, stretched to one height. */
+/* Pills side by side, stretched to one height; wrapping when they do not fit. */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 0.5rem;
 }

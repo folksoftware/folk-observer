@@ -1,4 +1,4 @@
-/** Ranges and URLs of /apps: the ranking and each app's page. */
+/** Ranges, paging and URLs of /apps: the two landing tables and each app's page. */
 
 export const RANGES = [7, 30, 90] as const;
 export type Range = (typeof RANGES)[number];
@@ -12,6 +12,18 @@ const ACTIVE_LABELS: Record<Range, string> = { 7: "wau", 30: "mau", 90: "90d" };
 export const activeLabel = (range: Range) => ACTIVE_LABELS[range];
 
 export type AppsPage = { range: Range; page: number };
+
+const APPS_PAGE_SIZE = 20;
+
+/** Pages for `count` apps. */
+export const pagesFor = (count: number) => Math.ceil(count / APPS_PAGE_SIZE);
+
+/** The items on `page` (from 1), and the index of its first. */
+export function onPage<T>(items: T[], page: number) {
+  const offset = (page - 1) * APPS_PAGE_SIZE;
+
+  return { offset, items: items.slice(offset, offset + APPS_PAGE_SIZE) };
+}
 
 /**
  * The default range's first page is the site's home page. The rest live under
@@ -40,6 +52,45 @@ export const appsSlugs = (pageCount: number) =>
     .map(({ range, page }) => appsHref(range, page))
     .filter((href) => href !== "/")
     .map((href) => href.split("/").slice(2));
+
+const SORTS = ["writes", "accounts", "intensity"] as const;
+
+export type Sort = (typeof SORTS)[number];
+const DEFAULT_SORT: Sort = "writes";
+
+/** The activity page; defaults stay out of the query. */
+export function activityHref(range: Range, sort = DEFAULT_SORT, page = 1): string {
+  const query = new URLSearchParams();
+
+  if (range !== DEFAULT_RANGE) {
+    query.set("range", String(range));
+  }
+
+  if (sort !== DEFAULT_SORT) {
+    query.set("sort", sort);
+  }
+
+  if (page > 1) {
+    query.set("page", String(page));
+  }
+
+  return query.size > 0 ? `/apps/activity?${query}` : "/apps/activity";
+}
+
+/** Range, sort and page of the activity page; unknown values fall back to the defaults. */
+export const parseActivityQuery = (query: Record<string, string | string[] | undefined>) => ({
+  range: RANGES.find((r) => String(r) === query.range) ?? DEFAULT_RANGE,
+  sort: SORTS.find((s) => s === query.sort) ?? DEFAULT_SORT,
+  page: typeof query.page === "string" && /^[1-9]\d*$/.test(query.page) ? Number(query.page) : 1,
+});
+
+/** The landing page's tables: active accounts (the ranking) and records written (activity). */
+export const TABLES = ["accounts", "records"] as const;
+export type AppsTable = (typeof TABLES)[number];
+
+/** A table's first page over `range`. */
+export const tableHref = (table: AppsTable, range: Range) =>
+  table === "accounts" ? appsHref(range) : activityHref(range);
 
 export const APP_TABS = ["dashboard", "repo"] as const;
 export type AppTab = (typeof APP_TABS)[number];

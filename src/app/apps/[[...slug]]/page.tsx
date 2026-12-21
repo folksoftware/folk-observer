@@ -8,8 +8,7 @@ import { getUsage, pageCount } from "@/lib/apps/usage";
 
 // /apps/page/N, /apps/7d, /apps/7d/page/N, ... (the first page is `/`): built
 // ahead of time and rebuilt after each collector run. Pages added since the
-// build, and app pages (/apps/so.sprk, /apps/so.sprk/repo), render on demand:
-// building ~200 app pages would cost ~1000 UFOs requests per deploy.
+// build, and app pages (/apps/so.sprk, /apps/so.sprk/repo), render on demand.
 export async function generateStaticParams() {
   return appsSlugs(pageCount(await getUsage())).map((slug) => ({ slug }));
 }

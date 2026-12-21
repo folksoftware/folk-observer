@@ -1,0 +1,22 @@
+/* app, namespace, acc/day, writes/day, per acc, trend. */
+.table {
+  --columns: minmax(0, 1.4fr) minmax(0, 1fr) 4rem 5.5rem 4rem 6rem;
+}
+
+.panel {
+  padding-block: 0.5rem 1.25rem;
+}
+
+/* The app page link. */
+.panel > a {
+  display: inline-block;
+  margin-top: 0.6rem;
+  font-size: 12px;
+}
+
+/* Narrow screens: app, writes/day, per acc. */
+@media (max-width: 560px) {
+  .table {
+    --columns: minmax(0, 1fr) 5rem 3.5rem;
+  }
+}
