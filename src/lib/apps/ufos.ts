@@ -3,12 +3,24 @@ import { getJson, mapPool, paginate, type Params } from "./http";
 
 const UFOS = "https://ufos-api.microcosm.blue";
 
-type Child = { type: "collection"; nsid: string } | { type: "prefix"; prefix: string };
+type Stats = { creates: number; updates: number; deletes: number; dids_estimate: number };
+
+type Child = ({ type: "collection"; nsid: string } | { type: "prefix"; prefix: string }) & Stats;
 
 type PrefixPage = {
-  total: { dids_estimate: number };
+  total: Stats;
   children: Child[];
   cursor: string | null;
+};
+
+/** Writes under one child of a namespace: a collection or the next NSID level. */
+export type ChildActivity = {
+  child: string;
+  collection: boolean;
+  accounts: number;
+  creates: number;
+  updates: number;
+  deletes: number;
 };
 
 type UfosRecord = {
@@ -25,12 +37,10 @@ const prefixPage = (params: Params) => getJson<PrefixPage>(`${UFOS}/prefix`, par
 const midnight = (day: number) => `${isoDay(day)}T00:00:00Z`;
 
 /**
- * Estimated distinct accounts that created, updated or deleted any record
- * under the namespace from `first` through `last` (UTC days), each counted
- * once. `/prefix` is the only UFOs endpoint that merges accounts across a
- * namespace's collections.
+ * Writes under the namespace from `first` through `last` (UTC days). Only
+ * `/prefix` merges accounts across a namespace's collections.
  */
-async function fetchAccounts(namespace: string, first: number, last: number) {
+async function fetchPrefix(namespace: string, first: number, last: number) {
   const page = await prefixPage({
     prefix: namespace,
     since: midnight(first),
@@ -43,15 +53,30 @@ async function fetchAccounts(namespace: string, first: number, last: number) {
     throw new Error(`${namespace} has over 200 children: UFOs total would be partial`);
   }
 
-  return page.total.dids_estimate;
+  return page;
 }
 
-/** Distinct accounts active under the namespace on a UTC day. */
-export const fetchActive = (namespace: string, day: number) => fetchAccounts(namespace, day, day);
+/** Distinct accounts active under the namespace on a UTC day, and writes per child that had any. */
+export async function fetchDay(namespace: string, day: number) {
+  const page = await fetchPrefix(namespace, day, day);
+  const children: ChildActivity[] = page.children.map((c) => ({
+    child: c.type === "collection" ? c.nsid : c.prefix,
+    collection: c.type === "collection",
+    accounts: c.dids_estimate,
+    creates: c.creates,
+    updates: c.updates,
+    deletes: c.deletes,
+  }));
+
+  return { accounts: page.total.dids_estimate, children };
+}
 
 /** Distinct accounts active under the namespace over `days` UTC days ending with `last`. */
-export const fetchWindow = (namespace: string, last: number, days: number) =>
-  fetchAccounts(namespace, last - (days - 1) * DAY, last);
+export async function fetchWindow(namespace: string, last: number, days: number) {
+  const page = await fetchPrefix(namespace, last - (days - 1) * DAY, last);
+
+  return page.total.dids_estimate;
+}
 
 /** Direct children of a prefix seen since `since`, all pages. */
 const fetchChildren = (prefix: string, since: string) =>

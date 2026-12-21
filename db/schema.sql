@@ -13,6 +13,22 @@ create table if not exists observer.namespace_activity (
   primary key (namespace, day)
 );
 
+-- Writes per child of a namespace on a UTC day (the next NSID level: a
+-- collection or a prefix), from the same UFOs response as namespace_activity.
+-- Only children with writes have rows. Writes add up to the namespace's total;
+-- accounts do not. Days stored before 2026-12-21 have none.
+create table if not exists observer.child_activity (
+  namespace text not null,
+  day date not null,
+  child text not null,
+  collection boolean not null,
+  accounts integer not null,
+  creates integer not null,
+  updates integer not null,
+  deletes integer not null,
+  primary key (namespace, day, child)
+);
+
 -- Distinct accounts that wrote under a namespace over `days` UTC days ending
 -- with `day` (WAU, MAU, ...), estimated by UFOs. Daily rows cannot give this:
 -- an account active on several days counts once. Rows never change.
@@ -50,6 +66,21 @@ create table if not exists observer.app (
 );
 
 alter table observer.app add column if not exists hero text;
+
+-- Every at-store app and game listing, a row on each day a tracked field
+-- changed (the first row: first seen). `listed` false: at-store stopped
+-- returning it; other fields null. `namespaces` as assigned that day.
+create table if not exists observer.listing_history (
+  uri text not null,
+  day date not null,
+  listed boolean not null,
+  rating double precision,
+  reviews integer,
+  namespaces text[],
+  -- OAuth scope the app requests.
+  scope text,
+  primary key (uri, day)
+);
 
 -- Bluesky followers of an app's own account at the end of a UTC day. Each run
 -- stores the AppView count; an account's first run also reconstructs the days

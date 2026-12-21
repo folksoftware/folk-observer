@@ -1,23 +1,22 @@
 import { sql } from "@/lib/db";
+import { collectDays } from "./activity";
 import { fetchListings } from "./atstore";
 import { completeDays, isoDay, WINDOW_DAYS } from "./days";
 import { collectFollowers } from "./followers";
-import { mapPool } from "./http";
+import { collectListingHistory } from "./listing-history";
 import { assignNamespaces } from "./namespaces";
 import { overrides } from "./overrides";
-import { fetchActive } from "./ufos";
 import { collectWindows } from "./windows";
 
 /**
- * Stores raw data only: UFOs counts for namespace-days missing from Postgres,
- * each inserted as it arrives so a run that dies midway resumes, then the
- * ranges' distinct counts ending with the last day, then the app registry.
- * The registry is replaced last, so readers never see an app whose days are
- * not all stored. Then follower counts of the apps' own accounts.
+ * Stores raw data only, in order: listing changes, missing namespace-days,
+ * range windows, the app registry, follower counts. The registry goes after
+ * the counts, so readers never see an app whose days are not all stored.
  * Aggregation happens on read (`getUsage`, `getAppDetail`).
  */
 export async function collectApps() {
   const days = completeDays(WINDOW_DAYS);
+  const last = days.at(-1) as number;
 
   const listings = await fetchListings();
   const owned = assignNamespaces(listings, overrides);
@@ -28,33 +27,12 @@ export async function collectApps() {
   });
   const namespaces = [...new Set(apps.flatMap((a) => a.namespaces))];
 
-  const stored = await sql<{ namespace: string; day: string }[]>`
-    select namespace, day::text
-    from observer.namespace_activity
-    where day >= ${isoDay(days[0] as number)}::date
-      and namespace = any(${namespaces}::text[])
-  `;
-  const have = new Set(stored.map((r) => `${r.namespace}@${r.day}`));
-  const missing = namespaces.flatMap((namespace) =>
-    days
-      .filter((day) => !have.has(`${namespace}@${isoDay(day)}`))
-      .map((day) => ({ namespace, day })),
-  );
-
   console.log(
-    `apps: ${apps.length} of ${listings.length} listings, ${namespaces.length} namespaces, ${missing.length} namespace-days to fetch`,
+    `apps: ${apps.length} of ${listings.length} listings, ${namespaces.length} namespaces`,
   );
-  await mapPool(missing, 4, async ({ namespace, day }) => {
-    const accounts = await fetchActive(namespace, day);
 
-    await sql`
-      insert into observer.namespace_activity (namespace, day, accounts)
-      values (${namespace}, ${isoDay(day)}, ${accounts})
-      on conflict do nothing
-    `;
-  });
-
-  const last = days.at(-1) as number;
+  const listingChanges = await collectListingHistory(listings, owned, last);
+  const fetched = await collectDays(namespaces, days);
   const windows = await collectWindows(namespaces, last);
 
   await sql.begin(async (tx) => {
@@ -67,7 +45,8 @@ export async function collectApps() {
 
   return {
     apps: apps.length,
-    fetched: missing.length,
+    listingChanges,
+    fetched,
     windows,
     followers,
     through: isoDay(last),
