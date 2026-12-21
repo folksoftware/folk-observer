@@ -6,8 +6,8 @@
 import { unstable_cache } from "next/cache";
 import { sql } from "@/lib/db";
 import type { Listing } from "./atstore";
-import { daysEnding, unixDay, WINDOW_DAYS } from "./days";
-import { LONGEST_RANGE, RANGES, type Range } from "./range";
+import { daysEnding, isoDay, unixDay, WINDOW_DAYS } from "./days";
+import { LONGEST_RANGE, pagesFor, RANGES, type Range } from "./range";
 
 /** Distinct active accounts over a range, and over the range before it. */
 export type Active = { current: number; previous: number };
@@ -97,9 +97,10 @@ export const getUsage = unstable_cache(
   { tags: [USAGE_TAG] },
 );
 
-export const APPS_PAGE_SIZE = 20;
+/** The snapshot's last day, `YYYY-MM-DD`. */
+export const lastDay = (usage: Usage) => isoDay(usage.days.at(-1) as number);
 
-export const pageCount = (usage: Usage) => Math.ceil(usage.apps.length / APPS_PAGE_SIZE);
+export const pageCount = (usage: Usage) => pagesFor(usage.apps.length);
 
 /** Distinct accounts active in the last `range` days. */
 export const rangeActive = (app: UsageApp, range: Range) => app.active[range].current;

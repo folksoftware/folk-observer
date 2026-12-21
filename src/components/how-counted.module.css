@@ -1,0 +1,62 @@
+/* A block button keeps its text width, so the underline stays under the words. */
+.trigger {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  font: inherit;
+  color: var(--text-dim);
+  cursor: var(--cursor-hand);
+}
+
+.trigger:hover {
+  color: var(--text);
+  border-bottom-color: var(--text-faint);
+}
+
+/* Native popover in the top layer, centred by the UA stylesheet; a card. */
+.popover {
+  width: min(58ch, calc(100vw - 2.5rem));
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.popover::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.title {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.popover ul {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+}
+
+.popover li {
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+.popover li::before {
+  content: "- ";
+  color: var(--text-faint);
+}
+
+.popover a {
+  white-space: nowrap;
+}

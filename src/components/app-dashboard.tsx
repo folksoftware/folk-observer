@@ -1,12 +1,13 @@
-import { RecentRecords } from "@/components/recent-records";
+import { AppChildren } from "@/components/app-children";
 import { TimeChart } from "@/components/time-chart";
+import { EmptyState } from "@/components/ui/message";
 import { SectionTitle } from "@/components/ui/section-title";
 import { UsageChange } from "@/components/usage-change";
 import type { Series } from "@/lib/apps/detail";
 import { formatCount, formatDelta } from "@/lib/apps/format";
 import { activeLabel, DEFAULT_RANGE, type Range } from "@/lib/apps/range";
-import { getRecentRecords } from "@/lib/apps/records";
-import { rangeActive, ranked, type Usage, type UsageApp } from "@/lib/apps/usage";
+import { lastDay, rangeActive, ranked, type Usage, type UsageApp } from "@/lib/apps/usage";
+import { getActivity } from "@/lib/apps/writes";
 import styles from "./app-dashboard.module.css";
 
 function Followers({ handle, followers }: { handle: string | null; followers: Series }) {
@@ -27,7 +28,7 @@ function Followers({ handle, followers }: { handle: string | null; followers: Se
 
 const WEEK: Range = 7;
 
-/** Active accounts, followers of the app's account, latest records. */
+/** Active accounts, followers of the app's account, what it writes. */
 export async function AppDashboard({
   usage,
   app,
@@ -37,7 +38,8 @@ export async function AppDashboard({
   app: UsageApp;
   followers: Series | null;
 }) {
-  const records = await getRecentRecords(app.namespaces);
+  const activity = await getActivity(DEFAULT_RANGE, lastDay(usage));
+  const writes = activity.apps.find((a) => a.uri === app.uri);
   const rank = ranked(usage, DEFAULT_RANGE).indexOf(app) + 1;
 
   return (
@@ -56,8 +58,12 @@ export async function AppDashboard({
         {followers && <Followers handle={app.handle} followers={followers} />}
       </div>
 
-      <SectionTitle count={records.length}>recent records</SectionTitle>
-      <RecentRecords records={records} />
+      <SectionTitle>records written, last {DEFAULT_RANGE} days</SectionTitle>
+      {writes && writes.children.length > 0 ? (
+        <AppChildren app={writes} range={DEFAULT_RANGE} />
+      ) : (
+        <EmptyState>No records in the last {DEFAULT_RANGE} days.</EmptyState>
+      )}
     </>
   );
 }

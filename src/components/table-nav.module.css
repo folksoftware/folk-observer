@@ -1,0 +1,16 @@
+/* `nav.` to beat the pill's own display. */
+nav.narrow {
+  display: none;
+}
+
+/* Narrow screens: the table tabs leave the header for the top of the table. */
+@media (max-width: 560px) {
+  nav.wide {
+    display: none;
+  }
+
+  nav.narrow {
+    display: inline-flex;
+    margin-bottom: 1.25rem;
+  }
+}

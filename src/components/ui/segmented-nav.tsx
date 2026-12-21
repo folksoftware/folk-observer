@@ -37,16 +37,17 @@ export function SegmentedNav({
   label,
   links,
   neutral = false,
+  className,
 }: {
   label: string;
   links: SegmentedLink[];
   neutral?: boolean;
+  className?: string;
 }) {
+  const classes = [styles.switch, neutral && styles.neutral, className].filter(Boolean);
+
   return (
-    <nav
-      className={neutral ? `${styles.switch} ${styles.neutral}` : styles.switch}
-      aria-label={label}
-    >
+    <nav className={classes.join(" ")} aria-label={label}>
       {links.map((link) => (
         <Option key={link.href} {...link} />
       ))}

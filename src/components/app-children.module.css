@@ -1,0 +1,11 @@
+/* child, acc/day, writes/day, per acc, mix. */
+.table {
+  --columns: minmax(0, 1fr) 4rem 5.5rem 4rem 4.5rem;
+}
+
+/* Narrow screens: child, acc/day, writes/day. */
+@media (max-width: 560px) {
+  .table {
+    --columns: minmax(0, 1fr) 4rem 4.5rem;
+  }
+}

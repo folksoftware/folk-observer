@@ -16,7 +16,7 @@ create table if not exists observer.namespace_activity (
 -- Writes per child of a namespace on a UTC day (the next NSID level: a
 -- collection or a prefix), from the same UFOs response as namespace_activity.
 -- Only children with writes have rows. Writes add up to the namespace's total;
--- accounts do not. Days stored before 2026-12-21 have none.
+-- accounts do not.
 create table if not exists observer.child_activity (
   namespace text not null,
   day date not null,
