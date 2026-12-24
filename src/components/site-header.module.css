@@ -6,6 +6,8 @@
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
+  /* A `SegmentedNav`'s height, so the wordmark stays put on pages without one. */
+  min-height: calc(22px + 0.6rem + 6px);
 }
 
 /* Pills side by side, stretched to one height; wrapping when they do not fit. */
