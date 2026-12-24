@@ -107,34 +107,46 @@ export type AppTab = "dashboard" | "repo";
 
 /**
  * An app's page, keyed by its first namespace: dots keep it clear of `7d`
- * and `page`. The dashboard has no segment of its own.
+ * and `page`. The dashboard has no segment of its own, only its range, bar the
+ * default; the repo tab has no range.
  */
-export function appHref(app: { namespaces: string[] }, tab: AppTab = "dashboard"): string {
+export function appHref(
+  app: { namespaces: string[] },
+  range: Range = DEFAULT_RANGE,
+  tab: AppTab = "dashboard",
+): string {
   const base = `/apps/${app.namespaces[0]}`;
 
-  return tab === "dashboard" ? base : `${base}/${tab}`;
+  if (tab === "repo") {
+    return `${base}/repo`;
+  }
+
+  return range === DEFAULT_RANGE ? base : `${base}/${rangeLabel(range)}`;
 }
 
 /**
- * The app and tab a slug names. Any of an app's namespaces matches, so callers
+ * The app, range and tab a slug names. Any of an app's namespaces matches, so callers
  * redirect when `appHref` differs; the repo tab needs the app's own account.
  */
 export function parseAppSlug<T extends { namespaces: string[]; handle: string | null }>(
   slug: string[] = [],
   apps: T[],
-): { app: T; tab: AppTab } | undefined {
-  const [namespace, tab, ...rest] = slug;
+): { app: T; range: Range; tab: AppTab } | undefined {
+  const [namespace, view, ...rest] = slug;
   const app = namespace ? apps.find((a) => a.namespaces.includes(namespace)) : undefined;
 
   if (!app || rest.length > 0) {
     return undefined;
   }
 
-  if (tab === undefined) {
-    return { app, tab: "dashboard" };
+  if (view === "repo") {
+    return app.handle ? { app, range: DEFAULT_RANGE, tab: "repo" } : undefined;
   }
 
-  return tab === "repo" && app.handle ? { app, tab } : undefined;
+  // The default range too: its href has no segment, so callers redirect it.
+  const range = view === undefined ? DEFAULT_RANGE : RANGES.find((r) => rangeLabel(r) === view);
+
+  return range && { app, range, tab: "dashboard" };
 }
 
 /** The page a slug names, if `appsHref` produces it. */

@@ -2,11 +2,12 @@ import { AppDashboard } from "@/components/app-dashboard";
 import { AppHeader } from "@/components/app-header";
 import { AppStats } from "@/components/app-stats";
 import { RepoView } from "@/components/repo-view";
+import { RangeNav } from "@/components/range-nav";
 import { SiteHeader } from "@/components/site-header";
 import { ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
 import { getAppDetail } from "@/lib/apps/detail";
-import { type AppTab, DEFAULT_RANGE } from "@/lib/apps/range";
+import { type AppTab, appHref, type Range } from "@/lib/apps/range";
 import { lastDay, type Usage, type UsageApp } from "@/lib/apps/usage";
 import { getActivity } from "@/lib/apps/writes";
 import { loadIdentity, loadRepo } from "@/lib/atproto/cached";
@@ -25,24 +26,36 @@ async function AppRepo({ handle }: { handle: string }) {
 }
 
 /** One app: its listing, then the dashboard or, with an account, its repo. */
-export async function AppPage({ usage, app, tab }: { usage: Usage; app: UsageApp; tab: AppTab }) {
+export async function AppPage({
+  usage,
+  app,
+  range,
+  tab,
+}: {
+  usage: Usage;
+  app: UsageApp;
+  range: Range;
+  tab: AppTab;
+}) {
   const [detail, activity] = await Promise.all([
     getAppDetail(app.uri),
-    getActivity(DEFAULT_RANGE, lastDay(usage)),
+    getActivity(range, lastDay(usage)),
   ]);
   const writes = activity.apps.find((a) => a.uri === app.uri);
   const { followers } = detail;
 
   return (
     <PageShell wide>
-      <SiteHeader homeHref="/" />
+      <SiteHeader homeHref="/">
+        {tab === "dashboard" && <RangeNav range={range} href={(r) => appHref(app, r)} />}
+      </SiteHeader>
       <AppHeader app={app} detail={detail}>
-        <AppStats usage={usage} app={app} writes={writes} followers={followers} />
+        <AppStats usage={usage} app={app} range={range} writes={writes} followers={followers} />
       </AppHeader>
       {tab === "repo" && app.handle ? (
         <AppRepo handle={app.handle} />
       ) : (
-        <AppDashboard usage={usage} app={app} writes={writes} followers={followers} />
+        <AppDashboard usage={usage} app={app} range={range} writes={writes} followers={followers} />
       )}
     </PageShell>
   );
