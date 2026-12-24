@@ -15,6 +15,11 @@
   min-width: 0;
 }
 
+/* 520px: everything above the table, and the chart under it at its smallest, so both fit the window. */
+.table {
+  max-height: clamp(200px, 100dvh - 520px, 640px);
+}
+
 /* The table keeps its height, the chart under it takes the rest. */
 .records:has(> :nth-child(2)) {
   grid-template-rows: auto 1fr;

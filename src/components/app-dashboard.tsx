@@ -2,14 +2,12 @@ import { AppChildren } from "@/components/app-children";
 import { TimeChart } from "@/components/time-chart";
 import { EmptyState } from "@/components/ui/message";
 import { Panel } from "@/components/ui/panel";
+import { TableScroll } from "@/components/ui/table";
 import type { Series } from "@/lib/apps/detail";
 import { DEFAULT_RANGE } from "@/lib/apps/range";
 import type { Usage, UsageApp } from "@/lib/apps/usage";
 import type { AppWrites } from "@/lib/apps/writes";
 import styles from "./app-dashboard.module.css";
-
-// A longer table fills its column alone; a chart under it would only add height.
-const SHORT_TABLE = 12;
 
 /** Active accounts and followers over time, beside what the app writes. */
 export function AppDashboard({
@@ -46,12 +44,14 @@ export function AppDashboard({
       <div className={styles.records}>
         <Panel title={`records written, last ${DEFAULT_RANGE} days`}>
           {writes && children.length > 0 ? (
-            <AppChildren app={writes} range={DEFAULT_RANGE} />
+            <TableScroll className={styles.table}>
+              <AppChildren app={writes} range={DEFAULT_RANGE} />
+            </TableScroll>
           ) : (
             <EmptyState>No records in the last {DEFAULT_RANGE} days.</EmptyState>
           )}
         </Panel>
-        {writes && children.length > 0 && children.length <= SHORT_TABLE && (
+        {writes && children.length > 0 && (
           <Panel title={`daily writes, last ${DEFAULT_RANGE} days`}>
             <TimeChart
               days={usage.days.slice(-DEFAULT_RANGE)}

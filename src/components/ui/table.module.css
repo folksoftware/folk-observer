@@ -37,6 +37,22 @@
   color: var(--text-faint);
 }
 
+/* Reaches into the panel's padding, so a scrollbar stays clear of the last column. */
+.scroll {
+  overflow-y: auto;
+  margin-right: -0.75rem;
+  padding-right: 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.scroll .head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--raised);
+}
+
 /* Labels stay faint, whatever colour their column's values take. */
 .head > * {
   color: inherit;

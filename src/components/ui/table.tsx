@@ -32,6 +32,17 @@ export function Table({
   return <div className={classes.join(" ")}>{children}</div>;
 }
 
+/** Scrolls a long table under its labels, on a raised surface; `className` caps the height. */
+export function TableScroll({
+  className,
+  children,
+}: {
+  className: string;
+  children: React.ReactNode;
+}) {
+  return <div className={`${styles.scroll} ${className}`}>{children}</div>;
+}
+
 /** The column labels. Links in it are sort options, the current one with `aria-current`. */
 export function TableHead({ children }: { children: React.ReactNode }) {
   return <div className={`${styles.row} ${styles.head}`}>{children}</div>;
