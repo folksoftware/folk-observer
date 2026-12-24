@@ -1,6 +1,7 @@
-/* app, namespace, acc/day, writes/day, per acc, trend. */
+/* app, namespace, acc/day, writes/day, per acc, trend. The trend stays small however wide the page. */
 .table {
-  --columns: minmax(0, 1.2fr) minmax(0, 1fr) 4rem 5.5rem 4rem minmax(6rem, 1.6fr);
+  --columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(4rem, 0.4fr) minmax(5.5rem, 0.4fr)
+    minmax(4rem, 0.4fr) 8rem;
 }
 
 .panel {
