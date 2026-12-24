@@ -1,10 +1,17 @@
-import Link from "next/link";
 import { AppCell, afterIcon, NamespaceCell } from "@/components/app-cell";
 import { AppChildren } from "@/components/app-children";
 import { AppsTablePage } from "@/components/apps-table-page";
 import { MIX_LABEL } from "@/components/mix-bar";
 import { Sparkline } from "@/components/sparkline";
-import { cell, Table, TableHead, TableRows, tableRow } from "@/components/ui/table";
+import {
+  cell,
+  numCell,
+  SortLabel,
+  Table,
+  TableHead,
+  TableRows,
+  tableRow,
+} from "@/components/ui/table";
 import { TextLink } from "@/components/ui/text-link";
 import { isoDay } from "@/lib/apps/days";
 import { formatRate } from "@/lib/apps/format";
@@ -12,28 +19,6 @@ import { activityHref, appHref, onPage, pagesFor, type Range, type Sort } from "
 import { type AppWrites, perAccount, writesOf } from "@/lib/apps/writes";
 import { ACTIVITY_DESCRIPTION, ACTIVITY_TITLE } from "@/lib/seo";
 import styles from "./app-activity.module.css";
-
-/** A number cell; the sorted column's values stand out. */
-const numCell = (sort: Sort, by: Sort) => (sort === by ? `${cell.num} ${cell.strong}` : cell.num);
-
-/** A column label that sorts the table by it, from the first page. */
-function SortLabel({
-  range,
-  sort,
-  by,
-  children,
-}: {
-  range: Range;
-  sort: Sort;
-  by: Sort;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link href={activityHref(range, by)} aria-current={sort === by ? "page" : undefined}>
-      {children}
-    </Link>
-  );
-}
 
 /** An expanded row: what the app writes, per child, and a link to its page. */
 function Panel({ app, range }: { app: AppWrites; range: Range }) {
@@ -91,17 +76,17 @@ export function AppActivity({
           <span className={afterIcon}>app</span>
           <span className={cell.wide}>namespace</span>
           <span className={`${cell.num} ${cell.wide}`} title="daily active accounts, average">
-            <SortLabel range={range} sort={sort} by="accounts">
+            <SortLabel href={activityHref(range, "accounts")} current={sort === "accounts"}>
               acc/day
             </SortLabel>
           </span>
           <span className={cell.num} title="records created, updated or deleted a day">
-            <SortLabel range={range} sort={sort} by="writes">
+            <SortLabel href={activityHref(range, "writes")} current={sort === "writes"}>
               writes/day
             </SortLabel>
           </span>
           <span className={cell.num} title="writes per daily active account">
-            <SortLabel range={range} sort={sort} by="intensity">
+            <SortLabel href={activityHref(range, "intensity")} current={sort === "intensity"}>
               per acc
             </SortLabel>
           </span>
@@ -116,13 +101,15 @@ export function AppActivity({
                 <summary className={tableRow}>
                   <AppCell app={app} rank={offset + i + 1} />
                   <NamespaceCell app={app} />
-                  <span className={`${numCell(sort, "accounts")} ${cell.wide}`}>
+                  <span className={`${numCell(sort === "accounts")} ${cell.wide}`}>
                     {formatRate(app.accountDays / range)}
                   </span>
-                  <span className={numCell(sort, "writes")}>
+                  <span className={numCell(sort === "writes")}>
                     {formatRate(writesOf(app) / range)}
                   </span>
-                  <span className={numCell(sort, "intensity")}>{formatRate(perAccount(app))}</span>
+                  <span className={numCell(sort === "intensity")}>
+                    {formatRate(perAccount(app))}
+                  </span>
                   <Sparkline
                     className={`${cell.trend} ${cell.wide}`}
                     values={app.daily}

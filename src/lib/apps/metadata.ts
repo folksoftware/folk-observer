@@ -13,11 +13,13 @@ import {
 import { getAppDetail } from "./detail";
 import {
   type AppTab,
+  type AppsPage,
   activityHref,
   appHref,
   appsHref,
   DEFAULT_RANGE,
-  type Range,
+  DEFAULT_RANKING_SORT,
+  type RankingSort,
   rangeLabel,
 } from "./range";
 import type { UsageApp } from "./usage";
@@ -46,17 +48,27 @@ const pageMetadata = (
   },
 });
 
-/** Metadata of one ranking page, the home page included. */
-export function rankingMetadata(range: Range, page: number): Metadata {
+const SORT_TITLES: Record<RankingSort, string | null> = {
+  accounts: null,
+  change: "by change",
+  days: "by active days",
+};
+
+/** Metadata of one ranking page, the home page included. Other sorts repeat its apps: not indexed. */
+export function rankingMetadata({ range, sort, page }: AppsPage): Metadata {
   const title = [
     APPS_TITLE,
+    SORT_TITLES[sort],
     range === DEFAULT_RANGE ? null : rangeLabel(range),
     page === 1 ? null : `page ${page}`,
   ]
     .filter(Boolean)
     .join(", ");
 
-  return pageMetadata(title, APPS_DESCRIPTION, appsHref(range, page));
+  return {
+    ...pageMetadata(title, APPS_DESCRIPTION, appsHref(range, sort, page)),
+    ...(sort !== DEFAULT_RANKING_SORT && { robots: { index: false } }),
+  };
 }
 
 /** Metadata of the records table: one page whatever the range, sort and page, out of search. */

@@ -19,7 +19,7 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/c
 
 ### Routes
 
-- `/` - apps ranking (MAU); `/apps[/7d|/90d][/page/n]`
+- `/` - apps ranking (MAU); `/apps[/change|/days][/7d|/90d][/page/n]`
 - `/apps/activity` - records written per app
 - `/apps/[namespace]`, `/apps/[namespace]/repo` - one app
 - `/api/apps` - ranking JSON

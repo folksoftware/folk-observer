@@ -4,9 +4,14 @@
     minmax(4.5rem, 0.4fr) 8rem;
 }
 
-/* Narrow screens: app, value, change, trend. */
+/* Narrow screens: app, value, change (or days/acc), trend. */
 @media (max-width: 560px) {
   .table {
     --columns: minmax(0, 1fr) 3rem 3.75rem 4rem;
+  }
+
+  /* Room for the longer "days/acc" label. */
+  .byDays {
+    --columns: minmax(0, 1fr) 3rem 4.5rem 4rem;
   }
 }
