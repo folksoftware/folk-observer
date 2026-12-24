@@ -15,6 +15,7 @@ export const SHARED_HOSTS = new Set([
   "deno.dev",
   "web.app",
   "replit.app",
+  "tngl.io",
   "bsky.social",
 ]);
 
