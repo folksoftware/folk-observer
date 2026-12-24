@@ -34,7 +34,7 @@ function Followers({ followers }: { followers: Series }) {
 
   return (
     <Stat label="followers" value={formatCount(latest)}>
-      {before !== undefined && `${formatDelta(latest - before)} in ${DEFAULT_RANGE}d`}
+      {before !== undefined && formatDelta(latest - before)}
     </Stat>
   );
 }
