@@ -11,4 +11,9 @@ export const overrides: Record<string, Override> = {
   "at://did:plc:dvy6bdnofdfc4php4s5b457d/fyi.atstore.listing.detail/3mj66idq2fp2t": {
     add: ["sh.tangled"],
   },
+  // Pinkleap: site and handle are pinkleap.app, records are under `social.pinkleap`, whose
+  // `_lexicon` DNS record names the listing's account.
+  "at://did:plc:bokpqlfmibo7e6borxfbfice/fyi.atstore.listing.detail/3mkn5lvaydcpy": {
+    add: ["app.pinkleap", "social.pinkleap"],
+  },
 };
