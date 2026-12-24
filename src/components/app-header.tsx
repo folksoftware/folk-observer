@@ -1,6 +1,4 @@
 import { AppIcon } from "@/components/app-icon";
-import { Card } from "@/components/ui/card";
-import { Field, Fields } from "@/components/ui/field";
 import { TextLink } from "@/components/ui/text-link";
 import type { AppDetail } from "@/lib/apps/detail";
 import type { UsageApp } from "@/lib/apps/usage";
@@ -26,35 +24,36 @@ const External = ({ href }: { href: string }) => (
   </TextLink>
 );
 
-/** The app's at-store listing: icon, name, tagline, then its facts. */
-export function AppHeader({ app, detail }: { app: UsageApp; detail: AppDetail }) {
+/** The app's at-store listing: icon, name, tagline, facts; `children` sit opposite. */
+export function AppHeader({
+  app,
+  detail,
+  children,
+}: {
+  app: UsageApp;
+  detail: AppDetail;
+  children: React.ReactNode;
+}) {
   const links = [...(app.url ? [app.url] : []), ...detail.links];
   const category = categories(app, detail);
 
   return (
-    <>
-      <header className={styles.title}>
+    <header className={styles.header}>
+      <div className={styles.listing}>
         <AppIcon url={app.icon} size={56} />
         <div className={styles.text}>
           <h1 className={styles.name}>{app.name}</h1>
           {detail.tagline && <p className={styles.tagline}>{detail.tagline}</p>}
+          <div className={styles.facts}>
+            {category.length > 0 && <span>{category.join(" · ")}</span>}
+            <span>{app.namespaces.join(" · ")}</span>
+            {links.map((href) => (
+              <External key={href} href={href} />
+            ))}
+          </div>
         </div>
-      </header>
-      <Card className={styles.card}>
-        <Fields>
-          {category.length > 0 && <Field label="category">{category.join(" · ")}</Field>}
-          {links.length > 0 && (
-            <Field label="links">
-              <span className={styles.links}>
-                {links.map((href) => (
-                  <External key={href} href={href} />
-                ))}
-              </span>
-            </Field>
-          )}
-          <Field label="namespaces">{app.namespaces.join(" · ")}</Field>
-        </Fields>
-      </Card>
-    </>
+      </div>
+      {children}
+    </header>
   );
 }

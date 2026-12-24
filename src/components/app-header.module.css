@@ -1,8 +1,18 @@
-.title {
+/* Listing left, numbers right; the numbers drop below when they do not fit. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+  margin: 1.25rem 0 1rem;
+}
+
+.listing {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin: 2rem 0 1.25rem;
+  min-width: 0;
 }
 
 .text {
@@ -11,26 +21,26 @@
 
 .name {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.2;
   color: var(--text);
 }
 
 .tagline {
-  margin: 0.25rem 0 0;
+  margin: 0.15rem 0 0;
   max-width: 60ch;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
   color: var(--text-dim);
 }
 
-/* Room before the repo tab's identity card; section titles have more of their own. */
-.card {
-  margin-bottom: 1rem;
-}
-
-.links {
+.facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 0.1rem 1rem;
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  color: var(--text-faint);
+  overflow-wrap: anywhere;
 }

@@ -7,7 +7,6 @@ import { isoDay } from "@/lib/apps/days";
 import { formatCount } from "@/lib/apps/format";
 import styles from "./time-chart.module.css";
 
-const HEIGHT = 200;
 // Axis ticks of small scales fall between whole numbers.
 const tenths = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const format = (value: number) =>
@@ -16,6 +15,8 @@ const format = (value: number) =>
 // Days are UTC; uPlot would otherwise split and label them in local time.
 const utc = (ts: number) => uPlot.tzDate(new Date(ts * 1e3), "Etc/UTC");
 const tickDate = uPlot.fmtDate("{MMM} {D}");
+
+type Size = { width: number; height: number };
 
 type Theme = {
   text: string;
@@ -105,7 +106,7 @@ function tooltip(label: string): uPlot.Plugin {
   };
 }
 
-function options(width: number, theme: Theme, label: string, zero: boolean): uPlot.Options {
+function options(size: Size, theme: Theme, label: string, zero: boolean): uPlot.Options {
   const axis: uPlot.Axis = {
     stroke: theme.faint,
     font: theme.font,
@@ -116,8 +117,7 @@ function options(width: number, theme: Theme, label: string, zero: boolean): uPl
   };
 
   return {
-    width,
-    height: HEIGHT,
+    ...size,
     tzDate: utc,
     padding: [12, 8, 0, 0],
     legend: { show: false },
@@ -180,8 +180,13 @@ function options(width: number, theme: Theme, label: string, zero: boolean): uPl
   };
 }
 
+const sizeOf = (el: HTMLElement): Size => ({
+  width: el.clientWidth,
+  height: el.clientHeight,
+});
+
 /**
- * One value per day on a uPlot canvas.
+ * One value per day on a uPlot canvas, filling a column flex parent.
  * `zero` starts the scale at 0; without it the scale spans the values, for
  * counts that only ever grow by a little.
  */
@@ -207,14 +212,8 @@ export function TimeChart({
       return;
     }
 
-    const chart = new uPlot(
-      options(el.clientWidth, readTheme(el), label, zero),
-      [days, values],
-      el,
-    );
-    const resize = new ResizeObserver(() =>
-      chart.setSize({ width: el.clientWidth, height: HEIGHT }),
-    );
+    const chart = new uPlot(options(sizeOf(el), readTheme(el), label, zero), [days, values], el);
+    const resize = new ResizeObserver(() => chart.setSize(sizeOf(el)));
 
     resize.observe(el);
 
