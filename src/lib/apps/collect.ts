@@ -2,6 +2,7 @@ import { sql } from "@/lib/db";
 import { collectDays } from "./activity";
 import { fetchListings } from "./atstore";
 import { completeDays, isoDay, WINDOW_DAYS } from "./days";
+import { findDomainNamespaces } from "./domain-namespaces";
 import { collectFollowers } from "./followers";
 import { collectListingHistory } from "./listing-history";
 import { assignNamespaces } from "./namespaces";
@@ -19,7 +20,9 @@ export async function collectApps() {
   const last = days.at(-1) as number;
 
   const listings = await fetchListings();
-  const owned = assignNamespaces(listings, overrides);
+  const declared = assignNamespaces(listings, overrides);
+  const byDomain = await findDomainNamespaces(listings, declared, last);
+  const owned = new Map([...declared, ...byDomain]);
   const apps = listings.flatMap(({ scope: _, listedAt, ...listing }) => {
     const namespaces = owned.get(listing.uri);
 
