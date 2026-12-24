@@ -1,0 +1,23 @@
+.repo {
+  container-type: inline-size;
+}
+
+.columns {
+  display: grid;
+  column-gap: 2rem;
+}
+
+.column {
+  min-width: 0;
+}
+
+/* The app page's repo tab: identity and FOLK collections beside the rest. */
+@container (min-width: 900px) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .column > :first-child {
+    margin-top: 0;
+  }
+}
