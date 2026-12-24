@@ -39,7 +39,10 @@ async function fetchJson<T>(url: string, attempt: number): Promise<T> {
     throw new Error(`GET ${url} failed: ${res?.status}`);
   }
 
-  await sleep(2000 * attempt);
+  // A rate-limited host says when its window resets.
+  const retryAfter = (Number(res?.headers.get("retry-after")) || 0) * 1000;
+
+  await sleep(Math.max(retryAfter, 2000 * attempt));
 
   return fetchJson(url, attempt + 1);
 }
