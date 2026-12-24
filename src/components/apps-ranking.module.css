@@ -1,6 +1,6 @@
 /* app, namespace, value, change, trend. */
 .table {
-  --columns: minmax(0, 1.4fr) minmax(0, 1fr) 3.5rem 4rem 8rem;
+  --columns: minmax(0, 1.2fr) minmax(0, 1fr) 4rem 4.5rem minmax(8rem, 1.6fr);
 }
 
 /* Narrow screens: app, value, change, trend. */

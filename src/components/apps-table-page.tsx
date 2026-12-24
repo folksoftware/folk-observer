@@ -43,8 +43,7 @@ export function AppsTablePage({
         homeHref="/"
         lede={
           <>
-            {lede}
-            <HowCountedButton id={METHOD_ID} />
+            {lede} <HowCountedButton id={METHOD_ID} />
           </>
         }
       >
