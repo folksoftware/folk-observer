@@ -105,9 +105,6 @@ create table if not exists observer.tangled_person (
   primary key (day, did)
 );
 
-alter table observer.tangled_person add column if not exists joined date;
-alter table observer.tangled_person add column if not exists org boolean not null default false;
-
 -- Issues and pull requests, latest state.
 create table if not exists observer.tangled_ticket (
   repo text not null,
