@@ -112,6 +112,17 @@ export function rangeChange(app: UsageApp, range: Range): number | null {
   return previous > 0 ? current / previous - 1 : null;
 }
 
+/**
+ * Days of the range an active account was active on, on average: near 1 is
+ * one-time visits. Null without active accounts.
+ */
+export function activeDays(app: UsageApp, range: Range): number | null {
+  const accounts = rangeActive(app, range);
+  const accountDays = app.daily.slice(-range).reduce((sum, n) => sum + n, 0);
+
+  return accounts > 0 ? accountDays / accounts : null;
+}
+
 /** Apps by `rangeActive`; ties by the longest range's, then name. */
 export const ranked = (usage: Usage, range: Range): UsageApp[] =>
   usage.apps.toSorted(

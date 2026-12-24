@@ -5,11 +5,27 @@ import { Sparkline } from "@/components/sparkline";
 import { cell, Table, TableHead, TableRows, tableRow } from "@/components/ui/table";
 import { TextLink } from "@/components/ui/text-link";
 import { UsageChange } from "@/components/usage-change";
-import { formatCount } from "@/lib/apps/format";
+import { formatCount, formatRate } from "@/lib/apps/format";
 import { activeLabel, appHref, appsHref, onPage, type Range, rangeLabel } from "@/lib/apps/range";
-import { lastDay, pageCount, rangeActive, ranked, type Usage } from "@/lib/apps/usage";
+import {
+  activeDays,
+  lastDay,
+  pageCount,
+  rangeActive,
+  ranked,
+  type Usage,
+  type UsageApp,
+} from "@/lib/apps/usage";
 import { APPS_TITLE } from "@/lib/seo";
 import styles from "./apps-ranking.module.css";
+
+function ActiveDays({ app, range }: { app: UsageApp; range: Range }) {
+  const days = activeDays(app, range);
+
+  return (
+    <span className={`${cell.num} ${cell.wide}`}>{days === null ? "-" : formatRate(days)}</span>
+  );
+}
 
 /** One page of the /apps ranking for one time range. */
 export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range; page: number }) {
@@ -28,6 +44,7 @@ export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range
             {activeLabel(range)} = accounts active in the last {range} days, each counted once. % =
             vs the {rangeLabel(range)} before.
           </li>
+          <li>days/acc = days an active account wrote on, average. near 1 = most came once.</li>
           <li>trend = daily active accounts.</li>
           <li>not counted: bluesky clients, {"read\u2011only"} apps.</li>
           <li>
@@ -56,6 +73,12 @@ export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range
           >
             {rangeLabel(range)} %
           </span>
+          <span
+            className={`${cell.num} ${cell.wide}`}
+            title={`days an active account was active on, average, last ${range} days`}
+          >
+            days/acc
+          </span>
           <span title={`daily active accounts, last ${range} days`}>{rangeLabel(range)} trend</span>
         </TableHead>
         <TableRows start={offset + 1}>
@@ -70,6 +93,7 @@ export function AppsRanking({ usage, range, page }: { usage: Usage; range: Range
                 <span className={cell.num}>
                   <UsageChange app={app} range={range} />
                 </span>
+                <ActiveDays app={app} range={range} />
                 <Sparkline className={cell.trend} values={app.daily.slice(-range)} times={times} />
               </Link>
             </li>

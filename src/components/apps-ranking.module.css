@@ -1,6 +1,7 @@
-/* app, namespace, value, change, trend. The trend stays small however wide the page. */
+/* app, namespace, value, change, days/acc, trend. The trend stays small however wide the page. */
 .table {
-  --columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(4rem, 0.4fr) minmax(4.5rem, 0.4fr) 8rem;
+  --columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(4rem, 0.4fr) minmax(4.5rem, 0.4fr)
+    minmax(4.5rem, 0.4fr) 8rem;
 }
 
 /* Narrow screens: app, value, change, trend. */
