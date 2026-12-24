@@ -3,6 +3,7 @@
  * and writes its manifest, git refs, issues and pull requests; people write the
  * rest. `x-tngl-editor` names the person behind a repository's write.
  */
+import { isoDay } from "../days";
 import type { Commit } from "../jetstream";
 
 export const TANGLED = "org.tangled";
@@ -77,16 +78,17 @@ export type PersonRow = {
   org: boolean;
 };
 
+/** The account and record key of a deleted record. */
+export type RecordKey = Pick<Commit, "did" | "rkey">;
+
 export type TangledRows = {
   people: PersonRow[];
   tickets: TicketRow[];
   repos: RepoRow[];
   stars: StarRow[];
-  deletedTickets: { repo: string; number: string }[];
-  deletedStars: { did: string; rkey: string }[];
+  deletedTickets: RecordKey[];
+  deletedStars: RecordKey[];
 };
-
-const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
 const keyOf = (c: Commit) => `${c.did}/${c.rkey}`;
 
@@ -104,17 +106,14 @@ function personRows(commits: Commit[]): PersonRow[] {
   for (const { did, collection, time, record } of commits) {
     if (PEOPLE_COLLECTIONS.has(collection)) {
       const { createdAt, isOrganization } = (record ?? {}) as Partial<Profile>;
-      const written = isoDate(dateOr(createdAt ?? "", time));
+      const written = dateOr(createdAt ?? "", time).getTime();
+      // A date ahead of the commit is a wrong clock.
+      const joined = isoDay(Math.min(written, Date.parse(time)) / 1000);
       const before = people.get(did);
 
       people.set(did, {
         did,
-        // A date ahead of the commit is a wrong clock.
-        joined: [
-          written,
-          isoDate(new Date(time)),
-          before?.joined ?? written,
-        ].toSorted()[0] as string,
+        joined: before && before.joined < joined ? before.joined : joined,
         org: before?.org || isOrganization === true,
       });
     }
@@ -158,8 +157,10 @@ function repoRow(commit: Commit): RepoRow {
   };
 }
 
-const deletedOf = (commits: Commit[], kept: Map<string, unknown>) =>
-  commits.filter((c) => c.operation === "delete" && !kept.has(keyOf(c)));
+const deletedOf = (commits: Commit[], kept: Map<string, unknown>): RecordKey[] =>
+  commits
+    .filter((c) => c.operation === "delete" && !kept.has(keyOf(c)))
+    .map(({ did, rkey }) => ({ did, rkey }));
 
 /** The state a run of commits, oldest first, leaves behind: one row per record. */
 export function tangledRows(commits: Commit[]): TangledRows {
@@ -203,10 +204,7 @@ export function tangledRows(commits: Commit[]): TangledRows {
     tickets: [...tickets.values()],
     repos: [...repos.values()],
     stars: [...stars.values()],
-    deletedTickets: deletedOf(of("track.ticket"), tickets).map((c) => ({
-      repo: c.did,
-      number: c.rkey,
-    })),
-    deletedStars: deletedOf(of("feed.star"), stars).map((c) => ({ did: c.did, rkey: c.rkey })),
+    deletedTickets: deletedOf(of("track.ticket"), tickets),
+    deletedStars: deletedOf(of("feed.star"), stars),
   };
 }

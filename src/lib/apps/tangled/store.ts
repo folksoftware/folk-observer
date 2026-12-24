@@ -1,7 +1,7 @@
 import type { TransactionSql } from "postgres";
 import { sql } from "@/lib/db";
 import { isoDay } from "../days";
-import type { TangledRows } from "./rows";
+import type { RecordKey, TangledRows } from "./rows";
 
 // Postgres takes 65,534 parameters a statement; the widest row has 8.
 const CHUNK = 5_000;
@@ -12,6 +12,25 @@ async function inChunks<T>(rows: T[], insert: (chunk: T[]) => Promise<unknown>) 
     await insert(rows.slice(i, i + CHUNK));
   }
 }
+
+/** Deletes records from `table`, whose `key` columns hold the account and the record key. */
+const deleteRecords = (
+  tx: TransactionSql,
+  table: string,
+  key: [did: string, rkey: string],
+  records: RecordKey[],
+) =>
+  inChunks(
+    records,
+    (chunk) => tx`
+      delete from ${tx(table)}
+      where (${tx(key)}) in (
+        select * from unnest(
+          ${chunk.map((r) => r.did)}::text[], ${chunk.map((r) => r.rkey)}::text[]
+        )
+      )
+    `,
+  );
 
 async function storeTickets(tx: TransactionSql, rows: TangledRows) {
   await inChunks(
@@ -29,17 +48,7 @@ async function storeTickets(tx: TransactionSql, rows: TangledRows) {
       where excluded.seen_at > t.seen_at
     `,
   );
-  await inChunks(
-    rows.deletedTickets,
-    (chunk) => tx`
-      delete from observer.tangled_ticket
-      where (repo, number) in (
-        select * from unnest(
-          ${chunk.map((r) => r.repo)}::text[], ${chunk.map((r) => r.number)}::text[]
-        )
-      )
-    `,
-  );
+  await deleteRecords(tx, "observer.tangled_ticket", ["repo", "number"], rows.deletedTickets);
 }
 
 async function storeStars(tx: TransactionSql, rows: TangledRows) {
@@ -47,17 +56,7 @@ async function storeStars(tx: TransactionSql, rows: TangledRows) {
     rows.stars,
     (chunk) => tx`insert into observer.tangled_star ${tx(chunk)} on conflict do nothing`,
   );
-  await inChunks(
-    rows.deletedStars,
-    (chunk) => tx`
-      delete from observer.tangled_star
-      where (did, rkey) in (
-        select * from unnest(
-          ${chunk.map((r) => r.did)}::text[], ${chunk.map((r) => r.rkey)}::text[]
-        )
-      )
-    `,
-  );
+  await deleteRecords(tx, "observer.tangled_star", ["did", "rkey"], rows.deletedStars);
 }
 
 /**
