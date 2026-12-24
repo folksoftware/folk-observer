@@ -27,28 +27,30 @@ export async function generateMetadata({ params }: PageProps<"/at/[actor]">): Pr
   }
 
   const display = displayActor(identity);
+  const title = `${display} atproto repo`;
   const canonical = repoHref(canonicalActor(identity));
 
   let description = `Every collection in the atproto repo of ${display} (${identity.did}), served from ${hostOf(identity.pds)}.`;
 
   try {
     const repo = await loadRepo(identity.pds, identity.did);
-    const { folk, other } = partitionCollections(repo.collections);
+    const { folk } = partitionCollections(repo.collections);
+    const ofFolk = folk.length > 0 ? `, ${folk.length} of them from FOLK,` : "";
 
-    description = `${display} holds ${plural(folk.length, "FOLK collection")} and ${plural(other.length, "other collection")} in its atproto repo on ${hostOf(identity.pds)}.`;
+    description = `${display} has ${plural(repo.collections.length, "collection")}${ofFolk} in its atproto repo on ${hostOf(identity.pds)}. Browse its records and identity.`;
   } catch {
     // describeRepo failing does not invalidate the identity-based description.
   }
 
   return {
-    title: display,
+    title,
     description: truncate(description),
     alternates: { canonical },
     openGraph: {
       type: "profile",
       siteName: SITE_NAME,
       url: canonical,
-      title: display,
+      title,
       description: truncate(description),
     },
   };

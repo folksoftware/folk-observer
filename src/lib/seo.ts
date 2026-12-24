@@ -6,26 +6,28 @@
 
 export const SITE_NAME = "folk.observer";
 
-export const SITE_TAGLINE = "an observer for FOLK atproto records";
-
-export const SITE_LEDE = "Look, don't touch. Every record here lives in someone else's repo.";
-
-/** The same invitation, with none of the protocol in it. */
-export const SITE_LEDE_ARTIST = "Type a handle and meet the player behind it — face, name, badges.";
+/** What the site is; also the home page's title. */
+export const SITE_TAGLINE = "analytics for atmosphere apps on atproto";
 
 export const SITE_DESCRIPTION =
-  "Read FOLK records straight from the atproto repos that hold them. Resolve a handle, DID, or at:// URI and inspect every collection, record, and identity behind it.";
+  "Analytics for Atmosphere apps: weekly and monthly active accounts, growth and records written, counted from public atproto data and updated daily.";
 
-export const APPS_TITLE = "atmosphere apps";
-
-export const APPS_DESCRIPTION =
-  "Weekly and monthly active accounts of every Atmosphere app that writes its own records, counted from public atproto repos.";
-
-export const ACTIVITY_TITLE = "app activity";
+export const ACTIVITY_TITLE = "records written by atmosphere apps";
 
 /** Also the records table's lede. */
 export const ACTIVITY_DESCRIPTION =
   "Records Atmosphere apps write: per day, per account, and per collection.";
+
+/** The FOLK half of the site: /folk, its search and its players. */
+export const FOLK_TITLE = "FOLK records and players on atproto";
+
+export const FOLK_DESCRIPTION =
+  "Browse FOLK records in the atproto repos that hold them. Look up a handle, DID or at:// URI to see its collections, records and identity.";
+
+export const FOLK_LEDE = "Look, don't touch. Every record here lives in someone else's repo.";
+
+/** The same invitation, with none of the protocol in it. */
+export const FOLK_LEDE_ARTIST = "Type a handle and meet the player behind it: face, name, badges.";
 
 /**
  * Absolute origin, no trailing slash. Vercel exposes the production domain to

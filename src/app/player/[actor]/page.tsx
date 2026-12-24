@@ -31,17 +31,18 @@ export async function generateMetadata({
     const identity = await loadIdentity(raw);
     const player = await loadPlayer(raw);
     const canonical = playerHref(canonicalActor(identity));
+    const title = `${player.name} - FOLK player`;
     const description = describe(player.name, player.badges.length, player.registered);
 
     return {
-      title: player.name,
+      title,
       description: truncate(description),
       alternates: { canonical },
       openGraph: {
         type: "profile",
         siteName: SITE_NAME,
         url: canonical,
-        title: player.name,
+        title,
         description: truncate(description),
       },
     };

@@ -2,7 +2,7 @@
 
 Live at [folk.observer](https://folk.observer).
 
-Atmosphere apps ranked by WAU, MAU and 90-day active accounts: accounts that wrote records under the app's namespace. Counts from [UFOs](https://ufos.microcosm.blue), apps from [at-store](https://atstore.fyi).
+Analytics for Atmosphere apps, ranked by WAU, MAU and 90-day active accounts: accounts that wrote records under the app's namespace. Counts from [UFOs](https://ufos.microcosm.blue), apps from [at-store](https://atstore.fyi).
 
 ### Install
 

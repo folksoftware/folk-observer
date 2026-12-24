@@ -18,18 +18,19 @@ import { hrefForAtUri, playerHref, repoHref } from "@/lib/links";
 import { folkHref, parseMode } from "@/lib/mode";
 import { listPlayers } from "@/lib/player";
 import {
+  FOLK_DESCRIPTION,
+  FOLK_LEDE,
+  FOLK_LEDE_ARTIST,
+  FOLK_TITLE,
   plural,
-  SITE_DESCRIPTION,
-  SITE_LEDE,
-  SITE_LEDE_ARTIST,
   SITE_NAME,
-  SITE_TAGLINE,
 } from "@/lib/seo";
 
 const PATH = folkHref("nerd");
 
 export const metadata: Metadata = {
-  title: SITE_TAGLINE,
+  title: FOLK_TITLE,
+  description: FOLK_DESCRIPTION,
   // `?invalid=` is a rendering detail of the search form and `?faaah` is a
   // choice of view, never a distinct page.
   alternates: { canonical: PATH },
@@ -37,8 +38,8 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE_NAME,
     url: PATH,
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
-    description: SITE_DESCRIPTION,
+    title: FOLK_TITLE,
+    description: FOLK_DESCRIPTION,
   },
 };
 
@@ -113,7 +114,7 @@ export default async function Folk({ searchParams }: PageProps<"/folk">) {
   if (mode === "artist") {
     return (
       <PageShell>
-        <SiteHeader lede={SITE_LEDE_ARTIST}>{actions}</SiteHeader>
+        <SiteHeader lede={FOLK_LEDE_ARTIST}>{actions}</SiteHeader>
 
         <SearchForm
           action={findPlayer}
@@ -137,7 +138,7 @@ export default async function Folk({ searchParams }: PageProps<"/folk">) {
 
   return (
     <PageShell>
-      <SiteHeader lede={SITE_LEDE}>{actions}</SiteHeader>
+      <SiteHeader lede={FOLK_LEDE}>{actions}</SiteHeader>
 
       <SearchForm action={observe} />
       {invalid && <ErrorMessage>Not a handle, DID, or at:// URI: {invalid}</ErrorMessage>}

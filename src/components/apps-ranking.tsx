@@ -14,6 +14,7 @@ import {
 import { TextLink } from "@/components/ui/text-link";
 import { UsageChange } from "@/components/usage-change";
 import { formatCount, formatRate } from "@/lib/apps/format";
+import { rankingTitle } from "@/lib/apps/metadata";
 import {
   type AppsPage,
   activeLabel,
@@ -31,7 +32,6 @@ import {
   ranked,
   type Usage,
 } from "@/lib/apps/usage";
-import { APPS_TITLE } from "@/lib/seo";
 import styles from "./apps-ranking.module.css";
 
 /** An app's `activeDays`, "-" without active accounts. */
@@ -49,7 +49,7 @@ export function AppsRanking({ usage, range, sort, page }: AppsPage & { usage: Us
   return (
     <AppsTablePage
       table="accounts"
-      title={APPS_TITLE}
+      title={rankingTitle({ range, sort, page })}
       lede="Active accounts of every Atmosphere app, from the records it writes."
       method={
         <>

@@ -1,8 +1,8 @@
 import { getFolkLexicons, getFolkRepos } from "@/lib/folk";
 import { OG_CONTENT_TYPE, OG_SIZE, OgCard, ogResponse } from "@/lib/og";
-import { plural, SITE_LEDE, SITE_NAME, SITE_TAGLINE } from "@/lib/seo";
+import { FOLK_LEDE, FOLK_TITLE, plural, SITE_NAME } from "@/lib/seo";
 
-export const alt = `${SITE_NAME} — ${SITE_TAGLINE}`;
+export const alt = `${FOLK_TITLE} · ${SITE_NAME}`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
@@ -17,6 +17,6 @@ export default async function Image() {
       : ["atproto", "read-only"];
 
   return ogResponse(
-    <OgCard eyebrow="atproto" title="folk observer" subtitle={SITE_LEDE} chips={chips} />,
+    <OgCard eyebrow="atproto" title="folk observer" subtitle={FOLK_LEDE} chips={chips} />,
   );
 }
