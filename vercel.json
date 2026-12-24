@@ -4,6 +4,10 @@
     "collect-apps": {
       "schedule": "0 4 * * *",
       "path": "/api/cron/apps"
+    },
+    "collect-apps-retry": {
+      "schedule": "0 9 * * *",
+      "path": "/api/cron/apps"
     }
   }
 }

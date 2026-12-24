@@ -4,10 +4,13 @@ import { AppStats } from "@/components/app-stats";
 import { RepoView } from "@/components/repo-view";
 import { RangeNav } from "@/components/range-nav";
 import { SiteHeader } from "@/components/site-header";
+import { TangledDashboard } from "@/components/tangled-dashboard";
 import { ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
 import { getAppDetail } from "@/lib/apps/detail";
 import { type AppTab, appHref, type Range } from "@/lib/apps/range";
+import { getTangled } from "@/lib/apps/tangled/detail";
+import { TANGLED } from "@/lib/apps/tangled/rows";
 import { lastDay, type Usage, type UsageApp } from "@/lib/apps/usage";
 import { getActivity } from "@/lib/apps/writes";
 import { loadIdentity, loadRepo } from "@/lib/atproto/cached";
@@ -54,6 +57,8 @@ export async function AppPage({
       </AppHeader>
       {tab === "repo" && app.handle ? (
         <AppRepo handle={app.handle} />
+      ) : app.namespaces.includes(TANGLED) ? (
+        <TangledDashboard detail={await getTangled(lastDay(usage), range)} />
       ) : (
         <AppDashboard usage={usage} app={app} range={range} writes={writes} followers={followers} />
       )}
