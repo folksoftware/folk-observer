@@ -35,8 +35,6 @@ type Ticket = {
 type Manifest = {
   createdAt: string;
   declaration: { name: string; owner: string };
-  /** The CI runner. */
-  spindle?: string;
   source?: { uri?: string };
 };
 
@@ -53,8 +51,6 @@ export type TicketRow = {
   state: string;
   author: string | null;
   opened_at: Date;
-  /** Null while open, and for tickets first seen already resolved. */
-  resolved_at: Date | null;
   seen_at: Date;
 };
 
@@ -63,7 +59,6 @@ export type RepoRow = {
   owner: string;
   name: string;
   created_at: Date;
-  ci: boolean;
   /** The host it was imported from, `fork`, or null. */
   source: string | null;
   seen_at: Date;
@@ -124,8 +119,6 @@ function personRows(commits: Commit[]): PersonRow[] {
 
 function ticketRow(commit: Commit, before: TicketRow | undefined): TicketRow {
   const { createdAt, state, targetBranch, "x-tngl-editor": editor } = commit.record as Ticket;
-  const seen = new Date(commit.time);
-  const resolved = commit.operation === "update" && state !== "open" ? seen : null;
 
   return {
     repo: commit.did,
@@ -134,8 +127,7 @@ function ticketRow(commit: Commit, before: TicketRow | undefined): TicketRow {
     state,
     author: before?.author ?? editor ?? null,
     opened_at: dateOr(createdAt, commit.time),
-    resolved_at: before?.state === state ? before.resolved_at : resolved,
-    seen_at: seen,
+    seen_at: new Date(commit.time),
   };
 }
 
@@ -144,14 +136,13 @@ const sourceOf = ({ uri }: { uri?: string }) =>
   uri === undefined ? "fork" : (URL.parse(uri)?.hostname ?? "unknown");
 
 function repoRow(commit: Commit): RepoRow {
-  const { createdAt, declaration, spindle, source } = commit.record as Manifest;
+  const { createdAt, declaration, source } = commit.record as Manifest;
 
   return {
     did: commit.did,
     owner: declaration.owner,
     name: declaration.name,
     created_at: dateOr(createdAt, commit.time),
-    ci: spindle !== undefined,
     source: source ? sourceOf(source) : null,
     seen_at: new Date(commit.time),
   };

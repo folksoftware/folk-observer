@@ -116,8 +116,6 @@ create table if not exists observer.tangled_ticket (
   -- DID of who opened it.
   author text,
   opened_at timestamptz not null,
-  -- Null while open, and when first seen already resolved (moved from sh.tangled).
-  resolved_at timestamptz,
   seen_at timestamptz not null,
   primary key (repo, number)
 );
@@ -128,8 +126,6 @@ create table if not exists observer.tangled_repo (
   owner text not null,
   name text not null,
   created_at timestamptz not null,
-  -- Has a CI runner.
-  ci boolean not null,
   -- The host it was imported from, such as github.com, `fork` or null.
   source text,
   seen_at timestamptz not null

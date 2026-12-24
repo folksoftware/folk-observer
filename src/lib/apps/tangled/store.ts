@@ -3,7 +3,7 @@ import { sql } from "@/lib/db";
 import { isoDay } from "../days";
 import type { RecordKey, TangledRows } from "./rows";
 
-// Postgres takes 65,534 parameters a statement; the widest row has 8.
+// Postgres takes 65,534 parameters a statement; the widest row has 7.
 const CHUNK = 5_000;
 
 async function inChunks<T>(rows: T[], insert: (chunk: T[]) => Promise<unknown>) {
@@ -40,10 +40,6 @@ async function storeTickets(tx: TransactionSql, rows: TangledRows) {
       on conflict (repo, number) do update set
         pull = excluded.pull,
         state = excluded.state,
-        resolved_at = case
-          when t.state = excluded.state then t.resolved_at
-          else excluded.resolved_at
-        end,
         seen_at = excluded.seen_at
       where excluded.seen_at > t.seen_at
     `,
@@ -81,7 +77,6 @@ export const storeDay = (day: number, rows: TangledRows) =>
         on conflict (did) do update set
           owner = excluded.owner,
           name = excluded.name,
-          ci = excluded.ci,
           source = excluded.source,
           seen_at = excluded.seen_at
         where excluded.seen_at >= r.seen_at
