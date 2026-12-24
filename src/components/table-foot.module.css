@@ -7,11 +7,16 @@
   margin-top: 1.5rem;
 }
 
-/* Many pages wrap on narrow screens; the radius is half of one row, a pill until then. */
+/* One row at every width: options are circles that narrow on small phones. */
 .foot nav {
   flex-shrink: 1;
-  flex-wrap: wrap;
-  border-radius: 1.2rem;
+  min-width: 0;
+}
+
+.foot nav > * {
+  width: calc(22px + 0.6rem);
+  min-width: 0;
+  padding-inline: 0;
 }
 
 .through {

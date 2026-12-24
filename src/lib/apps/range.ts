@@ -20,9 +20,10 @@ export const DEFAULT_RANKING_SORT: RankingSort = "accounts";
 export type AppsPage = { range: Range; sort: RankingSort; page: number };
 
 const APPS_PAGE_SIZE = 20;
+const MAX_PAGES = 10;
 
-/** Pages for `count` apps. */
-export const pagesFor = (count: number) => Math.ceil(count / APPS_PAGE_SIZE);
+/** Pages for `count` apps; the tables stop at `MAX_PAGES`. */
+export const pagesFor = (count: number) => Math.min(Math.ceil(count / APPS_PAGE_SIZE), MAX_PAGES);
 
 /** The items on `page` (from 1), and the index of its first. */
 export function onPage<T>(items: T[], page: number) {
