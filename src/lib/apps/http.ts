@@ -7,12 +7,16 @@ const ATTEMPTS = 3;
 /** Query parameters: undefined ones are left out, arrays repeat the key. */
 export type Params = Record<string, string | string[] | undefined>;
 
-const query = (params: Params) =>
-  new URLSearchParams(
+function withQuery(base: string, params: Params) {
+  const query = new URLSearchParams(
     Object.entries(params).flatMap(([key, value]) =>
       value === undefined ? [] : [value].flat().map((v) => [key, v]),
     ),
   );
+
+  // Some servers answer a bare `?` with another page.
+  return query.size > 0 ? `${base}?${query}` : base;
+}
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -36,7 +40,7 @@ async function fetchJson<T>(url: string, attempt: number): Promise<T> {
   const retryable = !res || res.status === 429 || res.status >= 500;
 
   if (!retryable || attempt >= ATTEMPTS) {
-    throw new Error(`GET ${url} failed: ${res?.status}`);
+    throw new Error(`GET ${url} failed: ${res?.status}`, { cause: res?.status });
   }
 
   // A rate-limited host says when its window resets.
@@ -47,8 +51,9 @@ async function fetchJson<T>(url: string, attempt: number): Promise<T> {
   return fetchJson(url, attempt + 1);
 }
 
-export const getJson = <T>(base: string, params: Params) =>
-  fetchJson<T>(`${base}?${query(params)}`, 1);
+/** Fails with the HTTP status, if the server answered, as the error's `cause`. */
+export const getJson = <T>(base: string, params: Params = {}) =>
+  fetchJson<T>(withQuery(base, params), 1);
 
 /** Every page's items, following cursors until a page returns none. */
 export async function paginate<T>(

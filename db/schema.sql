@@ -132,7 +132,7 @@ create table if not exists observer.tangled_repo (
 );
 
 -- The server an account lives on, from its DID document when first seen: a knot
--- for a repository, a PDS for a person. Null when it does not resolve.
+-- for a repository, a PDS for a person. Null when it names none.
 create table if not exists observer.tangled_host (
   did text primary key,
   host text
