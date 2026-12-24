@@ -102,8 +102,7 @@ export type AppsTable = (typeof TABLES)[number];
 export const tableHref = (table: AppsTable, range: Range) =>
   table === "accounts" ? appsHref(range) : activityHref(range);
 
-export const APP_TABS = ["dashboard", "repo"] as const;
-export type AppTab = (typeof APP_TABS)[number];
+export type AppTab = "dashboard" | "repo";
 
 /**
  * An app's page, keyed by its first namespace: dots keep it clear of `7d`

@@ -5,9 +5,8 @@ import { RepoView } from "@/components/repo-view";
 import { SiteHeader } from "@/components/site-header";
 import { ErrorMessage } from "@/components/ui/message";
 import { PageShell } from "@/components/ui/page-shell";
-import { SegmentedNav } from "@/components/ui/segmented-nav";
 import { getAppDetail } from "@/lib/apps/detail";
-import { APP_TABS, type AppTab, appHref, DEFAULT_RANGE } from "@/lib/apps/range";
+import { type AppTab, DEFAULT_RANGE } from "@/lib/apps/range";
 import { lastDay, type Usage, type UsageApp } from "@/lib/apps/usage";
 import { getActivity } from "@/lib/apps/writes";
 import { loadIdentity, loadRepo } from "@/lib/atproto/cached";
@@ -36,18 +35,7 @@ export async function AppPage({ usage, app, tab }: { usage: Usage; app: UsageApp
 
   return (
     <PageShell wide>
-      <SiteHeader homeHref="/">
-        {app.handle && (
-          <SegmentedNav
-            label="app view"
-            links={APP_TABS.map((t) => ({
-              href: appHref(app, t),
-              label: t,
-              current: t === tab,
-            }))}
-          />
-        )}
-      </SiteHeader>
+      <SiteHeader homeHref="/" />
       <AppHeader app={app} detail={detail}>
         <AppStats usage={usage} app={app} writes={writes} followers={followers} />
       </AppHeader>
