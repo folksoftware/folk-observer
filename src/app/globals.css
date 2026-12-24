@@ -13,6 +13,8 @@
   --text-dim: #a1a1aa;
   --text-faint: #71717a;
   --grass: #a1e770;
+  /* As light as the grass, for AI agents. */
+  --violet: #b9a0f5;
   --danger: #e0806b;
 
   /* Commit Mono is the only family loaded, so --font-sans just points at it and

@@ -91,3 +91,57 @@ create table if not exists observer.account_followers (
   followers integer not null,
   primary key (did, day)
 );
+
+-- Tangled's dashboard (src/lib/apps/tangled/). Its repositories are accounts
+-- too; these are the people who wrote on a UTC day.
+create table if not exists observer.tangled_person (
+  day date not null,
+  did text not null,
+  -- The oldest date on the records written that day, which records moved from
+  -- sh.tangled kept: the earliest over all days is when the person joined.
+  joined date,
+  -- Its profile says it is an organization: not counted.
+  org boolean not null default false,
+  primary key (day, did)
+);
+
+-- Issues and pull requests, latest state.
+create table if not exists observer.tangled_ticket (
+  repo text not null,
+  number text not null,
+  -- Else an issue.
+  pull boolean not null,
+  -- open, closed or completed (merged).
+  state text not null,
+  -- DID of who opened it.
+  author text,
+  opened_at timestamptz not null,
+  seen_at timestamptz not null,
+  primary key (repo, number)
+);
+
+-- Repositories, from their manifests.
+create table if not exists observer.tangled_repo (
+  did text primary key,
+  owner text not null,
+  name text not null,
+  created_at timestamptz not null,
+  -- The host it was imported from, such as github.com, `fork` or null.
+  source text,
+  seen_at timestamptz not null
+);
+
+-- The server an account lives on, from its DID document when first seen: a knot
+-- for a repository, a PDS for a person. Null when it names none.
+create table if not exists observer.tangled_host (
+  did text primary key,
+  host text
+);
+
+create table if not exists observer.tangled_star (
+  did text not null,
+  rkey text not null,
+  repo text not null,
+  created_at timestamptz not null,
+  primary key (did, rkey)
+);

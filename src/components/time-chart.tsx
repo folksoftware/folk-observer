@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { isoDay } from "@/lib/apps/days";
+import { DAY, isoDay } from "@/lib/apps/days";
 import { formatCount } from "@/lib/apps/format";
 import styles from "./time-chart.module.css";
 
@@ -16,11 +16,16 @@ const format = (value: number) =>
 const utc = (ts: number) => uPlot.tzDate(new Date(ts * 1e3), "Etc/UTC");
 const tickDate = uPlot.fmtDate("{MMM} {D}");
 
+/** The colour of a second line, by its CSS variable. */
+export type LineColor = "grass" | "violet";
+
 type Size = { width: number; height: number };
 
 type Theme = {
   text: string;
   faint: string;
+  grass: string;
+  violet: string;
   bg: string;
   font: string;
 };
@@ -33,6 +38,8 @@ function readTheme(el: HTMLElement): Theme {
   return {
     text: v("--text"),
     faint: v("--text-faint"),
+    grass: v("--grass"),
+    violet: v("--violet"),
     bg: v("--bg"),
     font: `11px ${css.fontFamily}`,
   };
@@ -63,8 +70,8 @@ function element(className: string, text?: string) {
   return el;
 }
 
-/** A tooltip beside the pointer: the day, then its value. */
-function tooltip(label: string): uPlot.Plugin {
+/** A tooltip beside the pointer: the day, then a value per series. */
+function tooltip(labels: string[]): uPlot.Plugin {
   let tip: HTMLDivElement;
   const hide = () => {
     tip.style.display = "none";
@@ -85,14 +92,19 @@ function tooltip(label: string): uPlot.Plugin {
           return hide();
         }
 
-        const value = u.data[1][idx];
-        const row = element(styles.tipRow);
+        const rows = labels.map((label, i) => {
+          const value = u.data[i + 1]?.[idx];
+          const row = element(styles.tipRow);
 
-        row.append(
-          element(styles.tipValue, value == null ? "-" : format(value)),
-          element(styles.tipLabel, label),
-        );
-        tip.replaceChildren(element(styles.tipDate, isoDay(u.data[0][idx] as number)), row);
+          row.append(
+            element(styles.tipValue, value == null ? "-" : format(value)),
+            element(styles.tipLabel, label),
+          );
+
+          return row;
+        });
+
+        tip.replaceChildren(element(styles.tipDate, isoDay(u.data[0][idx] as number)), ...rows);
         tip.style.display = "";
         // Right of and below the pointer, flipped where it would leave the plot.
         const gap = 12;
@@ -106,7 +118,13 @@ function tooltip(label: string): uPlot.Plugin {
   };
 }
 
-function options(size: Size, theme: Theme, label: string, zero: boolean): uPlot.Options {
+function options(
+  size: Size,
+  theme: Theme,
+  labels: string[],
+  color: LineColor,
+  zero: boolean,
+): uPlot.Options {
   const axis: uPlot.Axis = {
     stroke: theme.faint,
     font: theme.font,
@@ -119,7 +137,8 @@ function options(size: Size, theme: Theme, label: string, zero: boolean): uPlot.
   return {
     ...size,
     tzDate: utc,
-    padding: [12, 8, 0, 0],
+    // Room for half a date label, which short ranges have under the last day.
+    padding: [12, 20, 0, 0],
     legend: { show: false },
     cursor: {
       y: false,
@@ -155,11 +174,17 @@ function options(size: Size, theme: Theme, label: string, zero: boolean): uPlot.
           return g;
         },
       },
+      ...labels.slice(1).map(() => ({
+        stroke: theme[color],
+        width: 1.5,
+        points: { show: false },
+      })),
     ],
     axes: [
       {
         ...axis,
-        space: 70,
+        // Never less than a day apart: two ticks on one day read the same.
+        space: (_, __, min, max, width) => Math.max(70, (width * DAY * 0.99) / (max - min)),
         size: 24,
         values: (_, splits) => splits.map((s) => tickDate(utc(s)).toLowerCase()),
       },
@@ -176,7 +201,7 @@ function options(size: Size, theme: Theme, label: string, zero: boolean): uPlot.
         size: (_, values) => (values ? Math.max(...values.map((v) => v.length)) * 7 + 10 : 40),
       },
     ],
-    plugins: [tooltip(label)],
+    plugins: [tooltip(labels)],
   };
 }
 
@@ -186,7 +211,8 @@ const sizeOf = (el: HTMLElement): Size => ({
 });
 
 /**
- * One value per day on a uPlot canvas, filling a column flex parent.
+ * One value per day on a uPlot canvas, filling a column flex parent. `second`
+ * adds a line on the same scale, green unless it says otherwise.
  * `zero` starts the scale at 0; without it the scale spans the values, for
  * counts that only ever grow by a little.
  */
@@ -194,13 +220,16 @@ export function TimeChart({
   days,
   values,
   label,
+  second,
   zero = true,
 }: {
   /** Unix seconds, 00:00 UTC, one per value. */
   days: number[];
-  values: number[];
+  /** Null leaves a gap. */
+  values: (number | null)[];
   /** Names the value in the tooltip. */
   label: string;
+  second?: { label: string; values: (number | null)[]; color?: LineColor };
   zero?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -212,7 +241,13 @@ export function TimeChart({
       return;
     }
 
-    const chart = new uPlot(options(sizeOf(el), readTheme(el), label, zero), [days, values], el);
+    const labels = second ? [label, second.label] : [label];
+    const data: uPlot.AlignedData = second ? [days, values, second.values] : [days, values];
+    const chart = new uPlot(
+      options(sizeOf(el), readTheme(el), labels, second?.color ?? "grass", zero),
+      data,
+      el,
+    );
     const resize = new ResizeObserver(() => chart.setSize(sizeOf(el)));
 
     resize.observe(el);
@@ -221,10 +256,11 @@ export function TimeChart({
       resize.disconnect();
       chart.destroy();
     };
-  }, [days, values, label, zero]);
+  }, [days, values, label, second, zero]);
 
-  const max = Math.max(...values);
-  const min = Math.min(...values);
+  const known = values.filter((v) => v !== null);
+  const max = Math.max(...known);
+  const min = Math.min(...known);
 
   return (
     <div
@@ -232,7 +268,7 @@ export function TimeChart({
       className={styles.chart}
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- uPlot draws its canvas inside
       role="img"
-      aria-label={`${label} per day, ${isoDay(days[0] as number)} to ${isoDay(days.at(-1) as number)}: ${format(min)} to ${format(max)}`}
+      aria-label={`${label}${second ? ` and ${second.label}` : ""} per day, ${isoDay(days[0] as number)} to ${isoDay(days.at(-1) as number)}: ${format(min)} to ${format(max)}`}
     />
   );
 }

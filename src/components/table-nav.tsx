@@ -1,12 +1,6 @@
+import { RangeNav } from "@/components/range-nav";
 import { SegmentedNav } from "@/components/ui/segmented-nav";
-import {
-  type AppsTable,
-  RANGES,
-  type Range,
-  rangeLabel,
-  TABLES,
-  tableHref,
-} from "@/lib/apps/range";
+import { type AppsTable, type Range, TABLES, tableHref } from "@/lib/apps/range";
 import styles from "./table-nav.module.css";
 
 type Tabs = { table: AppsTable; range: Range };
@@ -38,15 +32,7 @@ export function TableNav({
   return (
     <>
       <TableTabs table={table} range={range} className={styles.wide} />
-      <SegmentedNav
-        label="time range"
-        neutral
-        links={RANGES.map((r) => ({
-          href: rangeHref(r),
-          label: rangeLabel(r),
-          current: r === range,
-        }))}
-      />
+      <RangeNav range={range} href={rangeHref} />
     </>
   );
 }

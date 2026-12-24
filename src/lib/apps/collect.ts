@@ -7,11 +7,12 @@ import { collectFollowers } from "./followers";
 import { collectListingHistory } from "./listing-history";
 import { assignNamespaces } from "./namespaces";
 import { overrides } from "./overrides";
+import { collectTangled } from "./tangled/collect";
 import { collectWindows } from "./windows";
 
 /**
  * Stores raw data only, in order: listing changes, missing namespace-days,
- * range windows, the app registry, follower counts. The registry goes after
+ * range windows, the app registry, follower counts, Tangled's day. The registry goes after
  * the counts, so readers never see an app whose days are not all stored.
  * Aggregation happens on read (`getUsage`, `getAppDetail`).
  */
@@ -45,6 +46,7 @@ export async function collectApps() {
 
   const dids = [...new Set(apps.flatMap((a) => (a.did ? [a.did] : [])))];
   const followers = await collectFollowers(dids, days);
+  const tangled = await collectTangled(last);
 
   return {
     apps: apps.length,
@@ -52,6 +54,7 @@ export async function collectApps() {
     fetched,
     windows,
     followers,
+    tangled,
     through: isoDay(last),
   };
 }

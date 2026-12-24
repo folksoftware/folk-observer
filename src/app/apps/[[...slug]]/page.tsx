@@ -8,7 +8,7 @@ import { getUsage, pageCount } from "@/lib/apps/usage";
 
 // /apps/page/N, /apps/7d, /apps/change/7d/page/N, ... (the first page is `/`): built
 // ahead of time and rebuilt after each collector run. Pages added since the
-// build, and app pages (/apps/so.sprk, /apps/so.sprk/repo), render on demand.
+// build, and app pages (/apps/so.sprk, /apps/so.sprk/7d, /apps/so.sprk/repo), render on demand.
 export async function generateStaticParams() {
   return appsSlugs(pageCount(await getUsage())).map((slug) => ({ slug }));
 }
@@ -27,9 +27,9 @@ async function parse(params: PageProps<"/apps/[[...slug]]">["params"]) {
     return undefined;
   }
 
-  const href = appHref(app.app, app.tab);
+  const href = appHref(app.app, app.range, app.tab);
 
-  // Another of the app's namespaces: send it to the one the page lives at.
+  // Another of the app's namespaces, or the default range spelled out: send it to where the page lives.
   if (href !== slugPath(slug)) {
     permanentRedirect(href);
   }

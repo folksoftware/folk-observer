@@ -18,12 +18,6 @@ const categories = (app: UsageApp, detail: AppDetail) => [
   ...detail.tags.filter((tag) => !(app.type === "game" && tag === "games")),
 ];
 
-const External = ({ href }: { href: string }) => (
-  <TextLink href={href} target="_blank" rel="noreferrer">
-    {shortUrl(href)}
-  </TextLink>
-);
-
 /** The app's at-store listing: icon, name, tagline, facts; `children` sit opposite. */
 export function AppHeader({
   app,
@@ -34,22 +28,23 @@ export function AppHeader({
   detail: AppDetail;
   children: React.ReactNode;
 }) {
-  const links = [...(app.url ? [app.url] : []), ...detail.links];
   const category = categories(app, detail);
 
   return (
     <header className={styles.header}>
       <div className={styles.listing}>
-        <AppIcon url={app.icon} size={56} />
+        <AppIcon url={app.icon} size={60} />
         <div className={styles.text}>
           <h1 className={styles.name}>{app.name}</h1>
           {detail.tagline && <p className={styles.tagline}>{detail.tagline}</p>}
           <div className={styles.facts}>
             {category.length > 0 && <span>{category.join(" · ")}</span>}
             <span>{app.namespaces.join(" · ")}</span>
-            {links.map((href) => (
-              <External key={href} href={href} />
-            ))}
+            {app.url && (
+              <TextLink href={app.url} target="_blank" rel="noreferrer">
+                {shortUrl(app.url)}
+              </TextLink>
+            )}
           </div>
         </div>
       </div>

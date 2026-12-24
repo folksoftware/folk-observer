@@ -54,6 +54,7 @@ export function AppsRanking({ usage, range, sort, page }: AppsPage & { usage: Us
       method={
         <>
           <li>active = wrote records under its namespace.</li>
+          <li>tangled: repositories are accounts too, so they count.</li>
           <li>
             {activeLabel(range)} = accounts active in the last {range} days, each counted once. % =
             vs the {rangeLabel(range)} before.

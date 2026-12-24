@@ -1,0 +1,76 @@
+/* Two columns of charts and the repos beside them; the repos go below, then all stack. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+/* As tall as the two rows of charts beside it. On the left, room for the rows' highlight. */
+.scroll {
+  flex: 1 1 0;
+  min-height: 200px;
+  margin-left: -0.5rem;
+  padding-left: 0.5rem;
+}
+
+/* The colours of the lines in `TimeChart`. */
+.first {
+  color: var(--text);
+}
+
+.grass {
+  color: var(--grass);
+}
+
+.violet {
+  color: var(--violet);
+}
+
+.servers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+/* server, accounts. */
+.hosts {
+  --columns: minmax(0, 1fr) auto;
+}
+
+/* repo, people, prs, merged, stars. */
+.repos {
+  --columns: minmax(0, 1fr) 3rem 2.75rem 3rem 2.75rem;
+}
+
+@media (max-width: 1200px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .side {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* repo, people, prs. */
+@media (max-width: 560px) {
+  .repos {
+    --columns: minmax(0, 1fr) 3rem 2.75rem;
+  }
+}

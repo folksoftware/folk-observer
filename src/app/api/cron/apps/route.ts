@@ -7,7 +7,10 @@ import { USAGE_TAG } from "@/lib/apps/usage";
 // per namespace (180 days, 6 windows).
 export const maxDuration = 300;
 
-/** Run daily by the Vercel schedule in vercel.json, which sends CRON_SECRET. */
+/**
+ * Run by the Vercel schedules in vercel.json, which send CRON_SECRET. The second
+ * run of a day fetches only what the first missed, while Jetstream still has it.
+ */
 export async function POST(request: Request) {
   const secret = process.env.CRON_SECRET;
 

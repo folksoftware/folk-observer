@@ -133,16 +133,17 @@ async function resolveHandle(handle: string): Promise<string | null> {
   return (await resolveHandleByDns(handle)) ?? (await resolveHandleByHttps(handle));
 }
 
-async function resolveDidDocument(did: string): Promise<DidDocument> {
+/** Where a DID's document is published; throws for DIDs atproto does not support. */
+export function didDocumentUrl(did: string): string {
   if (!isDid(did)) {
     throw new AtprotoError(`Not a valid DID: ${did}`, "invalid-actor");
   }
 
-  let url: string;
-
   if (did.startsWith("did:plc:")) {
-    url = `${PLC_DIRECTORY}/${encodeURIComponent(did)}`;
-  } else if (did.startsWith("did:web:")) {
+    return `${PLC_DIRECTORY}/${encodeURIComponent(did)}`;
+  }
+
+  if (did.startsWith("did:web:")) {
     const host = did.slice("did:web:".length);
 
     // atproto restricts did:web to bare hostnames; a colon means a path or port.
@@ -150,11 +151,14 @@ async function resolveDidDocument(did: string): Promise<DidDocument> {
       throw new AtprotoError(`Unsupported did:web identifier: ${did}`, "invalid-actor");
     }
 
-    url = `https://${decodeURIComponent(host)}/.well-known/did.json`;
-  } else {
-    throw new AtprotoError(`Unsupported DID method: ${did}`, "invalid-actor");
+    return `https://${decodeURIComponent(host)}/.well-known/did.json`;
   }
 
+  throw new AtprotoError(`Unsupported DID method: ${did}`, "invalid-actor");
+}
+
+async function resolveDidDocument(did: string): Promise<DidDocument> {
+  const url = didDocumentUrl(did);
   let response: Response;
 
   try {
@@ -179,7 +183,8 @@ async function resolveDidDocument(did: string): Promise<DidDocument> {
   return doc;
 }
 
-function getPds(doc: DidDocument): string | null {
+/** The origin of the PDS a DID document names. */
+export function getPds(doc: DidDocument): string | null {
   const service = (doc.service ?? []).find((entry) => {
     const id = entry.id.startsWith("#") ? entry.id : `#${entry.id.split("#")[1] ?? ""}`;
 

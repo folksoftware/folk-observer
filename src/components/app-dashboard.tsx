@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/ui/message";
 import { Panel } from "@/components/ui/panel";
 import { TableScroll } from "@/components/ui/table";
 import type { Series } from "@/lib/apps/detail";
-import { DEFAULT_RANGE } from "@/lib/apps/range";
+import type { Range } from "@/lib/apps/range";
 import type { Usage, UsageApp } from "@/lib/apps/usage";
 import type { AppWrites } from "@/lib/apps/writes";
 import styles from "./app-dashboard.module.css";
@@ -13,28 +13,31 @@ import styles from "./app-dashboard.module.css";
 export function AppDashboard({
   usage,
   app,
+  range,
   writes,
   followers,
 }: {
   usage: Usage;
   app: UsageApp;
-  /** Over the default range; undefined without any. */
+  range: Range;
+  /** Over `range`; undefined without any. */
   writes: AppWrites | undefined;
   followers: Series | null;
 }) {
   const children = writes?.children ?? [];
+  const days = usage.days.slice(-range);
 
   return (
     <div className={styles.grid}>
       <div className={styles.charts}>
         <Panel title="daily active accounts">
-          <TimeChart days={usage.days} values={app.daily} label="active accounts" />
+          <TimeChart days={days} values={app.daily.slice(-range)} label="active accounts" />
         </Panel>
         {followers && (
           <Panel title={`followers of ${app.handle ? `@${app.handle}` : "its account"}`}>
             <TimeChart
-              days={followers.days}
-              values={followers.values}
+              days={followers.days.slice(-range)}
+              values={followers.values.slice(-range)}
               label="followers"
               zero={false}
             />
@@ -42,22 +45,18 @@ export function AppDashboard({
         )}
       </div>
       <div className={styles.records}>
-        <Panel title={`records written, last ${DEFAULT_RANGE} days`}>
+        <Panel title="records written">
           {writes && children.length > 0 ? (
             <TableScroll className={styles.table}>
-              <AppChildren app={writes} range={DEFAULT_RANGE} />
+              <AppChildren app={writes} range={range} />
             </TableScroll>
           ) : (
-            <EmptyState>No records in the last {DEFAULT_RANGE} days.</EmptyState>
+            <EmptyState>No records in the last {range} days.</EmptyState>
           )}
         </Panel>
         {writes && children.length > 0 && (
-          <Panel title={`daily writes, last ${DEFAULT_RANGE} days`}>
-            <TimeChart
-              days={usage.days.slice(-DEFAULT_RANGE)}
-              values={writes.daily}
-              label="writes"
-            />
+          <Panel title="daily writes">
+            <TimeChart days={days} values={writes.daily} label="writes" />
           </Panel>
         )}
       </div>

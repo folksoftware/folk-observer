@@ -19,11 +19,11 @@
   grid-template-columns: var(--columns);
   align-items: center;
   column-gap: 1rem;
-  padding: 7px 0;
+  padding-block: 7px;
 }
 
 .compact .row {
-  padding: 3px 0;
+  padding-block: 3px;
 }
 
 /* Small tight uppercase labels, after Pierre's HUDs. */
