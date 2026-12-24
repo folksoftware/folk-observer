@@ -1,15 +1,16 @@
 import { type LineColor, TimeChart } from "@/components/time-chart";
 import { Panel } from "@/components/ui/panel";
 import { cell, Table, TableHead, TableScroll, tableRow } from "@/components/ui/table";
+import { unixDay } from "@/lib/apps/days";
 import { formatCount } from "@/lib/apps/format";
-import type { Hosting, TangledDetail, TangledRepo } from "@/lib/apps/tangled/detail";
+import type { Hosting, TangledDay, TangledDetail, TangledRepo } from "@/lib/apps/tangled/detail";
 import styles from "./tangled-dashboard.module.css";
 
 type Line = {
   /** In the panel's title. */
   name: string;
-  /** In the tooltip, after the value: `12 repos imported`. */
-  unit: string;
+  /** In the tooltip, after the value: `12 repos imported`. The name unless given. */
+  unit?: string;
   values: (number | null)[];
 };
 
@@ -38,8 +39,8 @@ function PairPanel({
       <TimeChart
         days={days}
         values={first.values}
-        label={first.unit}
-        second={{ label: second.unit, values: second.values, color }}
+        label={first.unit ?? first.name}
+        second={{ label: second.unit ?? second.name, values: second.values, color }}
       />
     </Panel>
   );
@@ -110,31 +111,33 @@ function Hosts({ kind, hosting }: { kind: string; hosting: Hosting }) {
  * moving off GitHub, agents next to people, and who hosts it all.
  */
 export function TangledDashboard({ detail }: { detail: TangledDetail }) {
-  const { days, daily, repos, hosting } = detail;
+  const { daily, repos, hosting } = detail;
+  const days = daily.map((d) => unixDay(d.day));
+  const values = (metric: Exclude<keyof TangledDay, "day">) => daily.map((d) => d[metric]);
 
   return (
     <div className={styles.grid}>
       <Panel title="repos pushed to per day">
-        <TimeChart days={days} values={daily.pushed} label="repos pushed to" />
+        <TimeChart days={days} values={values("pushed")} label="repos pushed to" />
       </Panel>
       <PairPanel
         days={days}
-        first={{ name: "returning", unit: "returning people", values: daily.returning }}
-        second={{ name: "new people", unit: "new people", values: daily.fresh }}
+        first={{ name: "returning", unit: "returning people", values: values("returning") }}
+        second={{ name: "new people", values: values("fresh") }}
       />
       <PairPanel
         days={days}
-        first={{ name: "repos created", unit: "repos created", values: daily.created }}
-        second={{ name: "imported", unit: "repos imported", values: daily.imported }}
+        first={{ name: "repos created", values: values("created") }}
+        second={{ name: "imported", unit: "repos imported", values: values("imported") }}
       />
       <PairPanel
         days={days}
-        first={{
-          name: "prs by ordinary accounts",
-          unit: "prs by ordinary accounts",
-          values: daily.byOthers,
+        first={{ name: "prs by ordinary accounts", values: values("byOthers") }}
+        second={{
+          name: "known ai agents",
+          unit: "prs by known ai agents",
+          values: values("byAgents"),
         }}
-        second={{ name: "known ai agents", unit: "prs by known ai agents", values: daily.byAgents }}
         color="violet"
       />
       <div className={styles.side}>

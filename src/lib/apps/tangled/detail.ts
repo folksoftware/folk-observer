@@ -4,6 +4,7 @@ import { sql } from "@/lib/db";
 import { DAY, unixDay } from "../days";
 import type { Range } from "../range";
 import { USAGE_TAG } from "../usage";
+import { TANGLED } from "./rows";
 
 // The first full day after 1.0 moved everything to `org.tangled` and made repositories accounts.
 const FIRST_DAY = "2026-10-30";
@@ -14,7 +15,7 @@ const TOP_HOSTS = 4;
 const AGENT_HOSTS = ["pds.did.bot"];
 
 /** Null on days that are not stored: they are gaps, not zeros. */
-type Day = {
+export type TangledDay = {
   day: string;
   /** Repositories pushed to: UFOs' count, so always there. */
   pushed: number;
@@ -28,8 +29,6 @@ type Day = {
   fresh: number | null;
   returning: number | null;
 };
-
-type Metric = Exclude<keyof Day, "day">;
 
 export type TangledRepo = {
   did: string;
@@ -52,8 +51,7 @@ export type Hosting = {
 };
 
 export type TangledDetail = {
-  days: number[];
-  daily: Record<Metric, (number | null)[]>;
+  daily: TangledDay[];
   repos: TangledRepo[];
   hosting: { repos: Hosting; people: Hosting };
 };
@@ -73,7 +71,7 @@ const PERSON = sql`
   group by did having not bool_or(org)
 `;
 
-const loadDays = (through: string, range: Range) => sql<Day[]>`
+const loadDays = (through: string, range: Range) => sql<TangledDay[]>`
   with days as (
     select d::date as day from generate_series(
       greatest(${FIRST_DAY}::date, ${through}::date - ${range - 1}::int),
@@ -106,7 +104,7 @@ const loadDays = (through: string, range: Range) => sql<Day[]>`
   ) counts on active.day is not null
   -- A repository writes its git refs on every push.
   left join observer.child_activity git
-    on git.day = days.day and git.namespace = 'org.tangled' and git.child = 'org.tangled.git'
+    on git.day = days.day and git.namespace = ${TANGLED} and git.child = ${`${TANGLED}.git`}
   order by days.day
 `;
 
@@ -150,24 +148,15 @@ async function loadHosting(kind: "repos" | "people"): Promise<Hosting> {
 /** What Tangled's dashboard shows over a range, through the usage snapshot's last day (`YYYY-MM-DD`). */
 export const getTangled = unstable_cache(
   async (through: string, range: Range): Promise<TangledDetail> => {
-    const days = await loadDays(through, range);
+    const daily = await loadDays(through, range);
     const since = new Date((unixDay(through) - (range - 1) * DAY) * 1000);
     const repos = await loadRepos(since);
-    const owners = await Promise.all(repos.map((r) => handleOf(r.ownerDid)));
-    const values = (key: Metric) => days.map((d) => d[key]);
 
     return {
-      days: days.map((d) => unixDay(d.day)),
-      daily: {
-        pushed: values("pushed"),
-        created: values("created"),
-        imported: values("imported"),
-        byOthers: values("byOthers"),
-        byAgents: values("byAgents"),
-        fresh: values("fresh"),
-        returning: values("returning"),
-      },
-      repos: repos.map(({ ownerDid: _, ...repo }, i) => ({ ...repo, owner: owners[i] ?? null })),
+      daily,
+      repos: await Promise.all(
+        repos.map(async ({ ownerDid, ...repo }) => ({ ...repo, owner: await handleOf(ownerDid) })),
+      ),
       hosting: { repos: await loadHosting("repos"), people: await loadHosting("people") },
     };
   },
