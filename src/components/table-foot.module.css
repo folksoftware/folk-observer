@@ -7,6 +7,13 @@
   margin-top: 1.5rem;
 }
 
+/* Many pages wrap on narrow screens; the radius is half of one row, a pill until then. */
+.foot nav {
+  flex-shrink: 1;
+  flex-wrap: wrap;
+  border-radius: 1.2rem;
+}
+
 .through {
   margin-left: auto;
   font-family: var(--font-mono);

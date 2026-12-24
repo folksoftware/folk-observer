@@ -1,69 +1,66 @@
 import { AppChildren } from "@/components/app-children";
 import { TimeChart } from "@/components/time-chart";
 import { EmptyState } from "@/components/ui/message";
-import { SectionTitle } from "@/components/ui/section-title";
-import { UsageChange } from "@/components/usage-change";
+import { Panel } from "@/components/ui/panel";
+import { TableScroll } from "@/components/ui/table";
 import type { Series } from "@/lib/apps/detail";
-import { formatCount, formatDelta } from "@/lib/apps/format";
-import { activeLabel, DEFAULT_RANGE, type Range } from "@/lib/apps/range";
-import { lastDay, rangeActive, ranked, type Usage, type UsageApp } from "@/lib/apps/usage";
-import { getActivity } from "@/lib/apps/writes";
+import { DEFAULT_RANGE } from "@/lib/apps/range";
+import type { Usage, UsageApp } from "@/lib/apps/usage";
+import type { AppWrites } from "@/lib/apps/writes";
 import styles from "./app-dashboard.module.css";
 
-function Followers({ handle, followers }: { handle: string | null; followers: Series }) {
-  const latest = followers.values.at(-1) as number;
-  const before = followers.values.at(-1 - DEFAULT_RANGE);
-
-  return (
-    <section className={styles.chart}>
-      <SectionTitle>followers of {handle ? `@${handle}` : "its account"}</SectionTitle>
-      <p className={styles.stats}>
-        <strong>{formatCount(latest)}</strong>
-        {before !== undefined && ` · ${formatDelta(latest - before)} in ${DEFAULT_RANGE}d`}
-      </p>
-      <TimeChart days={followers.days} values={followers.values} label="followers" zero={false} />
-    </section>
-  );
-}
-
-const WEEK: Range = 7;
-
-/** Active accounts, followers of the app's account, what it writes. */
-export async function AppDashboard({
+/** Active accounts and followers over time, beside what the app writes. */
+export function AppDashboard({
   usage,
   app,
+  writes,
   followers,
 }: {
   usage: Usage;
   app: UsageApp;
+  /** Over the default range; undefined without any. */
+  writes: AppWrites | undefined;
   followers: Series | null;
 }) {
-  const activity = await getActivity(DEFAULT_RANGE, lastDay(usage));
-  const writes = activity.apps.find((a) => a.uri === app.uri);
-  const rank = ranked(usage, DEFAULT_RANGE).indexOf(app) + 1;
+  const children = writes?.children ?? [];
 
   return (
-    <>
+    <div className={styles.grid}>
       <div className={styles.charts}>
-        <section className={styles.chart}>
-          <SectionTitle>active accounts</SectionTitle>
-          <p className={styles.stats}>
-            <strong>{formatCount(rangeActive(app, WEEK))}</strong> {activeLabel(WEEK)} ·{" "}
-            <strong>{formatCount(rangeActive(app, DEFAULT_RANGE))}</strong>{" "}
-            {activeLabel(DEFAULT_RANGE)} <UsageChange app={app} range={DEFAULT_RANGE} /> · #{rank}{" "}
-            of {usage.apps.length}
-          </p>
+        <Panel title="daily active accounts">
           <TimeChart days={usage.days} values={app.daily} label="active accounts" />
-        </section>
-        {followers && <Followers handle={app.handle} followers={followers} />}
+        </Panel>
+        {followers && (
+          <Panel title={`followers of ${app.handle ? `@${app.handle}` : "its account"}`}>
+            <TimeChart
+              days={followers.days}
+              values={followers.values}
+              label="followers"
+              zero={false}
+            />
+          </Panel>
+        )}
       </div>
-
-      <SectionTitle>records written, last {DEFAULT_RANGE} days</SectionTitle>
-      {writes && writes.children.length > 0 ? (
-        <AppChildren app={writes} range={DEFAULT_RANGE} />
-      ) : (
-        <EmptyState>No records in the last {DEFAULT_RANGE} days.</EmptyState>
-      )}
-    </>
+      <div className={styles.records}>
+        <Panel title={`records written, last ${DEFAULT_RANGE} days`}>
+          {writes && children.length > 0 ? (
+            <TableScroll className={styles.table}>
+              <AppChildren app={writes} range={DEFAULT_RANGE} />
+            </TableScroll>
+          ) : (
+            <EmptyState>No records in the last {DEFAULT_RANGE} days.</EmptyState>
+          )}
+        </Panel>
+        {writes && children.length > 0 && (
+          <Panel title={`daily writes, last ${DEFAULT_RANGE} days`}>
+            <TimeChart
+              days={usage.days.slice(-DEFAULT_RANGE)}
+              values={writes.daily}
+              label="writes"
+            />
+          </Panel>
+        )}
+      </div>
+    </div>
   );
 }

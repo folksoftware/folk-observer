@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   // Lets every nested route express canonicals and images as relative paths.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    default: `${SITE_TAGLINE} · ${SITE_NAME}`,
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -38,13 +38,13 @@ export const metadata: Metadata = {
   keywords: [
     "atproto",
     "at protocol",
-    "FOLK",
-    "folk.lol",
-    "lexicon",
-    "repo explorer",
-    "PDS",
-    "DID",
+    "atmosphere apps",
+    "atproto analytics",
+    "active users",
+    "wau",
+    "mau",
     "bluesky",
+    "lexicon",
   ],
   authors: [{ name: "FOLK", url: "https://folk.software" }],
   creator: "FOLK",
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "en_US",
     url: "/",
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    title: `${SITE_TAGLINE} · ${SITE_NAME}`,
     description: SITE_DESCRIPTION,
   },
   // Card type only. Setting a title/description here would be inherited by every

@@ -11,7 +11,13 @@ const ACTIVE_LABELS: Record<Range, string> = { 7: "wau", 30: "mau", 90: "90d" };
 /** The name of a range's distinct active accounts: wau, mau, 90d. */
 export const activeLabel = (range: Range) => ACTIVE_LABELS[range];
 
-export type AppsPage = { range: Range; page: number };
+/** Columns the ranking sorts by; each is its URL segment, bar the default. */
+const RANKING_SORTS = ["accounts", "change", "days"] as const;
+
+export type RankingSort = (typeof RANKING_SORTS)[number];
+export const DEFAULT_RANKING_SORT: RankingSort = "accounts";
+
+export type AppsPage = { range: Range; sort: RankingSort; page: number };
 
 const APPS_PAGE_SIZE = 20;
 
@@ -26,30 +32,34 @@ export function onPage<T>(items: T[], page: number) {
 }
 
 /**
- * The default range's first page is the site's home page. The rest live under
- * /apps: /apps/page/2, /apps/7d, /apps/7d/page/2.
+ * The default sort and range's first page is the site's home page. The rest
+ * live under /apps: /apps/page/2, /apps/7d, /apps/change/7d/page/2.
  */
-export function appsHref(range: Range, page = 1): string {
-  if (range === DEFAULT_RANGE && page === 1) {
-    return "/";
-  }
+export function appsHref(range: Range, sort = DEFAULT_RANKING_SORT, page = 1): string {
+  const segments = [
+    ...(sort === DEFAULT_RANKING_SORT ? [] : [sort]),
+    ...(range === DEFAULT_RANGE ? [] : [rangeLabel(range)]),
+    ...(page === 1 ? [] : ["page", page]),
+  ];
 
-  const base = range === DEFAULT_RANGE ? "/apps" : `/apps/${rangeLabel(range)}`;
-
-  return page === 1 ? base : `${base}/page/${page}`;
+  return segments.length > 0 ? `/apps/${segments.join("/")}` : "/";
 }
 
 /** The path a slug of the /apps catch-all route names. */
 export const slugPath = (slug: string[] = []) => ["/apps", ...slug].join("/");
 
-/** Every ranking page: pages 1..pageCount of each range. */
+/** Every ranking page: pages 1..pageCount of each sort and range. */
 export const appsPages = (pageCount: number): AppsPage[] =>
-  RANGES.flatMap((range) => Array.from({ length: pageCount }, (_, i) => ({ range, page: i + 1 })));
+  RANKING_SORTS.flatMap((sort) =>
+    RANGES.flatMap((range) =>
+      Array.from({ length: pageCount }, (_, i) => ({ range, sort, page: i + 1 })),
+    ),
+  );
 
 /** Ranking pages under /apps, as route segments for `generateStaticParams`. */
 export const appsSlugs = (pageCount: number) =>
   appsPages(pageCount)
-    .map(({ range, page }) => appsHref(range, page))
+    .map(({ range, sort, page }) => appsHref(range, sort, page))
     .filter((href) => href !== "/")
     .map((href) => href.split("/").slice(2));
 
@@ -92,8 +102,7 @@ export type AppsTable = (typeof TABLES)[number];
 export const tableHref = (table: AppsTable, range: Range) =>
   table === "accounts" ? appsHref(range) : activityHref(range);
 
-export const APP_TABS = ["dashboard", "repo"] as const;
-export type AppTab = (typeof APP_TABS)[number];
+export type AppTab = "dashboard" | "repo";
 
 /**
  * An app's page, keyed by its first namespace: dots keep it clear of `7d`
@@ -131,5 +140,5 @@ export function parseAppSlug<T extends { namespaces: string[]; handle: string | 
 export function parseAppsSlug(slug: string[] = [], pageCount: number): AppsPage | undefined {
   const path = slugPath(slug);
 
-  return appsPages(pageCount).find(({ range, page }) => appsHref(range, page) === path);
+  return appsPages(pageCount).find(({ range, sort, page }) => appsHref(range, sort, page) === path);
 }

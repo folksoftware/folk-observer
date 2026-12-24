@@ -1,6 +1,6 @@
-/* A block button keeps its text width, so the underline stays under the words. */
+/* After the lede on its last line, or whole on the next one. */
 .trigger {
-  display: block;
+  display: inline-block;
   padding: 0;
   border: 0;
   border-bottom: 1px solid var(--border);

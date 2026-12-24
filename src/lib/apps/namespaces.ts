@@ -1,10 +1,10 @@
 import type { Listing } from "./atstore";
 
 // Bluesky and protocol records carry no marker of the app that wrote them.
-const PLATFORM_ROOTS = new Set(["app.bsky", "chat.bsky", "com.atproto", "tools.ozone"]);
+export const PLATFORM_ROOTS = new Set(["app.bsky", "chat.bsky", "com.atproto", "tools.ozone"]);
 
 // Hosting domains shared by unrelated apps: their registrable domain says nothing about ownership.
-const SHARED_HOSTS = new Set([
+export const SHARED_HOSTS = new Set([
   "pages.dev",
   "github.io",
   "vercel.app",
@@ -15,13 +15,15 @@ const SHARED_HOSTS = new Set([
   "deno.dev",
   "web.app",
   "replit.app",
+  "tngl.io",
   "bsky.social",
 ]);
 
 const addTo = <K, V>(map: Map<K, Set<V>>, key: K, value: V) =>
   map.set(key, (map.get(key) ?? new Set()).add(value));
 
-const reverse = (domain: string) => domain.split(".").toReversed().join(".");
+export const reverse = (domain: string) => domain.split(".").toReversed().join(".");
+export const registrable = (host: string) => host.split(".").slice(-2).join(".");
 const root = (nsid: string) => nsid.split(".").slice(0, 2).join(".");
 
 // "a.b.c.d" -> ["a.b", "a.b.c"]: candidate namespaces, shortest first.
@@ -57,7 +59,7 @@ export function scopeNsids(scope: string): string[] {
 
 // The listing's own site. A URL deeper than one path segment (`tangled.org/owner/repo`,
 // `cavu.games/g/drift`) is a page on someone else's site and claims no domain.
-const siteHost = (url: string | null) => {
+export const siteHost = (url: string | null) => {
   if (!url) {
     return null;
   }
@@ -83,10 +85,9 @@ function domainOwners(listings: Listing[]): Map<string, string> {
     }
 
     addTo(claims, reverse(host), l.uri);
-    const registrable = host.split(".").slice(-2).join(".");
 
-    if (!SHARED_HOSTS.has(registrable)) {
-      addTo(claims, reverse(registrable), l.uri);
+    if (!SHARED_HOSTS.has(registrable(host))) {
+      addTo(claims, reverse(registrable(host)), l.uri);
     }
   }
 

@@ -90,7 +90,7 @@ export async function generateMetadata({
         : `The ${badgeName} badge, defined by ${display}.`;
 
     return {
-      title: `${badgeName} — ${collection}`,
+      title: `${badgeName} - ${collection}`,
       description: truncate(badgeDescription ? `${awarded} ${badgeDescription}` : awarded),
       alternates: { canonical },
       robots: { index: false, follow: true },
@@ -112,11 +112,11 @@ export async function generateMetadata({
     summary && summary.length >= 60
       ? summary
       : summary
-        ? `${summary} — ${context.charAt(0).toLowerCase()}${context.slice(1)}`
+        ? `${summary} - ${context.charAt(0).toLowerCase()}${context.slice(1)}`
         : context;
 
   return {
-    title: `${rkey} — ${collection}`,
+    title: `${rkey} - ${collection}`,
     description: truncate(description),
     alternates: { canonical },
     // `?try=` renders a speculative portrait, not a distinct record.
@@ -125,7 +125,7 @@ export async function generateMetadata({
       type: "article",
       siteName: SITE_NAME,
       url: canonical,
-      title: `${rkey} — ${collection}`,
+      title: `${rkey} - ${collection}`,
       description: truncate(description),
       ...(created ? { publishedTime: created.toISOString() } : {}),
     },

@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { folkHref } from "@/lib/mode";
 import styles from "./footer.module.css";
 import { TextLink } from "./ui/text-link";
 
@@ -24,11 +23,13 @@ export function Footer() {
         quality={45}
       />
       <footer className={styles.footer}>
-        <TextLink className={styles.link} href="https://folk.lol" target="_blank" rel="noopener">
-          GAME
-        </TextLink>
-        <TextLink className={styles.link} href={folkHref("nerd")}>
-          REPOS
+        <TextLink
+          className={styles.link}
+          href="https://tangled.org/folk.lol/folk.observer"
+          target="_blank"
+          rel="noreferrer"
+        >
+          SOURCE
         </TextLink>
         <TextLink
           className={styles.link}

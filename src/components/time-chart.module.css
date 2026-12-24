@@ -1,7 +1,12 @@
-/* Holds the canvas's height before uPlot mounts, so nothing jumps. */
+/*
+ * Sized by its column flex parent, never by the canvas: the minimum holds the
+ * height before uPlot mounts, and a taller neighbour stretches it.
+ */
 .chart {
   position: relative;
-  height: 200px;
+  flex: 1 1 220px;
+  min-height: 220px;
+  max-height: 480px;
   font-family: var(--font-mono);
 }
 

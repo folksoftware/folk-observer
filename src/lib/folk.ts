@@ -10,7 +10,7 @@ export const folkAuthority = cache((): Promise<Identity> =>
 );
 
 /** NSIDs in use before their lexicon was published. Remove each one as it ships. */
-const UNPUBLISHED = ["lol.folk.profile"];
+const UNPUBLISHED: string[] = [];
 
 /**
  * Repos we can rewrite at will. Records here never freeze a lexicon, because we

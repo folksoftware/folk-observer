@@ -1,24 +1,26 @@
-/* Side by side where both fit at 340px; one alone, or a narrow screen, takes
-   the full width. */
-.charts {
+.grid,
+.charts,
+.records {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  column-gap: 2.5rem;
+  gap: 0.75rem;
 }
 
-.chart {
+/* Charts beside the table where both fit at 440px, else stacked. */
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+}
+
+.charts,
+.records {
   min-width: 0;
 }
 
-.stats {
-  margin: 0 0 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--text-faint);
+/* 520px: everything above the table, and the chart under it at its smallest, so both fit the window. */
+.table {
+  max-height: clamp(200px, 100dvh - 520px, 640px);
 }
 
-.stats strong {
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: var(--text);
+/* The table keeps its height, the chart under it takes the rest. */
+.records:has(> :nth-child(2)) {
+  grid-template-rows: auto 1fr;
 }

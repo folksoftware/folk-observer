@@ -7,7 +7,14 @@ import { unstable_cache } from "next/cache";
 import { sql } from "@/lib/db";
 import type { Listing } from "./atstore";
 import { daysEnding, isoDay, unixDay, WINDOW_DAYS } from "./days";
-import { LONGEST_RANGE, pagesFor, RANGES, type Range } from "./range";
+import {
+  DEFAULT_RANKING_SORT,
+  LONGEST_RANGE,
+  pagesFor,
+  RANGES,
+  type Range,
+  type RankingSort,
+} from "./range";
 
 /** Distinct active accounts over a range, and over the range before it. */
 export type Active = { current: number; previous: number };
@@ -112,11 +119,47 @@ export function rangeChange(app: UsageApp, range: Range): number | null {
   return previous > 0 ? current / previous - 1 : null;
 }
 
-/** Apps by `rangeActive`; ties by the longest range's, then name. */
-export const ranked = (usage: Usage, range: Range): UsageApp[] =>
-  usage.apps.toSorted(
-    (a, b) =>
-      rangeActive(b, range) - rangeActive(a, range) ||
-      rangeActive(b, LONGEST_RANGE) - rangeActive(a, LONGEST_RANGE) ||
-      a.name.localeCompare(b.name),
-  );
+/**
+ * Days of the range an active account was active on, on average: near 1 is
+ * one-time visits. Null without active accounts.
+ */
+export function activeDays(app: UsageApp, range: Range): number | null {
+  const accounts = rangeActive(app, range);
+  const accountDays = app.daily.slice(-range).reduce((sum, n) => sum + n, 0);
+
+  return accounts > 0 ? accountDays / accounts : null;
+}
+
+/** Ratios of fewer accounts than this are noise (1 to 4 is +300%): sorting by one puts them last. */
+export const RATIO_MIN_ACCOUNTS = 20;
+
+const RATIOS: Record<
+  Exclude<RankingSort, "accounts">,
+  (app: UsageApp, range: Range) => number | null
+> = { change: rangeChange, days: activeDays };
+
+/** Sort keys of an app, each descending; the last ones break ties. */
+function sortKeys(app: UsageApp, range: Range, sort: RankingSort): number[] {
+  const accounts = [rangeActive(app, range), rangeActive(app, LONGEST_RANGE)];
+
+  if (sort === "accounts") {
+    return accounts;
+  }
+
+  const enough = rangeActive(app, range) >= RATIO_MIN_ACCOUNTS ? 1 : 0;
+
+  // Below any ratio: a change is at least -1.
+  return [enough, RATIOS[sort](app, range) ?? -2, ...accounts];
+}
+
+/** Apps by `sort` over `range`; ties by accounts, then name. */
+export function ranked(usage: Usage, range: Range, sort = DEFAULT_RANKING_SORT): UsageApp[] {
+  const keys = new Map(usage.apps.map((app) => [app, sortKeys(app, range, sort)]));
+
+  return usage.apps.toSorted((a, b) => {
+    const other = keys.get(b) as number[];
+    const difference = (keys.get(a) as number[]).map((key, i) => (other[i] as number) - key);
+
+    return difference.find((d) => d !== 0) ?? a.name.localeCompare(b.name);
+  });
+}

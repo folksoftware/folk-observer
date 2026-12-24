@@ -1,19 +1,20 @@
+/* Dimmed towards the panel: the numbers beside it lead, the mix is a hint. */
 .bar {
   display: flex;
-  height: 6px;
+  height: 4px;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--border);
 }
 
 .creates {
-  background: var(--grass);
+  background: color-mix(in srgb, var(--grass) 45%, var(--raised));
 }
 
 .updates {
-  background: var(--text-dim);
+  background: color-mix(in srgb, var(--text-dim) 40%, var(--raised));
 }
 
 .deletes {
-  background: var(--danger);
+  background: color-mix(in srgb, var(--danger) 50%, var(--raised));
 }

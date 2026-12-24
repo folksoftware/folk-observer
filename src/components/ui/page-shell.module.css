@@ -9,8 +9,15 @@
   flex: 1;
 }
 
+/*
+ * Tables and dashboards: most of a laptop's width, data close to the top. The
+ * bottom clears the crow, which would cover the last rows.
+ */
 .wide {
-  max-width: 960px;
+  --lede-width: none;
+  --lede-gap: 1rem;
+  max-width: 1440px;
+  padding-block: 1.25rem 7.5rem;
 }
 
 @media (max-width: 560px) {

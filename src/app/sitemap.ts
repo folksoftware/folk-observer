@@ -1,5 +1,11 @@
 import type { MetadataRoute } from "next";
-import { appHref, appsHref, appsPages, DEFAULT_RANGE } from "@/lib/apps/range";
+import {
+  appHref,
+  appsHref,
+  appsPages,
+  DEFAULT_RANGE,
+  DEFAULT_RANKING_SORT,
+} from "@/lib/apps/range";
 import { getUsage, pageCount } from "@/lib/apps/usage";
 import { canonicalActor } from "@/lib/atproto/cached";
 import { getFolkLexicons, getFolkRepos } from "@/lib/folk";
@@ -32,12 +38,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastDay = new Date((usage.days.at(-1) as number) * 1000);
   const apps: MetadataRoute.Sitemap = [
     // The default range's first page is the home page.
-    ...appsPages(pageCount(usage)).map(({ range, page }) => ({
-      url: absoluteUrl(appsHref(range, page)),
-      lastModified: lastDay,
-      changeFrequency: "daily" as const,
-      priority: range === DEFAULT_RANGE && page === 1 ? 1 : 0.5,
-    })),
+    ...appsPages(pageCount(usage))
+      .filter(({ sort }) => sort === DEFAULT_RANKING_SORT)
+      .map(({ range, sort, page }) => ({
+        url: absoluteUrl(appsHref(range, sort, page)),
+        lastModified: lastDay,
+        changeFrequency: "daily" as const,
+        priority: range === DEFAULT_RANGE && page === 1 ? 1 : 0.5,
+      })),
     // Dashboards only: each repo tab points its canonical at /at/<handle>.
     ...usage.apps.map((app) => ({
       url: absoluteUrl(appHref(app)),

@@ -52,7 +52,7 @@ export async function generateMetadata({
       : `${count === 100 ? "100+ records" : plural(count, "record")} of type ${collection} in the atproto repo of ${display}.`;
 
   return {
-    title: `${collection} — ${display}`,
+    title: `${collection} records of ${display}`,
     description: truncate(description),
     alternates: { canonical },
     // Non-FOLK collections mirror other apps' data; linkable, not index-worthy.
@@ -61,7 +61,7 @@ export async function generateMetadata({
       type: "website",
       siteName: SITE_NAME,
       url: canonical,
-      title: `${collection} — ${display}`,
+      title: `${collection} records of ${display}`,
       description: truncate(description),
     },
   };

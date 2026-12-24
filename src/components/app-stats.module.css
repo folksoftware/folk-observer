@@ -1,0 +1,35 @@
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 0;
+  font-family: var(--font-mono);
+}
+
+.stat dt {
+  font-size: 0.7rem;
+  color: var(--text-faint);
+}
+
+.stat dd {
+  margin: 0;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-faint);
+}
+
+.stat strong {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* Narrow screens: even columns instead of a ragged wrap. */
+@media (max-width: 560px) {
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem 1rem;
+  }
+}

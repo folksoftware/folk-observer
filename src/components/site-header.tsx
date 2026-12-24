@@ -14,7 +14,7 @@ export function SiteHeader({
 }: {
   homeHref?: string;
   lede?: React.ReactNode;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   return (
     <>
@@ -26,7 +26,7 @@ export function SiteHeader({
         ) : (
           <Wordmark />
         )}
-        <div className={styles.actions}>{children}</div>
+        {children && <div className={styles.actions}>{children}</div>}
       </div>
       {lede && <p className={styles.lede}>{lede}</p>}
     </>

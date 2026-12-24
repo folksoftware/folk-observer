@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./table.module.css";
 
 /** Row class for the head's siblings: links, summaries or plain divs. */
@@ -31,9 +32,41 @@ export function Table({
   return <div className={classes.join(" ")}>{children}</div>;
 }
 
+/** Scrolls a long table under its labels, on a raised surface; `className` caps the height. */
+export function TableScroll({
+  className,
+  children,
+}: {
+  className: string;
+  children: React.ReactNode;
+}) {
+  return <div className={`${styles.scroll} ${className}`}>{children}</div>;
+}
+
 /** The column labels. Links in it are sort options, the current one with `aria-current`. */
 export function TableHead({ children }: { children: React.ReactNode }) {
   return <div className={`${styles.row} ${styles.head}`}>{children}</div>;
+}
+
+/** Classes of a number cell; the sorted column's values stand out. */
+export const numCell = (sorted: boolean) =>
+  sorted ? `${styles.num} ${styles.strong}` : styles.num;
+
+/** A column label that sorts the table by it. */
+export function SortLabel({
+  href,
+  current,
+  children,
+}: {
+  href: string;
+  current: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link href={href} aria-current={current ? "page" : undefined}>
+      {children}
+    </Link>
+  );
 }
 
 /** The rows as a list, numbered from `start`. */
