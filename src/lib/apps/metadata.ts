@@ -61,7 +61,7 @@ const RANKED_BY: Record<RankingSort, (range: Range) => string> = {
 
 /** A ranking page's heading, and its title everywhere but on the home page. */
 export const rankingTitle = ({ range, sort, page }: AppsPage) =>
-  `atmosphere apps by ${RANKED_BY[sort](range)}${page === 1 ? "" : `, page ${page}`}`;
+  `Atmosphere apps by ${RANKED_BY[sort](range)}${page === 1 ? "" : `, page ${page}`}`;
 
 /** Metadata of one ranking page, the home page included. Other sorts repeat its apps: not indexed. */
 export function rankingMetadata(ranking: AppsPage): Metadata {
@@ -88,6 +88,8 @@ export const activityMetadata: Metadata = {
   robots: { index: false },
 };
 
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** "17,957 monthly active accounts, 49,140 followers", without what the app has none of. */
 function appNumbers(app: UsageApp, followers: number | undefined) {
   const accounts = rangeActive(app, DEFAULT_RANGE);
@@ -109,10 +111,10 @@ function appNumbers(app: UsageApp, followers: number | undefined) {
 export async function appMetadata(app: UsageApp, tab: AppTab): Promise<Metadata> {
   const { tagline, followers } = await getAppDetail(app.uri);
   const title =
-    tab === "repo" ? `${app.name} atproto repo` : `${app.name} - atproto ${app.type} analytics`;
+    tab === "repo" ? `${app.name} atproto repo` : `${app.name}: atproto ${app.type} analytics`;
   const numbers = appNumbers(app, followers?.values.at(-1));
   const description = truncate(
-    `${app.name} on atproto: ${numbers || "active accounts"}, daily activity and records written. ${tagline ?? ""}`,
+    `${app.name} on atproto: ${numbers || "active accounts"}, daily activity and records written. ${capitalized(tagline ?? "")}`,
   );
   const handle = tab === "repo" ? app.handle : null;
   const url = handle

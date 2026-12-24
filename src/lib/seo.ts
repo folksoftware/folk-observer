@@ -7,12 +7,12 @@
 export const SITE_NAME = "folk.observer";
 
 /** What the site is; also the home page's title. */
-export const SITE_TAGLINE = "analytics for atmosphere apps on atproto";
+export const SITE_TAGLINE = "Analytics for Atmosphere apps on atproto";
 
 export const SITE_DESCRIPTION =
   "Analytics for Atmosphere apps: weekly and monthly active accounts, growth and records written, counted from public atproto data and updated daily.";
 
-export const ACTIVITY_TITLE = "records written by atmosphere apps";
+export const ACTIVITY_TITLE = "Records written by Atmosphere apps";
 
 /** Also the records table's lede. */
 export const ACTIVITY_DESCRIPTION =
