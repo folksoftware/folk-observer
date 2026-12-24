@@ -3,9 +3,10 @@ import type { Override } from "./namespaces";
 // Manual corrections to the namespace each listing owns, keyed by listing AT URI.
 export const overrides: Record<string, Override> = {
   // Tangled: moved from tangled.sh (`sh.tangled`) to tangled.org (`org.tangled`) in late Oct 2026.
-  // Both handles resolve to did:plc:wshs7t2adsemcrrd4snkeqli.
+  // Both handles resolve to did:plc:wshs7t2adsemcrrd4snkeqli. at-store has no scope for it, so
+  // without this `org.tangled` depends on other apps asking to write there.
   "at://did:plc:dvy6bdnofdfc4php4s5b457d/fyi.atstore.listing.detail/3mj66idq2fp2t": {
-    add: ["sh.tangled"],
+    add: ["org.tangled", "sh.tangled"],
   },
   // Pinkleap: site and handle are pinkleap.app, records are under `social.pinkleap`, whose
   // `_lexicon` DNS record names the listing's account.
