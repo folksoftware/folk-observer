@@ -5,7 +5,8 @@ import { fetchDay } from "./ufos";
 
 /**
  * Fetches the namespace-days missing from Postgres: accounts and writes per
- * child. One transaction per day as it arrives, so a killed run resumes.
+ * child. One statement per day as it arrives, so a killed run resumes. Not a
+ * transaction: each would hold the only connection for four round trips.
  */
 export async function collectDays(namespaces: string[], days: number[]) {
   const stored = await sql<{ namespace: string; day: string }[]>`
@@ -27,17 +28,21 @@ export async function collectDays(namespaces: string[], days: number[]) {
     const iso = isoDay(day);
     const rows = children.map((c) => ({ namespace, day: iso, ...c }));
 
-    await sql.begin(async (tx) => {
-      if (rows.length > 0) {
-        await tx`insert into observer.child_activity ${tx(rows)} on conflict do nothing`;
-      }
+    const withChildren =
+      rows.length > 0
+        ? sql`
+            with children as (
+              insert into observer.child_activity ${sql(rows)} on conflict do nothing
+            )
+          `
+        : sql``;
 
-      await tx`
-        insert into observer.namespace_activity (namespace, day, accounts)
-        values (${namespace}, ${iso}, ${accounts})
-        on conflict do nothing
-      `;
-    });
+    await sql`
+      ${withChildren}
+      insert into observer.namespace_activity (namespace, day, accounts)
+      values (${namespace}, ${iso}, ${accounts})
+      on conflict do nothing
+    `;
   });
 
   return missing.length;

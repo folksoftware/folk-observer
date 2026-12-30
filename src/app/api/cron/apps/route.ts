@@ -2,10 +2,7 @@ import { revalidateTag } from "next/cache";
 import { collectApps } from "@/lib/apps/collect";
 import { USAGE_TAG } from "@/lib/apps/usage";
 
-// A normal day is ~1,500 UFOs requests: a day and 3 windows per namespace, and one
-// check per domain a listing without a namespace may own. A new app adds 186 more
-// per namespace (180 days, 6 windows).
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 /**
  * Run by the Vercel schedules in vercel.json, which send CRON_SECRET. The second
